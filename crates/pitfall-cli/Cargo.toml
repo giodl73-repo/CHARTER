@@ -1,0 +1,16 @@
+[package]
+name = "pitfall-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Offline validator for repository-local PITFALL doctrine."
+
+[[bin]]
+name = "pitfall"
+path = "src/main.rs"
+
+[dependencies]
+pitfall-core = { path = "../pitfall-core" }
+serde_json.workspace = true
+

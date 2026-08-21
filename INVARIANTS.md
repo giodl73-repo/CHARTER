@@ -7,8 +7,8 @@
 **Why it matters:** A portable index that points to missing doctrine is false
 discoverability.
 
-**Test:** `tests/test_check_pitfall.py::test_valid_repository_passes` and
-`test_missing_linked_file_fails`.
+**Test:** Python reference tests plus Rust
+`valid_repository_is_typed_and_clean` and `missing_linked_file_is_structured`.
 
 **Status:** VERIFIED
 
@@ -19,7 +19,8 @@ least one stable entry ID.
 
 **Why it matters:** Placeholder files must not appear as active doctrine.
 
-**Test:** `tests/test_check_pitfall.py::test_entry_contract_failures_are_reported`.
+**Test:** Python `test_entry_contract_failures_are_reported` and Rust
+`missing_fields_are_reported`.
 
 **Status:** VERIFIED
 
@@ -30,7 +31,8 @@ PITFALL registry.
 
 **Why it matters:** Reviews and tests require an unambiguous target.
 
-**Test:** `tests/test_check_pitfall.py::test_duplicate_ids_fail`.
+**Test:** Python `test_duplicate_ids_fail` and Rust
+`duplicate_ids_are_reported`.
 
 **Status:** VERIFIED
 
@@ -41,11 +43,11 @@ PITFALL registry.
 **Why it matters:** Doctrine must remain usable in CI, offline worktrees, and
 private repositories.
 
-**Enforcement:** `tools/check_pitfall.py` uses only Python's standard library and
-local paths.
+**Enforcement:** `pitfall-core` and `tools/check_pitfall.py` read only local
+paths; neither contains a network client.
 
-**Evidence:** `python -m unittest discover -s tests -v` runs the checker fixtures
-without packages or network access.
+**Evidence:** Both Rust and Python suites run the checker fixtures without
+network access.
 
 **Status:** ENFORCED
 
@@ -56,7 +58,7 @@ without packages or network access.
 **Why it matters:** Adoption must not rewrite established repository history or
 ownership boundaries.
 
-**Test:** The valid checker fixture links from `.pitfall/PITFALL.md` to
-`design/PITFALLS.md`.
+**Test:** The fixtures and four adopter pilots link from `.pitfall/PITFALL.md`
+to existing doctrine paths, including compact invariant tables.
 
 **Status:** VERIFIED

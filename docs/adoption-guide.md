@@ -26,6 +26,8 @@ existing entries. Examples: `DP-01`, `FP-04`, `MD-I-03`.
 - Add a decision rule or test to principles.
 - Add a claim, status, and test or enforcement mechanism to invariants.
 - Add a pattern, structural countermeasure, status, and evidence to pitfalls.
+- Add domain and detection-difficulty context to new pitfalls; improve legacy
+  catalogs incrementally when warnings identify useful gaps.
 - Use OPEN or PARTIAL when proof is incomplete.
 
 ## 5. Review through local roles
@@ -38,12 +40,17 @@ themselves.
 ## 6. Validate
 
 ```powershell
-python tools/check_pitfall.py C:\path\to\repository
+cargo run -q -p pitfall-cli -- C:\path\to\repository
+cargo run -q -p pitfall-cli -- C:\path\to\repository --format json
 ```
 
 The checker verifies discoverability and structural contracts. It cannot decide
 whether a principle is wise, an invariant is true, or a countermeasure is
 sufficient.
+
+The Rust parser accepts heading-based entries and compact invariant tables.
+Repository-local lifecycle words remain visible in `status_raw`; known PITFALL
+terms also receive a typed canonical status.
 
 ## Migration examples
 

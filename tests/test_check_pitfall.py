@@ -33,6 +33,10 @@ class CheckPitfallTests(unittest.TestCase):
                     "",
                     "**Pattern:** Failure becomes success.",
                     "",
+                    "**Domain:** Error handling.",
+                    "",
+                    "**Why it is hard to catch:** The result looks successful.",
+                    "",
                     "**Structural solution:** Return a typed error.",
                     "",
                     "**Status:** SOLVED",
@@ -63,6 +67,35 @@ class CheckPitfallTests(unittest.TestCase):
         self.assertTrue(any("requires 'Pattern'" in error for error in errors))
         self.assertTrue(any("requires 'Status'" in error for error in errors))
 
+    def test_multiline_and_existing_aliases_pass(self) -> None:
+        root = self.make_repo()
+        (root / "design" / "PITFALLS.md").write_text(
+            "\n".join(
+                [
+                    "# Pitfalls",
+                    "",
+                    "## APP-PF-01 — Hidden fallback",
+                    "",
+                    "**Description:** Failure becomes",
+                    "success.",
+                    "",
+                    "**Domain:** Error handling.",
+                    "",
+                    "**Why it's hard to catch:** It looks successful.",
+                    "",
+                    "**Structural solution required:** Return a typed error.",
+                    "",
+                    "**Status:** SOLVED",
+                    "",
+                    "**Test required:** tests/test_errors.py",
+                ]
+            ),
+            encoding="utf-8",
+        )
+        errors, warnings = validate(root)
+        self.assertEqual([], errors)
+        self.assertEqual([], warnings)
+
     def test_duplicate_ids_fail(self) -> None:
         root = self.make_repo()
         index = root / ".pitfall" / "PITFALL.md"
@@ -77,6 +110,36 @@ class CheckPitfallTests(unittest.TestCase):
         )
         errors, _warnings = validate(root)
         self.assertTrue(any("duplicate entry" in error for error in errors))
+
+    def test_compact_invariant_table_passes(self) -> None:
+        root = self.make_repo()
+        (root / ".pitfall" / "PITFALL.md").write_text(
+            "\n".join(
+                [
+                    "# Index",
+                    "",
+                    "| Namespace | Type | File | Owner |",
+                    "|---|---|---|---|",
+                    "| `app` | `invariants` | [Invariants](../design/INVARIANTS.md) | Team |",
+                ]
+            ),
+            encoding="utf-8",
+        )
+        (root / "design" / "INVARIANTS.md").write_text(
+            "\n".join(
+                [
+                    "# Invariants",
+                    "",
+                    "| ID | Domain | Invariant | Status | Notes |",
+                    "|---|---|---|---|---|",
+                    "| APP-I-1 | API | Errors remain visible. | HOLDS | integration test |",
+                ]
+            ),
+            encoding="utf-8",
+        )
+        errors, warnings = validate(root)
+        self.assertEqual([], errors)
+        self.assertEqual([], warnings)
 
 
 if __name__ == "__main__":

@@ -31,15 +31,35 @@ need to move.
 Validate a repository:
 
 ```powershell
-python tools/check_pitfall.py C:\path\to\repository
+cargo run -q -p pitfall-cli -- C:\path\to\repository
+cargo run -q -p pitfall-cli -- C:\path\to\repository --format json
 ```
+
+The CLI returns nonzero when errors are present. Its JSON report exposes typed
+registry entries, doctrine entries, statuses, and structured findings for tests
+and other local tooling. Validation is deterministic and does not use the
+network.
+
+The dependency-free Python reference remains available during the Rust parity
+period:
+
+```powershell
+python tools\check_pitfall.py C:\path\to\repository
+```
+
+It will be removed only after the Rust checker passes self-validation, retained
+fixture parity, the four representative adopter pilots, and the PITFALL role
+gate.
 
 Start with:
 
 - [`SPEC.md`](SPEC.md) for the normative V1 contract;
 - [`docs/adoption-guide.md`](docs/adoption-guide.md) for incremental adoption;
+- [`docs/vtrace/`](docs/vtrace/) for requirements, traceability, and validation;
 - [`research/portfolio-doctrine-study.md`](research/portfolio-doctrine-study.md)
   for the evidence behind the convention;
+- [`research/adopter-pilot.md`](research/adopter-pilot.md) for the four-repository
+  parser and adoption results;
 - [`templates/`](templates/) for copyable documents.
 
 ## Ownership

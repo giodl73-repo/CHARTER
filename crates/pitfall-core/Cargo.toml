@@ -1,0 +1,12 @@
+[package]
+name = "pitfall-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Typed parser and validator for repository-local PITFALL doctrine."
+
+[dependencies]
+regex.workspace = true
+serde.workspace = true
+

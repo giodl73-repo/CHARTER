@@ -42,6 +42,17 @@ Each entry has:
 
 Identifiers are local contracts. PITFALL does not allocate global IDs.
 
+### Markdown profiles
+
+The portable heading profile uses an ID and name separated by `:`, `-`, or `—`,
+followed by bold field labels. Both `**Claim:** value` and `**Claim**: value`
+are accepted, and field values may continue on following lines.
+
+An invariant document may instead use a compact table with `ID`, `Invariant` or
+`Claim`, `Status`, and `Notes` columns. `Notes` carries the evidence or
+enforcement reference. This profile preserves established tabular catalogs
+without manufacturing prose fields.
+
 ## Principles
 
 A principle is a durable decision rule. It is not a slogan, feature request, or
@@ -92,13 +103,16 @@ guarantee.
 
 A pitfall describes a reusable class of failure, not merely one bug or incident.
 
-Each pitfall includes:
+Each stable pitfall includes:
 
 - a `Pattern`;
-- the affected domain or applicability;
-- why the failure is difficult to detect when useful;
 - a `Structural solution` or `Countermeasure`;
 - a status and evidence or test reference.
+
+New entries should also state the affected domain or applicability and why the
+failure is difficult to detect. Existing focused catalogs may inherit scope
+from their document and may add detection context incrementally; validators
+report these omissions as warnings rather than rejecting index adoption.
 
 Recommended lifecycle:
 
@@ -108,6 +122,10 @@ Recommended lifecycle:
 | `MITIGATED` | Operational care reduces risk, but recurrence remains possible. |
 | `SOLVED` | Structural prevention exists and evidence exercises it. |
 | `SUPERSEDED` | Historical architecture no longer exists; entry remains useful context. |
+
+Lifecycle terms are an interoperability vocabulary, not a central authority.
+Validators preserve repository-local status text and provide a canonical typed
+status only when the value maps without semantic guesswork.
 
 Solved pitfalls are retained. Their value is the connection between a failure
 pattern, structural prevention, and regression evidence.
