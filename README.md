@@ -14,6 +14,15 @@ are known to fail without moving local knowledge into a central catalog.
 
 PITFALL was derived from working portfolio examples including ICELINES, BISECT,
 FERRIS, PROOF, MDPath, SIGNALS, STACK-AND-TRACK, CERES, HUNT, and STEWARD.
+Portfolio adoption later expanded to 92 indexed repositories, 1478 doctrine
+entries, and 529 pitfall entries. The most common pitfall families are
+validation/proof gaps, dependency or consumer ownership drift, claim/authority
+overreach, review/governance drift, schema/contract drift, evidence custody
+drift, synthetic evidence overclaim, AI grounding boundaries, scale overclaim,
+security/privacy/safety side effects, and user-mode configuration failures.
+The August 2026 configuration-experience catch-up added or confirmed repo-local
+entries across PROOF, WITNESS, STEWARD, LATTICE, FLETCH, SIGNALS,
+Formarium/LEXICON, SCENE, PROSE, SCORE, AMAZE, KILN, and RUNE.
 
 ## Adopt PITFALL
 
@@ -57,7 +66,7 @@ Start with:
 - [`docs/adoption-guide.md`](docs/adoption-guide.md) for incremental adoption;
 - [`docs/vtrace/`](docs/vtrace/) for requirements, traceability, and validation;
 - [`research/portfolio-doctrine-study.md`](research/portfolio-doctrine-study.md)
-  for the evidence behind the convention;
+  for the evidence behind the convention and portfolio-scale pitfall taxonomy;
 - [`research/adopter-pilot.md`](research/adopter-pilot.md) for the four-repository
   parser and adoption results;
 - [`templates/`](templates/) for copyable documents.
