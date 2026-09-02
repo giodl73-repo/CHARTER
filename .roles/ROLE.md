@@ -68,3 +68,9 @@ Add another PITFALL role only if a repeated category cannot be reviewed by one
 of these lenses without expanding the V1 contract. Prefer local specialists
 cited in evidence, VTRACE rows, or repo-local role reviews whenever the issue is
 domain authority rather than PITFALL structure.
+
+## PITFALL gates
+
+| Pitfall | Gate | Required roles |
+|---|---|---|
+| `PT-PF-04` | Solved memory retention. Changes to lifecycle vocabulary, checker warnings, templates, or adoption guidance must preserve solved and superseded pitfall entries with a test, evidence link, or translation/supersession note; deletion remains a review and Git-history concern. | Doctrine Steward; Evidence Auditor; Adopter Advocate; Simplicity Skeptic |

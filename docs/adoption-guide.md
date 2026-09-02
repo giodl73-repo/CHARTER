@@ -81,6 +81,9 @@ existing entries. Examples: `DP-01`, `FP-04`, `MD-I-03`.
 - Add domain and detection-difficulty context to new pitfalls; improve legacy
   catalogs incrementally when warnings identify useful gaps.
 - Use OPEN or PARTIAL when proof is incomplete.
+- Retain SOLVED and SUPERSEDED pitfalls. Each surviving solved or superseded
+  entry should keep a test, evidence link, or translation/supersession note; the
+  validators warn when that retention anchor is missing.
 
 ## 5. Review through local roles
 

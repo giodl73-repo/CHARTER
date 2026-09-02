@@ -8,6 +8,7 @@
 | REQ-004 | SPEC-002 | CR-001/005 | WP-001 | ID negatives | VAL-004 | verified |
 | REQ-005 | SPEC-003 | CR-001/005 | WP-001 | principle field tables | VAL-003 | verified |
 | REQ-006 | SPEC-003 | CR-001/005 | WP-001 | invariant field tables | VAL-001/003 | verified |
+| REQ-013 | SPEC-003 | CR-001/005 | WP-001 | retention-warning tests | VAL-006 | verified |
 | REQ-007 | SPEC-003 | CR-001/005 | WP-001 | pitfall field tables | VAL-001/002/003 | verified |
 | REQ-008 | SPEC-004/NF-001/002 | CR-002/004/005/007 | WP-002 | golden JSON and CLI tests | VAL-004 | verified |
 | REQ-009 | SPEC-005 | CR-003/006/007 | WP-001/002 | source and manifest review | VAL-004 | verified |

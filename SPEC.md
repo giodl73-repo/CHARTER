@@ -129,6 +129,10 @@ status only when the value maps without semantic guesswork.
 
 Solved pitfalls are retained. Their value is the connection between a failure
 pattern, structural prevention, and regression evidence.
+Solved and superseded entries should keep a retention anchor: `Test`,
+`Evidence`, `Superseded by`, `Translation note`, `Migration note`, or
+`Replacement`. Validators warn when a surviving solved or superseded pitfall has
+none of those fields; actual deletion remains a review and Git-history concern.
 
 ## Relationships
 

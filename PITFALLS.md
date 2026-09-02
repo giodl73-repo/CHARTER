@@ -61,13 +61,21 @@ later rewrite reintroduces the same failure class.
 **Structural solution:** Retain SOLVED and SUPERSEDED entries with current tests
 or translation notes.
 
-**Status:** OPEN
+**Status:** MITIGATED
 
-**Countermeasure:** Review policy and Git history; the V1 checker cannot prove
-that an entry was not deleted.
+**Countermeasure:** Review policy and Git history still catch actual deletion,
+while the Rust checker and Python reference checker warn surviving solved or
+superseded pitfalls that lack retention evidence, a test, or a translation note
+with `PITFALL103`.
 
-**Evidence:** ICELINES explicitly retains SOLVED and SUPERSEDED entries as
-institutional memory, while PITFALL records this behavior as normative guidance.
+**Test:** Rust `solved_pitfalls_without_retention_anchor_are_warned` and
+`superseded_pitfalls_can_keep_translation_notes`; Python
+`test_solved_pitfall_without_retention_anchor_warns` and
+`test_superseded_pitfall_translation_note_preserves_memory`.
+
+**Evidence:** `docs/solved-memory-retention.md`, `SPEC.md`,
+`docs/adoption-guide.md`, `INVARIANTS.md` `PT-I-06`, and ICELINES explicitly
+retaining SOLVED and SUPERSEDED entries as institutional memory.
 
 ## PT-PF-05: The standard absorbs local semantics
 

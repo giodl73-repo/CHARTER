@@ -141,6 +141,64 @@ class CheckPitfallTests(unittest.TestCase):
         self.assertEqual([], errors)
         self.assertEqual([], warnings)
 
+    def test_solved_pitfall_without_retention_anchor_warns(self) -> None:
+        root = self.make_repo()
+        (root / "design" / "PITFALLS.md").write_text(
+            "\n".join(
+                [
+                    "# Pitfalls",
+                    "",
+                    "## APP-PF-01: Hidden fallback",
+                    "",
+                    "**Pattern:** Failure becomes success.",
+                    "",
+                    "**Domain:** Error handling.",
+                    "",
+                    "**Why it is hard to catch:** The result looks successful.",
+                    "",
+                    "**Structural solution:** Return a typed error.",
+                    "",
+                    "**Status:** SOLVED",
+                ]
+            ),
+            encoding="utf-8",
+        )
+        errors, warnings = validate(root)
+        self.assertEqual([], errors)
+        self.assertTrue(
+            any("lacks retention evidence" in warning for warning in warnings)
+        )
+
+    def test_superseded_pitfall_translation_note_preserves_memory(self) -> None:
+        root = self.make_repo()
+        (root / "design" / "PITFALLS.md").write_text(
+            "\n".join(
+                [
+                    "# Pitfalls",
+                    "",
+                    "## APP-PF-01: Hidden fallback",
+                    "",
+                    "**Pattern:** Failure becomes success.",
+                    "",
+                    "**Domain:** Error handling.",
+                    "",
+                    "**Why it is hard to catch:** The result looks successful.",
+                    "",
+                    "**Structural solution:** Replaced by the typed error boundary.",
+                    "",
+                    "**Status:** SUPERSEDED",
+                    "",
+                    "**Translation note:** APP-PF-02 preserves the same failure memory.",
+                ]
+            ),
+            encoding="utf-8",
+        )
+        errors, warnings = validate(root)
+        self.assertEqual([], errors)
+        self.assertFalse(
+            any("lacks retention evidence" in warning for warning in warnings)
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

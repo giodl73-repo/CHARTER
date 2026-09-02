@@ -20,6 +20,7 @@ PITFALL V1 contract, typed Rust validation, and representative adoption.
 | REQ-010 | Existing doctrine may remain in place and retain local language. | Adoption must not create migration churn. | must | Adopter Advocate | adopter diffs | accepted |
 | REQ-011 | The Rust slice shall preserve the accepted and rejected behavior covered by the Python checker before replacement. | Reimplementation must not silently regress the contract. | must | Evidence Auditor | parity matrix | accepted |
 | REQ-012 | Python checker deletion shall occur only after Rust self-validation, fixture parity, adopter proof, and documented CLI replacement. | The deletion target must be evidence-gated. | should | Simplicity Skeptic | deletion gate review | accepted |
+| REQ-013 | Solved and superseded pitfalls shall retain a test, evidence link, or translation/supersession note. | Fixed failure knowledge must survive rewrites as usable memory, not empty status labels. | should | Evidence Auditor | retention-warning tests | accepted |
 
 ## Deferred Requirements
 

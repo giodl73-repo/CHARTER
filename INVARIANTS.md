@@ -62,3 +62,22 @@ ownership boundaries.
 to existing doctrine paths, including compact invariant tables.
 
 **Status:** VERIFIED
+
+## PT-I-06: Solved Pitfalls Keep Retention Anchors
+
+**Claim:** Solved and superseded pitfall entries keep a test, evidence link, or
+translation/supersession note that explains why the failure memory remains
+usable.
+
+**Why it matters:** A solved status without retained evidence becomes cleanup
+theater and invites the same failure class to return during rewrites.
+
+**Test:** Rust `solved_pitfalls_without_retention_anchor_are_warned` and
+`superseded_pitfalls_can_keep_translation_notes`; Python
+`test_solved_pitfall_without_retention_anchor_warns` and
+`test_superseded_pitfall_translation_note_preserves_memory`.
+
+**Evidence:** `PT-PF-04`, `docs/solved-memory-retention.md`, and validator
+warning `PITFALL103`.
+
+**Status:** VERIFIED

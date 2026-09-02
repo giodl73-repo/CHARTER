@@ -21,6 +21,7 @@ ENTRY_RE = re.compile(
 )
 LABEL_RE = re.compile(r"^\*\*([^*:]+)(?::\*\*|\*\*:)\s*(.*)$", re.IGNORECASE)
 VALID_TYPES = {"principles", "invariants", "pitfalls"}
+RETENTION_STATUSES = {"SOLVED", "SUPERSEDED"}
 
 
 @dataclass(frozen=True)
@@ -173,6 +174,15 @@ def validate_entry(kind: str, entry_id: str, labels: dict[str, str]) -> list[str
     return errors
 
 
+def parsed_status(labels: dict[str, str]) -> str:
+    parts = labels.get("status", "").strip().split(maxsplit=1)
+    return parts[0].upper() if parts else ""
+
+
+def has_any(labels: dict[str, str], fields: set[str]) -> bool:
+    return any(labels.get(field, "").strip() for field in fields)
+
+
 def validate(root: Path) -> tuple[list[str], list[str]]:
     root = root.resolve()
     index = root / ".pitfall" / "PITFALL.md"
@@ -236,6 +246,22 @@ def validate(root: Path) -> tuple[list[str], list[str]]:
                 ):
                     warnings.append(
                         f"{item.path}: {entry_id}: no detection-difficulty context"
+                    )
+                if parsed_status(labels) in RETENTION_STATUSES and not has_any(
+                    labels,
+                    {
+                        "evidence",
+                        "test",
+                        "test required",
+                        "superseded by",
+                        "translation note",
+                        "migration note",
+                        "replacement",
+                    },
+                ):
+                    warnings.append(
+                        f"{item.path}: {entry_id}: solved or superseded pitfall "
+                        "lacks retention evidence, test, or translation note"
                     )
             if not ({"evidence", "test", "test required"} & labels.keys()):
                 warnings.append(f"{item.path}: {entry_id}: no Evidence or Test field")

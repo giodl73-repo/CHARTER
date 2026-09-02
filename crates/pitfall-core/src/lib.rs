@@ -287,6 +287,14 @@ pub fn validate_repository(root: &Path) -> ValidationReport {
                 &parsed_entry.fields,
                 &mut report.findings,
             );
+            warn_retention_quality(
+                kind,
+                status,
+                &relative,
+                &parsed_entry.id,
+                &parsed_entry.fields,
+                &mut report.findings,
+            );
             if !has_field(&parsed_entry.fields, "evidence")
                 && !has_field(&parsed_entry.fields, "test")
                 && !has_field(&parsed_entry.fields, "test required")
@@ -575,6 +583,43 @@ fn warn_recommended_context(
     }
 }
 
+fn warn_retention_quality(
+    kind: DoctrineKind,
+    status: Option<DoctrineStatus>,
+    path: &str,
+    entry_id: &str,
+    fields: &BTreeMap<String, String>,
+    findings: &mut Vec<Finding>,
+) {
+    if kind != DoctrineKind::Pitfalls
+        || !matches!(
+            status,
+            Some(DoctrineStatus::Solved | DoctrineStatus::Superseded)
+        )
+    {
+        return;
+    }
+    let anchors = [
+        "evidence",
+        "test",
+        "test required",
+        "superseded by",
+        "translation note",
+        "migration note",
+        "replacement",
+    ];
+    if anchors.iter().any(|name| has_field(fields, name)) {
+        return;
+    }
+    findings.push(finding(
+        Severity::Warning,
+        "PITFALL103",
+        "solved or superseded pitfall lacks retention evidence, test, or translation note",
+        path.to_owned(),
+        Some(entry_id.to_owned()),
+    ));
+}
+
 fn parse_status(value: &str, kind: DoctrineKind) -> Option<DoctrineStatus> {
     let upper = value.trim().to_ascii_uppercase();
     if kind == DoctrineKind::Invariants
@@ -807,5 +852,38 @@ mod tests {
         assert_eq!(report.entries[0].format, EntryFormat::Table);
         assert_eq!(report.entries[0].status, None);
         assert_eq!(report.entries[0].status_raw.as_deref(), Some("HOLDS"));
+    }
+
+    #[test]
+    fn solved_pitfalls_without_retention_anchor_are_warned() {
+        let fixture = Fixture::valid();
+        fs::write(
+            fixture.root.join("design").join("PITFALLS.md"),
+            "# Pitfalls\n\n## APP-PF-01: Hidden fallback\n\n**Pattern:** Failure becomes success.\n\n**Domain:** Error handling.\n\n**Why it is hard to catch:** The result looks successful.\n\n**Structural solution:** Return a typed error.\n\n**Status:** SOLVED\n",
+        )
+        .expect("write doctrine without retention anchor");
+        let report = validate_repository(&fixture.root);
+        assert!(!report.has_errors(), "{:?}", report.findings);
+        assert!(report
+            .findings
+            .iter()
+            .any(|finding| finding.code == "PITFALL103"));
+    }
+
+    #[test]
+    fn superseded_pitfalls_can_keep_translation_notes() {
+        let fixture = Fixture::valid();
+        fs::write(
+            fixture.root.join("design").join("PITFALLS.md"),
+            "# Pitfalls\n\n## APP-PF-01: Hidden fallback\n\n**Pattern:** Failure becomes success.\n\n**Domain:** Error handling.\n\n**Why it is hard to catch:** The result looks successful.\n\n**Structural solution:** Replaced by the typed error boundary.\n\n**Status:** SUPERSEDED\n\n**Translation note:** APP-PF-02 preserves the same failure memory under the new parser architecture.\n",
+        )
+        .expect("write superseded doctrine");
+        let report = validate_repository(&fixture.root);
+        assert!(!report.has_errors(), "{:?}", report.findings);
+        assert!(!report
+            .findings
+            .iter()
+            .any(|finding| finding.code == "PITFALL103"));
+        assert_eq!(report.entries[0].status, Some(DoctrineStatus::Superseded));
     }
 }
