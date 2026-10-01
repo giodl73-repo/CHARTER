@@ -1,7 +1,7 @@
 # Pulse 01: Public Foundation
 
 Authority: [PACT-001](../../../../.pact/work/001-foundation.md).
-Status: in-progress. Product output is a usable work-agreement convention and
+Status: reported-complete; owner acceptance pending. Product output is a usable work-agreement convention and
 skill, not this process record.
 
 Deliver SPEC.md, templates, skill, synthetic examples and binding design.

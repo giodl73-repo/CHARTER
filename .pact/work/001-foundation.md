@@ -6,7 +6,7 @@
   proposed revision 1. Its draft constraints guide this slice; the founding
   request is the scope authority, not a claim of confirmed charter adoption.
 - Agreement: confirmed for the bounded founding request below.
-- Delivery: in-progress. Owner acceptance: pending.
+- Delivery: reported-complete for foundation. Owner acceptance: pending.
 - Owner: Gio Della-Libera. Author: coding agent.
 
 ## Request And Interpretation
@@ -47,8 +47,8 @@ for this documentation-first increment.
 | PACT-001-B | Original intent is separate from agent interpretation; material changes cannot self-approve | supported: S1/S3/S8 manual review; agent adherence untested |
 | PACT-001-C | One authority supports multiple projects/repos without copying private records | supported: scoped-extract design reviewed; cross-repo behavior untested |
 | PACT-001-D | A user can start a bounded task with a template and skill, without a service or code changes | supported: self-contained skill/assets, S2/S14/S15 review; no human usability trial |
-| PACT-001-E | Own pact, roles, PITFALL, VTRACE, MIT and public-safe examples are present | supported: local structural checks; final staged custody review required |
-| PACT-001-F | Public remote and portfolio pointer name the published child revision | Pending publication |
+| PACT-001-E | Own pact, roles, PITFALL, VTRACE, MIT and public-safe examples are present | supported: structural checks and staged public-custody review |
+| PACT-001-F | Public remote and portfolio pointer name the published child revision | supported for public foundation 973c5b80559bcfdce3c3417db719faf4a277d1e4; final closeout pin is recorded in the private portfolio intake receipt |
 | PACT-001-G | Binding design separates investigate/test/enforce without claiming shipped adapters | supported: docs/bindings.md and evidence-lane review; no adapter implemented |
 
 ## Questions And Stop Conditions
@@ -78,5 +78,7 @@ decision. Review corrections preserving scope are not new owner approvals.
 Review: [panel](../../.roles/ROLE.md).
 Results will be recorded in [REVIEW.md](../../docs/vtrace/REVIEW.md).
 Evidence is bound to r2 and the foundation source commit containing these files;
-see verification for methods and limitations. Publication remains pending here.
+see verification for methods and limitations. Public creation and initial remote
+head were verified on 2026-10-01; final documentation closeout is a follow-up
+commit with the same product scope. Portfolio registration retains its exact pin.
 No efficacy or owner-acceptance claim follows from documentary review.

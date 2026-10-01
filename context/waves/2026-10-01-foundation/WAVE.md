@@ -5,7 +5,7 @@ Goal: deliver the usable public convention described by
 
 | Pulse | Title | Status | Outcome |
 |---|---|---|---|
-| 01 | Public foundation and self-adoption | in-progress | Templates, skill, reviewed scope and public-safe source |
+| 01 | Public foundation and self-adoption | reported-complete | Templates, skill, reviewed scope and public source; owner acceptance pending |
 | 02 | First real consumer task | proposed | Observe misunderstanding and total effort under a separately confirmed pact |
 | 03 | One native binding experiment | proposed | Select one promise, language and negative control; no universal certification |
 

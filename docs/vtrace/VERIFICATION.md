@@ -1,6 +1,6 @@
 # Foundation Verification
 
-Status: local foundation checks passed; publication verification follows. No runtime tests, language adapters, automated
+Status: local foundation checks and public creation verified. No runtime tests, language adapters, automated
 PACT validator or empirical benefit is claimed.
 
 ## Local Checks
@@ -37,7 +37,9 @@ commit as the TRACKER gitlink, preserving unrelated parent work.
 
 ## Results
 
-2026-10-01, integrating agent, final foundation working files (initially no HEAD):
+2026-10-01, integrating agent. Foundation product source was committed and
+published as `973c5b80559bcfdce3c3417db719faf4a277d1e4` after the checks below.
+This record's closeout edits do not change SPEC.md, skill, templates or bindings.
 
 - ROLES command above passed: `OK .`.
 - PITFALL Rust CLI passed: `OK C:/src/TRACKER/repos/standards-protocols/pact`.
@@ -55,3 +57,9 @@ commit as the TRACKER gitlink, preserving unrelated parent work.
 
 No consumer implementation tests, benchmarks, or agent-obedience experiment ran.
 Final delivery and owner acceptance remain separate in PACT-001.
+
+Publication observation: `gh repo view giodl73-repo/PACT --json
+url,visibility,defaultBranchRef` returned the expected URL, `PUBLIC`, and `main`.
+`git ls-remote origin refs/heads/main` returned the exact foundation commit above.
+The final closeout commit is pinned and rechecked by the private portfolio
+intake; it does not retroactively change the reviewed product-source identity.
