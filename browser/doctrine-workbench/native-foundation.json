@@ -1,0 +1,363 @@
+{
+  "commit": "24d9d05626056aee143a0439f3f7db11c588da04",
+  "mutable_docs": [
+    "README.md",
+    ".gitignore"
+  ],
+  "body_preserved_files": [
+    "crates/pitfall-core/src/lib.rs"
+  ],
+  "frozen_cli_sha256": "cc25efede48dcdf06d8bba0c7b1536b8b59c2216054fc805a507756a1715db0f",
+  "files": [
+    {
+      "path": ".gitignore",
+      "git_blob": "6db3f38080d003a8448667fcf4552b78e41639b7",
+      "mode": "100644",
+      "raw_sha256": "9f1317edb3e16992f1c57f8708d95eca63ff841ef41fbf622a61d14d65c13f1f",
+      "normalized_sha256": "9f1317edb3e16992f1c57f8708d95eca63ff841ef41fbf622a61d14d65c13f1f"
+    },
+    {
+      "path": ".pitfall/PITFALL.md",
+      "git_blob": "4ff8871abdf5be6eeeaf34d7c83e8bb89e17d014",
+      "mode": "100644",
+      "raw_sha256": "f59484ccd013c1e037ff08500687c60d24a149670bbfc2a0a195e18171d22c27",
+      "normalized_sha256": "f59484ccd013c1e037ff08500687c60d24a149670bbfc2a0a195e18171d22c27"
+    },
+    {
+      "path": ".roles/ROLE.md",
+      "git_blob": "31c25cd4aa027697176df68c19c3a91dbb160cd4",
+      "mode": "100644",
+      "raw_sha256": "4fcff380e4dd99ff72d14dc512d005a8edb9080c9cd496cb3a124669047b568b",
+      "normalized_sha256": "4fcff380e4dd99ff72d14dc512d005a8edb9080c9cd496cb3a124669047b568b"
+    },
+    {
+      "path": ".roles/parliament/ai-grounding-reviewer.md",
+      "git_blob": "2fc33cef19b623d7bca42ec05fb360a5ad1d545a",
+      "mode": "100644",
+      "raw_sha256": "6ad7cbf5cb73a2be2aa76015d717675e64b835490e19d17ba133b44edc02c84a",
+      "normalized_sha256": "6ad7cbf5cb73a2be2aa76015d717675e64b835490e19d17ba133b44edc02c84a"
+    },
+    {
+      "path": ".roles/parliament/boundary-authority-reviewer.md",
+      "git_blob": "1910905d71f3147cc6726282377ac41f80f3584b",
+      "mode": "100644",
+      "raw_sha256": "1e06acca6d6e47225dacd5d0453b23c24b5adc998943596a7d5659b101517978",
+      "normalized_sha256": "1e06acca6d6e47225dacd5d0453b23c24b5adc998943596a7d5659b101517978"
+    },
+    {
+      "path": ".roles/parliament/configuration-experience-reviewer.md",
+      "git_blob": "fae82df9813dd8a3e3409b532620ffc9a88e7be6",
+      "mode": "100644",
+      "raw_sha256": "c3c9d2a1a34089a3588bdcc6664b613094c7ff1479782f4f4f94acf548913810",
+      "normalized_sha256": "c3c9d2a1a34089a3588bdcc6664b613094c7ff1479782f4f4f94acf548913810"
+    },
+    {
+      "path": ".roles/parliament/doctrine-steward.md",
+      "git_blob": "783bf55b677526dbfe35479b96b7b7f18b06a78f",
+      "mode": "100644",
+      "raw_sha256": "746f4a534a953f9262409ba74dea8131afa747fa57b2c3fcfbad474d706da671",
+      "normalized_sha256": "746f4a534a953f9262409ba74dea8131afa747fa57b2c3fcfbad474d706da671"
+    },
+    {
+      "path": ".roles/parliament/evidence-auditor.md",
+      "git_blob": "a0ab59098cbe0a3ab3dd3fde547ecef8d30d8470",
+      "mode": "100644",
+      "raw_sha256": "02054e1b6655dc7715a4298d9a9fcc63b4031cac2525649f92b767153534f4ee",
+      "normalized_sha256": "02054e1b6655dc7715a4298d9a9fcc63b4031cac2525649f92b767153534f4ee"
+    },
+    {
+      "path": ".roles/parliament/integration-custodian.md",
+      "git_blob": "046029aeb8015052e5cb60654cbdedda3c4632a6",
+      "mode": "100644",
+      "raw_sha256": "59469abf6498645d3e699a5b4ea31318a8742a4051c3311b167ae3a9431f2740",
+      "normalized_sha256": "59469abf6498645d3e699a5b4ea31318a8742a4051c3311b167ae3a9431f2740"
+    },
+    {
+      "path": ".roles/parliament/safety-privacy-reviewer.md",
+      "git_blob": "9d77243e177d3bf5779a34870e0e6e61b76b0100",
+      "mode": "100644",
+      "raw_sha256": "68a656e343622e16ef5c08bcc954301e3500a53053a3f7701a21d02dd6835847",
+      "normalized_sha256": "68a656e343622e16ef5c08bcc954301e3500a53053a3f7701a21d02dd6835847"
+    },
+    {
+      "path": ".roles/parliament/simplicity-skeptic.md",
+      "git_blob": "fa1d3e9ad737789a466c6afd472571ed97cd11de",
+      "mode": "100644",
+      "raw_sha256": "56b8efbf9f5a0b0a685f963ba83eca7b3dc3494f4e1c1a462a1b8376e72245e0",
+      "normalized_sha256": "56b8efbf9f5a0b0a685f963ba83eca7b3dc3494f4e1c1a462a1b8376e72245e0"
+    },
+    {
+      "path": ".roles/parliament/source-custody-reviewer.md",
+      "git_blob": "4a8397597be866dc6590996d2d76499eae966beb",
+      "mode": "100644",
+      "raw_sha256": "34b91eca5eaa2580c629f73176c69412025f2a1fc9c00485c090af046d932771",
+      "normalized_sha256": "34b91eca5eaa2580c629f73176c69412025f2a1fc9c00485c090af046d932771"
+    },
+    {
+      "path": ".roles/parliament/validation-engineer.md",
+      "git_blob": "fc1cd72a7b43a730699f7b3786176251922e112c",
+      "mode": "100644",
+      "raw_sha256": "7e7d816d1350a633a00b6e9ca480b1ba28e8d296a3ef3365f385501fc184155f",
+      "normalized_sha256": "7e7d816d1350a633a00b6e9ca480b1ba28e8d296a3ef3365f385501fc184155f"
+    },
+    {
+      "path": ".roles/stakeholders/adopter-advocate.md",
+      "git_blob": "554b196c13883c441119ef1e078a35855fbea1a3",
+      "mode": "100644",
+      "raw_sha256": "7dace44e739e6f6721f097b4ff0d5710a612ac4c719b9d04579c4c5f130d5ffe",
+      "normalized_sha256": "7dace44e739e6f6721f097b4ff0d5710a612ac4c719b9d04579c4c5f130d5ffe"
+    },
+    {
+      "path": "Cargo.lock",
+      "git_blob": "257fc969057a3497971898ec8e3ad400b3faa889",
+      "mode": "100644",
+      "raw_sha256": "46293370af6d19c68f52a284aa6a00d275079bf413f19eb188aa3fda6a37fcf3",
+      "normalized_sha256": "46293370af6d19c68f52a284aa6a00d275079bf413f19eb188aa3fda6a37fcf3"
+    },
+    {
+      "path": "Cargo.toml",
+      "git_blob": "d3a6e0a11524593810365ae81b9432c1792d4082",
+      "mode": "100644",
+      "raw_sha256": "e61c951e7962b22dc87b61f6f96eb14c7331825693292776c310674beae0061a",
+      "normalized_sha256": "e61c951e7962b22dc87b61f6f96eb14c7331825693292776c310674beae0061a"
+    },
+    {
+      "path": "INVARIANTS.md",
+      "git_blob": "2a0c3f6ef59a3f2361dc8ba9912c3a95d0068124",
+      "mode": "100644",
+      "raw_sha256": "0189e9a7884b632a404558cce1012890f2bf263a80d6b819e19c99a755ca603e",
+      "normalized_sha256": "0189e9a7884b632a404558cce1012890f2bf263a80d6b819e19c99a755ca603e"
+    },
+    {
+      "path": "LICENSE",
+      "git_blob": "e707a76ce49914fd2d4a292fd792a6223f998988",
+      "mode": "100644",
+      "raw_sha256": "ea9e81bc2d37f6ea5cadfeb461f68500d8cc29bcc4fdd3053b532129387ce1c8",
+      "normalized_sha256": "ea9e81bc2d37f6ea5cadfeb461f68500d8cc29bcc4fdd3053b532129387ce1c8"
+    },
+    {
+      "path": "PITFALLS.md",
+      "git_blob": "264e4c1ea4cdea372e7dd5d74f7874043afd05ac",
+      "mode": "100644",
+      "raw_sha256": "2346ccd7cbca7881143cfcf908cdcc5c08830a2faf8815b538d8f2654af52f89",
+      "normalized_sha256": "2346ccd7cbca7881143cfcf908cdcc5c08830a2faf8815b538d8f2654af52f89"
+    },
+    {
+      "path": "PRINCIPLES.md",
+      "git_blob": "23286805f335f693dab1455ab9468ff3787016a4",
+      "mode": "100644",
+      "raw_sha256": "271b1a1b05ce37ec2ef36b8c1b47fac23240e2582ace97d97ceb76959fb80259",
+      "normalized_sha256": "271b1a1b05ce37ec2ef36b8c1b47fac23240e2582ace97d97ceb76959fb80259"
+    },
+    {
+      "path": "README.md",
+      "git_blob": "c50c43d2fbc7d4feb32b3e8386c9c3b717dfa784",
+      "mode": "100644",
+      "raw_sha256": "2615037664460d83f96a5dd6c4a4ab20b37b73f56d485e64da73ccd99c72073a",
+      "normalized_sha256": "2615037664460d83f96a5dd6c4a4ab20b37b73f56d485e64da73ccd99c72073a"
+    },
+    {
+      "path": "SPEC.md",
+      "git_blob": "6bc888e73cfbfe63e8b1f44100d9cccc3fc43109",
+      "mode": "100644",
+      "raw_sha256": "36dc7bbebbbb7be94050d29d2dfde770c5daa0d269010f3e821cf51a8cd0464f",
+      "normalized_sha256": "36dc7bbebbbb7be94050d29d2dfde770c5daa0d269010f3e821cf51a8cd0464f"
+    },
+    {
+      "path": "crates/pitfall-cli/Cargo.toml",
+      "git_blob": "04a133732b9a1724e690ae6fa005dba1cff2d47a",
+      "mode": "100644",
+      "raw_sha256": "6df89c1d3a710ee00ee9865da7ab31604813900039384455b76c36e60fdb3261",
+      "normalized_sha256": "6df89c1d3a710ee00ee9865da7ab31604813900039384455b76c36e60fdb3261"
+    },
+    {
+      "path": "crates/pitfall-cli/src/main.rs",
+      "git_blob": "0ff6671d913788887c0c95973af5e96cd1246774",
+      "mode": "100644",
+      "raw_sha256": "e76c48e7a6e7502be9f8fbab1b299381d59381be602762941453f1749df6fef6",
+      "normalized_sha256": "e76c48e7a6e7502be9f8fbab1b299381d59381be602762941453f1749df6fef6"
+    },
+    {
+      "path": "crates/pitfall-cli/tests/cli.rs",
+      "git_blob": "6f5469cdcb26e915eb366eea8da599a1435f472c",
+      "mode": "100644",
+      "raw_sha256": "a1e42313f1cd6d0181b4d52e25918ec565406c6133eadb972aa3d3ea105e3686",
+      "normalized_sha256": "a1e42313f1cd6d0181b4d52e25918ec565406c6133eadb972aa3d3ea105e3686"
+    },
+    {
+      "path": "crates/pitfall-core/Cargo.toml",
+      "git_blob": "cf5663b79ec6bd8f47feae78b37d89e5fca749c2",
+      "mode": "100644",
+      "raw_sha256": "9c11218a2c1e28e50ef831d4b6caeff26e9a3732993e8fab356e1f71a9f59957",
+      "normalized_sha256": "9c11218a2c1e28e50ef831d4b6caeff26e9a3732993e8fab356e1f71a9f59957"
+    },
+    {
+      "path": "crates/pitfall-core/src/lib.rs",
+      "git_blob": "cb36437d127a0408b742a50bdfe5f22a22b033e5",
+      "mode": "100644",
+      "raw_sha256": "6cb2777f47f1afbab44c9afdc5238a8cdbe498fd118972a1a070333d9b8faa19",
+      "normalized_sha256": "6cb2777f47f1afbab44c9afdc5238a8cdbe498fd118972a1a070333d9b8faa19"
+    },
+    {
+      "path": "docs/adoption-guide.md",
+      "git_blob": "2f82db9e05749066ce9df161dd9680dad6deaaad",
+      "mode": "100644",
+      "raw_sha256": "cb5c46f7b1276a4f823abe3ec34ac9303a1bd577cde6aa51accaf455595867a1",
+      "normalized_sha256": "cb5c46f7b1276a4f823abe3ec34ac9303a1bd577cde6aa51accaf455595867a1"
+    },
+    {
+      "path": "docs/solved-memory-retention.md",
+      "git_blob": "3ce45483d92bffd538a91fb3832acba05ab8e5a5",
+      "mode": "100644",
+      "raw_sha256": "e31ed7eb5b90eb75394d0bbfaba1d929b1ab601384282da02809dd6a1108652b",
+      "normalized_sha256": "e31ed7eb5b90eb75394d0bbfaba1d929b1ab601384282da02809dd6a1108652b"
+    },
+    {
+      "path": "docs/vtrace/CODE_RIGOR.md",
+      "git_blob": "5e3e9a08fbe2d9b5b5d2c6292280a6c581f1825b",
+      "mode": "100644",
+      "raw_sha256": "f69a4b57ed258a4e668d5abdc9c93b607752d824bac75f8b42eb5aab7e3901d6",
+      "normalized_sha256": "f69a4b57ed258a4e668d5abdc9c93b607752d824bac75f8b42eb5aab7e3901d6"
+    },
+    {
+      "path": "docs/vtrace/EVIDENCE.md",
+      "git_blob": "9796d8437c2f1004eb28abbcd19f25f9926ff3aa",
+      "mode": "100644",
+      "raw_sha256": "931963fbea47725f4c255bece7190ec43e42412c99702974d209d17b2dab9efc",
+      "normalized_sha256": "931963fbea47725f4c255bece7190ec43e42412c99702974d209d17b2dab9efc"
+    },
+    {
+      "path": "docs/vtrace/IMPLEMENTATION_PLAN.md",
+      "git_blob": "5e2b94fd9f625248154753dcf3560cc310fa44ce",
+      "mode": "100644",
+      "raw_sha256": "2acc917a31b217824ebbc54cb5bba8370da04d762d3adca89f7681d716c56cce",
+      "normalized_sha256": "2acc917a31b217824ebbc54cb5bba8370da04d762d3adca89f7681d716c56cce"
+    },
+    {
+      "path": "docs/vtrace/MISSION.md",
+      "git_blob": "f98377cd7494bc7ceefc424759d1613f79088d4b",
+      "mode": "100644",
+      "raw_sha256": "ff9ca1cb47b14c4c6af05d39e1775f74f8359b4b544795261339a31dd7512365",
+      "normalized_sha256": "ff9ca1cb47b14c4c6af05d39e1775f74f8359b4b544795261339a31dd7512365"
+    },
+    {
+      "path": "docs/vtrace/PARITY.md",
+      "git_blob": "5b5ac4c64602447645775559da5b172c822c161f",
+      "mode": "100644",
+      "raw_sha256": "0c14f02887ee7e489d1f0173b61becfa712ff4487a7d80fcf36e0d78abca21d1",
+      "normalized_sha256": "0c14f02887ee7e489d1f0173b61becfa712ff4487a7d80fcf36e0d78abca21d1"
+    },
+    {
+      "path": "docs/vtrace/REQUIREMENTS.md",
+      "git_blob": "c49aee892bbc1ae619f1dcb82efcf2db4d141a74",
+      "mode": "100644",
+      "raw_sha256": "740403270c84f9bd35f4ec26756938e83a718c4f60d71615b2e7f3a13b73b5de",
+      "normalized_sha256": "740403270c84f9bd35f4ec26756938e83a718c4f60d71615b2e7f3a13b73b5de"
+    },
+    {
+      "path": "docs/vtrace/REVIEW.md",
+      "git_blob": "42f355ca0b8264b569731d101728696da1ba50b7",
+      "mode": "100644",
+      "raw_sha256": "c32f10ce361f7f6df548ceee72e1887b2a9919a53834ebe7703729600d133915",
+      "normalized_sha256": "c32f10ce361f7f6df548ceee72e1887b2a9919a53834ebe7703729600d133915"
+    },
+    {
+      "path": "docs/vtrace/SPECIFICATION_BASELINE.md",
+      "git_blob": "075682acaf59be6e96f813e02d8664871bd19db7",
+      "mode": "100644",
+      "raw_sha256": "33e88f83c876e8e5d152f128cc7b57ba36ec24f9e8071b6ef6ee39742fc71b07",
+      "normalized_sha256": "33e88f83c876e8e5d152f128cc7b57ba36ec24f9e8071b6ef6ee39742fc71b07"
+    },
+    {
+      "path": "docs/vtrace/TRACE.md",
+      "git_blob": "43825a56e514d0c98cc66ed5e733f6f1f1cad03e",
+      "mode": "100644",
+      "raw_sha256": "d75e4faa8e45d1b096132ed39835ae2fb8d059d32d662401a9a922297bc17c48",
+      "normalized_sha256": "d75e4faa8e45d1b096132ed39835ae2fb8d059d32d662401a9a922297bc17c48"
+    },
+    {
+      "path": "docs/vtrace/VALIDATION.md",
+      "git_blob": "fe5b57b331a243c1e548df0e04f64c1defc5de4e",
+      "mode": "100644",
+      "raw_sha256": "180987d6031c95a3290cb2aa906660945b0f1e28e090d5198f87d87258b2b0bf",
+      "normalized_sha256": "180987d6031c95a3290cb2aa906660945b0f1e28e090d5198f87d87258b2b0bf"
+    },
+    {
+      "path": "docs/vtrace/VERIFICATION.md",
+      "git_blob": "ad2830d7534d1e2be3602c0b50c003fe469178f2",
+      "mode": "100644",
+      "raw_sha256": "69f1e6ac2d7fe002b8d8e2fdb9205ba3ef25731a5892be8ce2defd5f8c9e96c8",
+      "normalized_sha256": "69f1e6ac2d7fe002b8d8e2fdb9205ba3ef25731a5892be8ce2defd5f8c9e96c8"
+    },
+    {
+      "path": "docs/vtrace/WORK_PACKAGES.md",
+      "git_blob": "19d2fb45d3c2e498fb46ddaf2b50a0d65bca1866",
+      "mode": "100644",
+      "raw_sha256": "56e4550a145073ff8489f3c074fc877f3acaf54a3ef5e31f147953cc4f05c559",
+      "normalized_sha256": "56e4550a145073ff8489f3c074fc877f3acaf54a3ef5e31f147953cc4f05c559"
+    },
+    {
+      "path": "research/adopter-pilot.md",
+      "git_blob": "b061896078d21faa8dc3254faeea291dac4e1882",
+      "mode": "100644",
+      "raw_sha256": "14726052f9bf145943a7c1326b29cf043b77a1195c9358392896aa84bfad1e21",
+      "normalized_sha256": "14726052f9bf145943a7c1326b29cf043b77a1195c9358392896aa84bfad1e21"
+    },
+    {
+      "path": "research/portfolio-doctrine-study.md",
+      "git_blob": "a40182b6924ebc7ea2fbdc901a6476029b506200",
+      "mode": "100644",
+      "raw_sha256": "b17a52f5d7c995fa827a0ae69d2badf08fa3d1af2fa1996cdab3f2573b899b32",
+      "normalized_sha256": "b17a52f5d7c995fa827a0ae69d2badf08fa3d1af2fa1996cdab3f2573b899b32"
+    },
+    {
+      "path": "templates/INVARIANTS.md",
+      "git_blob": "1045b64f4ffb69e919cb504f822d4a3a85c0e89c",
+      "mode": "100644",
+      "raw_sha256": "e709ce83d581ad3b14aac17b7ded6151be0e4445ee72b580ceffb2c43f64e830",
+      "normalized_sha256": "e709ce83d581ad3b14aac17b7ded6151be0e4445ee72b580ceffb2c43f64e830"
+    },
+    {
+      "path": "templates/PITFALLS.md",
+      "git_blob": "f5b78bebc9d3a5a1d6e94826f5a1ee3f33591261",
+      "mode": "100644",
+      "raw_sha256": "f58d2f7f1f3921e1e75cf7f04f6697d7891725bebbefa396c216135811a17212",
+      "normalized_sha256": "f58d2f7f1f3921e1e75cf7f04f6697d7891725bebbefa396c216135811a17212"
+    },
+    {
+      "path": "templates/PRINCIPLES.md",
+      "git_blob": "09ba81eb3925f2ae3e0e9174da25325380d3ba8b",
+      "mode": "100644",
+      "raw_sha256": "1d56251363ae34d57539ab85695c6f5bc108e9c9022d4fe92e83a7e0f58839e1",
+      "normalized_sha256": "1d56251363ae34d57539ab85695c6f5bc108e9c9022d4fe92e83a7e0f58839e1"
+    },
+    {
+      "path": "tests/check-solved-memory-retention.ps1",
+      "git_blob": "ff38404288ac1da32baf1fa8cd64f951a7c8c4cb",
+      "mode": "100644",
+      "raw_sha256": "df451b5a5b6bed6ae300a71e54cddc52f4699012b44470a8acd4ec327cc41596",
+      "normalized_sha256": "df451b5a5b6bed6ae300a71e54cddc52f4699012b44470a8acd4ec327cc41596"
+    },
+    {
+      "path": "tests/test_check_pitfall.py",
+      "git_blob": "7d442b32edfdc5d5be24aea113b1e31951321c38",
+      "mode": "100644",
+      "raw_sha256": "f4bd76210a399a3db35f47aa5f842d0c5d128f61a9c4aa01e08278386c57dd4c",
+      "normalized_sha256": "f4bd76210a399a3db35f47aa5f842d0c5d128f61a9c4aa01e08278386c57dd4c"
+    },
+    {
+      "path": "tools/__init__.py",
+      "git_blob": "5a1e7c389636dd11f7489d2651c8dce39b17295e",
+      "mode": "100644",
+      "raw_sha256": "f0dd34fc11c74bc3f9ad02eca93ad997c7e76bf42f829f8192e18c7e141a6386",
+      "normalized_sha256": "f0dd34fc11c74bc3f9ad02eca93ad997c7e76bf42f829f8192e18c7e141a6386"
+    },
+    {
+      "path": "tools/check_pitfall.py",
+      "git_blob": "e06341cb339364099826cc3280e52588eea0d65e",
+      "mode": "100644",
+      "raw_sha256": "b9843c1d060875b1ca26f07c4c7b896b5824928cbb379cab123428f8035d4607",
+      "normalized_sha256": "b9843c1d060875b1ca26f07c4c7b896b5824928cbb379cab123428f8035d4607"
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+import {defineConfig} from '@playwright/test';
+export default defineConfig({testDir:'tests',workers:1,timeout:180000,use:{headless:true,trace:'retain-on-failure'},webServer:process.env.PITFALL_URL?undefined:{command:`python -m http.server 49301 --directory "${process.env.PITFALL_SITE_DIR??'../../target/doctrine-preview'}" --bind 127.0.0.1`,url:'http://127.0.0.1:49301/PITFALL/',reuseExistingServer:false}});

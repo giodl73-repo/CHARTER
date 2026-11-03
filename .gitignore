@@ -1,3 +1,8 @@
 __pycache__/
 *.py[cod]
 /target/
+browser/doctrine-workbench/target/
+browser/doctrine-workbench/.cache/
+browser/doctrine-workbench/node_modules/
+browser/doctrine-workbench/test-results/
+browser/doctrine-workbench/playwright-report/

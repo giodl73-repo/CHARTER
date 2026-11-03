@@ -2,6 +2,24 @@
 
 **Engineering principles, invariants, and structural failure memory.**
 
+## Private supplied-repository workbench
+
+The [Rust/WASM workbench](browser/doctrine-workbench/BUILD.md) checks a supplied
+regular-file tree using the existing registry, heading/table, required-field,
+status and retention rules. Native filesystem checks retain their original
+backend. The portable profile uses logical root `/workspace` and does not inspect
+host symlinks, permissions or aliases. Findings and raw/typed statuses preserve
+owner declarations; structural checks do not prove doctrine, evidence or review.
+
+Actual repository visibility is private. No public source/Pages/visibility change
+is authorized. Download a successful main run's private Actions artifact and
+serve it on loopback using the build guide. It contains the multi-file editor,
+independent source/report exports, full source ZIP and original notices. The
+workflow rebuilds the delivered source outside Git and checks the final package
+in real browsers before uploading. See the [controlled wave](context/waves/2026-11-02-private-wasm/WAVE.md)
+and [active VTRACE review](docs/vtrace/WASM_REVIEW.md). The Python reference and
+its publication/deletion gate remain unchanged.
+
 PITFALL is a portable repository convention for durable engineering doctrine. It
 helps teams state how they decide, what must remain true, and how their systems
 are known to fail without moving local knowledge into a central catalog.

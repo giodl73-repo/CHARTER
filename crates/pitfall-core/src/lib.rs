@@ -1,6 +1,10 @@
+pub mod portable;
+mod source;
+
 use regex::Regex;
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
+#[cfg(test)]
 use std::fs;
 use std::path::{Component, Path, PathBuf};
 use std::sync::OnceLock;
@@ -137,6 +141,10 @@ impl ValidationReport {
 
 pub fn validate_repository(root: &Path) -> ValidationReport {
     let root = root.canonicalize().unwrap_or_else(|_| absolute_path(root));
+    validate_source(root, &source::NativeFilesystem)
+}
+
+fn validate_source(root: PathBuf, source: &impl source::RepositorySource) -> ValidationReport {
     let mut report = ValidationReport {
         root: display_path(&root),
         registry: Vec::new(),
@@ -144,7 +152,7 @@ pub fn validate_repository(root: &Path) -> ValidationReport {
         findings: Vec::new(),
     };
     let index = root.join(".pitfall").join("PITFALL.md");
-    if !index.is_file() {
+    if !source.is_file(&index) {
         report.findings.push(finding(
             Severity::Error,
             "PITFALL001",
@@ -155,7 +163,7 @@ pub fn validate_repository(root: &Path) -> ValidationReport {
         return report;
     }
 
-    let index_text = match fs::read_to_string(&index) {
+    let index_text = match source.read_text(&index) {
         Ok(text) => text,
         Err(error) => {
             report.findings.push(finding(
@@ -193,7 +201,7 @@ pub fn validate_repository(root: &Path) -> ValidationReport {
             ));
             continue;
         };
-        let Some(joined) = contained_path(&root, &index, &raw.path) else {
+        let Some(joined) = source.resolve(&root, &index, &raw.path) else {
             report.findings.push(finding(
                 Severity::Error,
                 "PITFALL005",
@@ -220,7 +228,7 @@ pub fn validate_repository(root: &Path) -> ValidationReport {
             path: relative.clone(),
             owner: raw.owner,
         });
-        if !joined.is_file() {
+        if !source.is_file(&joined) {
             report.findings.push(finding(
                 Severity::Error,
                 "PITFALL007",
@@ -230,7 +238,7 @@ pub fn validate_repository(root: &Path) -> ValidationReport {
             ));
             continue;
         }
-        let text = match fs::read_to_string(&joined) {
+        let text = match source.read_text(&joined) {
             Ok(text) => text,
             Err(error) => {
                 report.findings.push(finding(
@@ -641,7 +649,7 @@ fn has_field(fields: &BTreeMap<String, String>, name: &str) -> bool {
         .is_some_and(|value| !value.trim().is_empty())
 }
 
-fn contained_path(root: &Path, index: &Path, raw: &str) -> Option<PathBuf> {
+fn lexical_contained_path(root: &Path, index: &Path, raw: &str) -> Option<PathBuf> {
     let mut path = index.parent()?.to_path_buf();
     for component in Path::new(raw).components() {
         match component {
@@ -658,6 +666,11 @@ fn contained_path(root: &Path, index: &Path, raw: &str) -> Option<PathBuf> {
     if !path.starts_with(root) {
         return None;
     }
+    Some(path)
+}
+
+fn contained_path(root: &Path, index: &Path, raw: &str) -> Option<PathBuf> {
+    let path = lexical_contained_path(root, index, raw)?;
     if path.exists() {
         let canonical = path.canonicalize().ok()?;
         canonical.starts_with(root).then_some(canonical)
