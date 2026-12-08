@@ -30,3 +30,5 @@ Lexicon retains its own reference publication and inspector. For release checks 
 | [STACK-AND-TRACK](../projects/stack-and-track/) | [e4a3aa776587](https://github.com/giodl73-repo/STACK-AND-TRACK/commit/e4a3aa7765874b82a0e5f352d4de41c77d590c25) |
 
 Each workspace preserves its own entry points, license, and evidence. Verify the project's original build, deployment, and downstream consumers before retiring the original repository.
+
+STACK-AND-TRACK passed its proof and portable-model checks. SIGNALS is available as source. Its upstream program references six missing campaign command bodies, and its generated release bundle is absent from the import. Installation remains unverified.

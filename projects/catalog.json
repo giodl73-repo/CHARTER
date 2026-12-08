@@ -50,6 +50,20 @@
       "path": "projects/lexicon",
       "source": "https://github.com/giodl73-repo/CHARTER/tree/main/projects/lexicon",
       "workbench": "https://giodl73-repo.github.io/LEXICON/inspector/"
+    },
+    {
+      "id": "SIGNALS",
+      "label": "Feature decisions and status-quo comparisons",
+      "path": "projects/signals",
+      "source": "https://github.com/giodl73-repo/CHARTER/tree/main/projects/signals",
+      "workbench": null
+    },
+    {
+      "id": "STACK-AND-TRACK",
+      "label": "Impact planning and realized-gain review",
+      "path": "projects/stack-and-track",
+      "source": "https://github.com/giodl73-repo/CHARTER/tree/main/projects/stack-and-track",
+      "workbench": null
     }
   ]
 }
