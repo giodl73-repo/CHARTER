@@ -9,3 +9,5 @@
 | [SCENARIUM](../projects/scenarium/) | [998fd0fcac31](https://github.com/giodl73-repo/SCENARIUM/commit/998fd0fcac316f5759ea5e2976a7a5fc68198a4d) |
 
 Each workspace preserves its own entry points, license, and evidence. Verify the project's original build, deployment, and downstream consumers before retiring the original repository.
+
+[Open the portfolio workbenches](https://giodl73-repo.github.io/NETWORK/?portfolio=charter) · [Project catalog data](catalog.json)

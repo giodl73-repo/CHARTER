@@ -1,0 +1,41 @@
+{
+  "schema": "portfolio.project-catalog.v1",
+  "portfolio": "charter",
+  "projects": [
+    {
+      "id": "PACT",
+      "label": "Work agreements",
+      "path": "projects/pact",
+      "source": "https://github.com/giodl73-repo/CHARTER/tree/main/projects/pact",
+      "workbench": null
+    },
+    {
+      "id": "PITFALL",
+      "label": "Lessons and checks",
+      "path": "projects/pitfall",
+      "source": "https://github.com/giodl73-repo/CHARTER/tree/main/projects/pitfall",
+      "workbench": null
+    },
+    {
+      "id": "ROLES",
+      "label": "Review panels",
+      "path": "projects/roles",
+      "source": "https://github.com/giodl73-repo/CHARTER/tree/main/projects/roles",
+      "workbench": null
+    },
+    {
+      "id": "VTRACE",
+      "label": "Verification traceability",
+      "path": "projects/vtrace",
+      "source": "https://github.com/giodl73-repo/CHARTER/tree/main/projects/vtrace",
+      "workbench": "https://giodl73-repo.github.io/VTRACE/"
+    },
+    {
+      "id": "SCENARIUM",
+      "label": "Scenario evidence",
+      "path": "projects/scenarium",
+      "source": "https://github.com/giodl73-repo/CHARTER/tree/main/projects/scenarium",
+      "workbench": "https://giodl73-repo.github.io/SCENARIUM/"
+    }
+  ]
+}
