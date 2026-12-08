@@ -28,28 +28,28 @@
       "label": "Verification traceability",
       "path": "projects/vtrace",
       "source": "https://github.com/giodl73-repo/CHARTER/tree/main/projects/vtrace",
-      "workbench": "https://giodl73-repo.github.io/VTRACE/"
+      "workbench": "https://giodl73-repo.github.io/CHARTER/vtrace/"
     },
     {
       "id": "SCENARIUM",
       "label": "Scenario evidence",
       "path": "projects/scenarium",
       "source": "https://github.com/giodl73-repo/CHARTER/tree/main/projects/scenarium",
-      "workbench": "https://giodl73-repo.github.io/SCENARIUM/"
+      "workbench": "https://giodl73-repo.github.io/CHARTER/scenarium/"
     },
     {
       "id": "RUNE",
       "label": "Rust contract derivation and inspection",
       "path": "projects/rune",
       "source": "https://github.com/giodl73-repo/CHARTER/tree/main/projects/rune",
-      "workbench": "https://giodl73-repo.github.io/RUNE/"
+      "workbench": "https://giodl73-repo.github.io/CHARTER/rune/"
     },
     {
       "id": "LEXICON",
       "label": "Structured reference and factor tables",
       "path": "projects/lexicon",
       "source": "https://github.com/giodl73-repo/CHARTER/tree/main/projects/lexicon",
-      "workbench": "https://giodl73-repo.github.io/LEXICON/inspector/"
+      "workbench": "https://giodl73-repo.github.io/CHARTER/lexicon/inspector/"
     },
     {
       "id": "SIGNALS",

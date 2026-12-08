@@ -16,9 +16,9 @@ Each workspace preserves its own entry points, license, and evidence. Verify the
 
 [Rebuild the PITFALL workbench](../PITFALL_WORKBENCH.md)
 
-[Open the RUNE workbench](https://giodl73-repo.github.io/RUNE/)
+[Open the RUNE workbench](https://giodl73-repo.github.io/CHARTER/rune/)
 
-[Read Lexicon](https://giodl73-repo.github.io/LEXICON/) · [Open the Lexicon inspector](https://giodl73-repo.github.io/LEXICON/inspector/)
+[Read Lexicon](https://giodl73-repo.github.io/CHARTER/lexicon/) · [Open the Lexicon inspector](https://giodl73-repo.github.io/CHARTER/lexicon/inspector/)
 
 Lexicon retains its own reference publication and inspector. For release checks requiring Lexicon as the Git root, create a detached worktree from the pinned Lexicon revision and follow its [inspector build guide](lexicon/browser/inspector/BUILD.md).
 
@@ -40,9 +40,9 @@ STACK-AND-TRACK passed its proof and portable-model checks. SIGNALS is available
 | [PACT](../projects/pact/) | Work agreements | Source |
 | [PITFALL](../projects/pitfall/) | Lessons and checks | Source |
 | [ROLES](../projects/roles/) | Review panels | Source |
-| [VTRACE](../projects/vtrace/) | Verification traceability | [Workbench](https://giodl73-repo.github.io/VTRACE/) |
-| [SCENARIUM](../projects/scenarium/) | Scenario evidence | [Workbench](https://giodl73-repo.github.io/SCENARIUM/) |
-| [RUNE](../projects/rune/) | Rust contract derivation and inspection | [Workbench](https://giodl73-repo.github.io/RUNE/) |
-| [LEXICON](../projects/lexicon/) | Structured reference and factor tables | [Workbench](https://giodl73-repo.github.io/LEXICON/inspector/) |
+| [VTRACE](../projects/vtrace/) | Verification traceability | [Workbench](https://giodl73-repo.github.io/CHARTER/vtrace/) |
+| [SCENARIUM](../projects/scenarium/) | Scenario evidence | [Workbench](https://giodl73-repo.github.io/CHARTER/scenarium/) |
+| [RUNE](../projects/rune/) | Rust contract derivation and inspection | [Workbench](https://giodl73-repo.github.io/CHARTER/rune/) |
+| [LEXICON](../projects/lexicon/) | Structured reference and factor tables | [Workbench](https://giodl73-repo.github.io/CHARTER/lexicon/inspector/) |
 | [SIGNALS](../projects/signals/) | Feature decisions and status-quo comparisons | Source |
 | [STACK-AND-TRACK](../projects/stack-and-track/) | Impact planning and realized-gain review | Source |
