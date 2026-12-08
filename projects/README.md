@@ -21,3 +21,12 @@ Each workspace preserves its own entry points, license, and evidence. Verify the
 [Read Lexicon](https://giodl73-repo.github.io/LEXICON/) · [Open the Lexicon inspector](https://giodl73-repo.github.io/LEXICON/inspector/)
 
 Lexicon retains its own reference publication and inspector. For release checks requiring Lexicon as the Git root, create a detached worktree from the pinned Lexicon revision and follow its [inspector build guide](lexicon/browser/inspector/BUILD.md).
+
+## Additional project imports
+
+| Imported project | Pinned source |
+| --- | --- |
+| [SIGNALS](../projects/signals/) | [e955b4ea5e6f](https://github.com/giodl73-repo/SIGNALS/commit/e955b4ea5e6fe4df215f04c2541ce7b62f231fcb) |
+| [STACK-AND-TRACK](../projects/stack-and-track/) | [e4a3aa776587](https://github.com/giodl73-repo/STACK-AND-TRACK/commit/e4a3aa7765874b82a0e5f352d4de41c77d590c25) |
+
+Each workspace preserves its own entry points, license, and evidence. Verify the project's original build, deployment, and downstream consumers before retiring the original repository.
