@@ -1,0 +1,12 @@
+{
+  "contract": "lexicon-admission-index-v1",
+  "manifests": [
+    "reference/lexicon-candidate-admissions-v1.json",
+    "reference/lexicon-domain-admissions-v1.json",
+    "reference/lexicon-roadmap-wave-1-admissions-v1.json",
+    "reference/lexicon-roadmap-wave-2-admissions-v1.json",
+    "reference/lexicon-roadmap-wave-3-admissions-v1.json",
+    "reference/lexicon-roadmap-wave-4-admissions-v1.json",
+    "reference/lexicon-roadmap-wave-5-admissions-v1.json"
+  ]
+}
