@@ -1,0 +1,32 @@
+{
+  "state_graph_id": "example.customer_state_graph",
+  "state_graph_version": "v0",
+  "registry_ref": {
+    "registry_id": "example.workspace_registry",
+    "registry_version": "v0"
+  },
+  "nodes": [
+    {
+      "node_id": "customer_requested",
+      "descriptor_id": "example.customer"
+    }
+  ],
+  "transitions": [],
+  "ownership": [
+    {
+      "owner": "example-crate",
+      "node_ids": ["customer_missing"],
+      "transition_ids": []
+    }
+  ],
+  "evidence_refs": [
+    {
+      "evidence_kind": "descriptor_collection_fixture",
+      "source_ref": "known_contract_descriptor_collection.json"
+    }
+  ],
+  "capabilities": {
+    "retained": true,
+    "live_state": false
+  }
+}
