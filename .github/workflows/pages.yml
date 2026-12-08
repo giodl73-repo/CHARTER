@@ -1,0 +1,96 @@
+name: CHARTER workbenches
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/pages.yml
+      - tools/stage-pages.sh
+      - projects/vtrace/**
+      - projects/scenarium/**
+      - projects/rune/**
+      - projects/lexicon/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [vtrace, scenarium, rune, lexicon]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Qualify the independently built project
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/stage-pages.sh "${{ matrix.project }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: charter-site-${{ matrix.project }}
+          path: target/pages
+          if-no-files-found: error
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: charter-site-*
+          path: site
+          merge-multiple: true
+      - name: Write the project entry page
+        run: |
+          cat > site/index.html <<'HTML'
+          <!doctype html>
+          <html lang="en">
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+          <title>CHARTER workbenches</title>
+          <main>
+            <h1>CHARTER workbenches</h1>
+            <ul>
+              <li><a href="vtrace/">VTRACE package inspection</a></li>
+              <li><a href="scenarium/">SCENARIUM run comparison</a></li>
+              <li><a href="rune/">RUNE contract workbench</a></li>
+              <li><a href="lexicon/">LEXICON books and inspector</a></li>
+            </ul>
+            <p><a href="https://github.com/giodl73-repo/CHARTER">Project source and guides</a></p>
+          </main>
+          </html>
+          HTML
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          name: github-pages-${{ github.run_attempt }}
+          path: site
+      - uses: actions/deploy-pages@v4
+        id: deployment
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
