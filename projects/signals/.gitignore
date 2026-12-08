@@ -1,0 +1,52 @@
+# Signal artifact outputs (nested paths under signals/)
+# Source prompt bodies live at signals/*.md (flat)
+# Artifacts live at signals/{namespace}/{skill}/*.md (nested)
+signals/*/
+signals/*/*/
+
+# Node / Python
+node_modules/
+__pycache__/
+*.pyc
+*.pyo
+
+# OS
+.DS_Store
+Thumbs.db
+.github/prompts/
+
+# Experiment snapshots and generated artifacts (Pass 2 cleanup)
+study/
+output/
+release/
+from-program/
+from-contract/
+from-intent/
+C:/
+
+# Demo scratch renders; named release demos remain tracked.
+demos/audio/test/
+demos/final/test*.mp4
+demos/raw/test*
+
+# Local/editor state (not public)
+.claude/settings.local.json
+.claude/scheduled_tasks.lock
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Env files with potential secrets
+.env
+.env.local
