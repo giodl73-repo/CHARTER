@@ -1,0 +1,14 @@
+/target
+.claude/settings.local.json
+.claude/scheduled_tasks.lock
+.DS_Store
+.vscode/
+.idea/
+*.swp
+/dist/
+/.cache/
+/node_modules/
+/test-results/
+/playwright-report/
+/web/adapter/target/
+
