@@ -1,0 +1,11 @@
+# CHARTER project catalog
+
+| Imported project | Pinned source |
+| --- | --- |
+| [PACT](../projects/pact/) | [7b3731f46ce9](https://github.com/giodl73-repo/PACT/commit/7b3731f46ce9e688fa15e87a6b20873c3570d71a) |
+| [PITFALL](../projects/pitfall/) | [b8a1bc91c1f6](https://github.com/giodl73-repo/PITFALL/commit/b8a1bc91c1f66da2c1990b82dc10fbbfbdca8fd5) |
+| [ROLES](../projects/roles/) | [1d06c37e3687](https://github.com/giodl73-repo/ROLES/commit/1d06c37e3687e9bfff2ea1eb0a982b476fb90781) |
+| [VTRACE](../projects/vtrace/) | [c2917169cf14](https://github.com/giodl73-repo/VTRACE/commit/c2917169cf14c231324735485122e41bdadd49ac) |
+| [SCENARIUM](../projects/scenarium/) | [998fd0fcac31](https://github.com/giodl73-repo/SCENARIUM/commit/998fd0fcac316f5759ea5e2976a7a5fc68198a4d) |
+
+Each workspace preserves its own entry points, license, and evidence. Verify the project's original build, deployment, and downstream consumers before retiring the original repository.
