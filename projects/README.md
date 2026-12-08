@@ -11,3 +11,5 @@
 Each workspace preserves its own entry points, license, and evidence. Verify the project's original build, deployment, and downstream consumers before retiring the original repository.
 
 [Open the portfolio workbenches](https://giodl73-repo.github.io/NETWORK/?portfolio=charter) · [Project catalog data](catalog.json)
+
+[Rebuild the PITFALL workbench](../PITFALL_WORKBENCH.md)
