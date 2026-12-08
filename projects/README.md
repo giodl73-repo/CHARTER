@@ -32,3 +32,17 @@ Lexicon retains its own reference publication and inspector. For release checks 
 Each workspace preserves its own entry points, license, and evidence. Verify the project's original build, deployment, and downstream consumers before retiring the original repository.
 
 STACK-AND-TRACK passed its proof and portable-model checks. SIGNALS is available as source. Its upstream program references six missing campaign command bodies, and its generated release bundle is absent from the import. Installation remains unverified.
+
+## Current project entry points
+
+| Project | Scope | Entry point |
+| --- | --- | --- |
+| [PACT](../projects/pact/) | Work agreements | Source |
+| [PITFALL](../projects/pitfall/) | Lessons and checks | Source |
+| [ROLES](../projects/roles/) | Review panels | Source |
+| [VTRACE](../projects/vtrace/) | Verification traceability | [Workbench](https://giodl73-repo.github.io/VTRACE/) |
+| [SCENARIUM](../projects/scenarium/) | Scenario evidence | [Workbench](https://giodl73-repo.github.io/SCENARIUM/) |
+| [RUNE](../projects/rune/) | Rust contract derivation and inspection | [Workbench](https://giodl73-repo.github.io/RUNE/) |
+| [LEXICON](../projects/lexicon/) | Structured reference and factor tables | [Workbench](https://giodl73-repo.github.io/LEXICON/inspector/) |
+| [SIGNALS](../projects/signals/) | Feature decisions and status-quo comparisons | Source |
+| [STACK-AND-TRACK](../projects/stack-and-track/) | Impact planning and realized-gain review | Source |
