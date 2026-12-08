@@ -7,9 +7,12 @@
 | [ROLES](../projects/roles/) | [1d06c37e3687](https://github.com/giodl73-repo/ROLES/commit/1d06c37e3687e9bfff2ea1eb0a982b476fb90781) |
 | [VTRACE](../projects/vtrace/) | [c2917169cf14](https://github.com/giodl73-repo/VTRACE/commit/c2917169cf14c231324735485122e41bdadd49ac) |
 | [SCENARIUM](../projects/scenarium/) | [998fd0fcac31](https://github.com/giodl73-repo/SCENARIUM/commit/998fd0fcac316f5759ea5e2976a7a5fc68198a4d) |
+| [RUNE](rune/) | [`b5dfd95bceb0`](https://github.com/giodl73-repo/RUNE/commit/b5dfd95bceb0380bb0f9dc84ffdb10deb49df98a) |
 
 Each workspace preserves its own entry points, license, and evidence. Verify the project's original build, deployment, and downstream consumers before retiring the original repository.
 
-[Open the portfolio workbenches](https://giodl73-repo.github.io/NETWORK/?portfolio=charter) · [Project catalog data](catalog.json)
+[Open the portfolio workbenches](https://giodl73-repo.github.io/NETWORK/?portfolio=charter) Â· [Project catalog data](catalog.json)
 
 [Rebuild the PITFALL workbench](../PITFALL_WORKBENCH.md)
+
+[Open the RUNE workbench](https://giodl73-repo.github.io/RUNE/)
