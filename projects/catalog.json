@@ -43,6 +43,13 @@
       "path": "projects/rune",
       "source": "https://github.com/giodl73-repo/CHARTER/tree/main/projects/rune",
       "workbench": "https://giodl73-repo.github.io/RUNE/"
+    },
+    {
+      "id": "LEXICON",
+      "label": "Structured reference and factor tables",
+      "path": "projects/lexicon",
+      "source": "https://github.com/giodl73-repo/CHARTER/tree/main/projects/lexicon",
+      "workbench": "https://giodl73-repo.github.io/LEXICON/inspector/"
     }
   ]
 }
