@@ -93,3 +93,16 @@ individual role Markdown files. Where there are individual files, the checker
 reports missing name, slug, or tier metadata, invalid slugs, and a tier that
 does not match its folder. Project-local panels are optional. Reviewers still
 decide whether the panel covers the decisions the project makes.
+
+### Check traceability evidence
+
+When a host or project has `docs/vtrace/`, the Rust checker runs the native
+[VTRACE validator](../projects/vtrace/). It reports absent or inconsistent
+package records, evidence pointers, and review lanes. It lists the counts
+VTRACE recognizes and the open work packages. A project with zero recognized
+requirement IDs receives an advisory, since an empty count cannot establish
+trace coverage.
+
+The checker confines evidence reads to the project and does not execute
+commands recorded in the ledger. A structurally valid record still needs
+evidence that supports the requirement at the tested revision.

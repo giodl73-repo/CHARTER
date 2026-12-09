@@ -6,6 +6,7 @@ publish = false
 license = "MIT"
 
 [dependencies]
+vtrace = { path = "../../projects/vtrace" }
 pitfall-core = { path = "../../projects/pitfall/crates/pitfall-core" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
