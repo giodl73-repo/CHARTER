@@ -13,6 +13,13 @@ These are fresh internal agent reviews, not independent human acceptance.
 They may share model/tool blind spots. Read-only scope is procedural, not enforced
 secrecy. No private source or production evidence was supplied to these reviews.
 
+## Review lanes
+
+| Lane | Required | Decision | Evidence |
+|---|---|---|---|
+| Intent and adoption | Yes | Corrections verified in bounded design re-review | Intent steward and adoption minimalist review above, with dispositions below |
+| Boundaries and evidence | Yes | Corrections verified in bounded design re-review | Boundary reviewer and evidence skeptic review above, with dispositions below |
+
 ## Findings
 
 | ID | Severity / reviewer | Finding | Disposition |
