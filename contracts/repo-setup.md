@@ -114,3 +114,16 @@ trace coverage.
 The checker confines evidence reads to the project and does not execute
 commands recorded in the ledger. A structurally valid record still needs
 evidence that supports the requirement at the tested revision.
+
+### Check work agreements
+
+Where a host or registered project has `.pact/`, the checker looks for
+`.pact/CHARTER.md` and reads local Markdown records under `.pact/work/`.
+The charter can link to an authoritative record elsewhere. The checker
+reports agreement, delivery, and owner acceptance as separate fields and
+flags blank cells in the standard promise table.
+
+PACT also allows short agreements and links to existing work packages. A
+format advisory can be handled by pointing reviewers to the relevant evidence.
+The checker does not authenticate a decision, follow external authority links,
+or change the agreement or someone's acceptance. See the [PACT convention](../projects/pact/SPEC.md).

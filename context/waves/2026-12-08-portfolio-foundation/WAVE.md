@@ -85,3 +85,11 @@ a synthetic collection, an unsupported version, an unrecognized field, and
 the size limit. A compatible descriptor still reported missing runtime evidence
 when the acceptance record left it pending. None of the three existing
 MDVIEW, RADIX, and REEL pilot records opted into RUNE at this checkpoint.
+
+## PACT checker pilot
+
+The Rust CLI checks the draft PACT convention at adopted local scopes.
+The retained founding agreement passed its structural check and remained
+explicitly pending owner acceptance. Scratch checks caught a missing charter,
+blank template promises, and a completed delivery record without an owner
+acceptance field. The check was read-only.
