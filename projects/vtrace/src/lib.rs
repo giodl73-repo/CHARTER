@@ -784,8 +784,10 @@ pub fn run_checks_with_reader(source: &dyn PackageReader, root: &Path) -> Vec<Fi
     }
 
     check_required_files(source, &vtrace_dir, &mut findings);
-    check_requirements_trace(source, &vtrace_dir, &mut findings);
-    check_spec_trace(source, &vtrace_dir, &mut findings);
+    if source.exists(&vtrace_dir.join("TRACE.md")) {
+        check_requirements_trace(source, &vtrace_dir, &mut findings);
+        check_spec_trace(source, &vtrace_dir, &mut findings);
+    }
     check_evidence_pointers(source, &vtrace_dir, &mut findings);
     check_evidence_ledger(source, &vtrace_dir, &mut findings);
     check_work_packages(source, &vtrace_dir, &mut findings);
@@ -919,8 +921,11 @@ mod tests {
         let repo = TempRepo::new();
         repo.write_minimal_valid_package();
         fs::remove_file(repo.vtrace_dir().join("TRACE.md")).unwrap();
-        assert!(messages(&run_checks(&repo.root))
-            .contains(&"missing required VTRACE artifact TRACE.md"));
+        let findings = run_checks(&repo.root);
+        assert_eq!(
+            messages(&findings),
+            vec!["missing required VTRACE artifact TRACE.md"]
+        );
     }
 
     #[test]
