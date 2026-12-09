@@ -93,3 +93,11 @@ The retained founding agreement passed its structural check and remained
 explicitly pending owner acceptance. Scratch checks caught a missing charter,
 blank template promises, and a completed delivery record without an owner
 acceptance field. The check was read-only.
+
+## SIGNALS checker pilot
+
+CHARTER's [decision record](../../../.signals/DECISION.md) compares this
+structured-record pilot with the existing review workflow. The Rust checker
+recognized all six sections. Scratch checks covered optional adoption, an
+absent record, pending content, a fenced example, and a registered project.
+No improvement in decision quality is claimed.

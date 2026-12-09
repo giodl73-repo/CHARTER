@@ -3,6 +3,7 @@
 mod pact;
 mod roles;
 mod rune;
+mod signals;
 mod trace;
 
 use pitfall_core::{DoctrineKind, DoctrineStatus, Severity};
@@ -125,6 +126,7 @@ struct Report {
     roles: Vec<roles::RolesCheck>,
     pact: Vec<pact::PactCheck>,
     rune: Vec<rune::RuneCheck>,
+    signals: Vec<signals::SignalsCheck>,
     vtrace: Vec<trace::VtraceCheck>,
 }
 
@@ -362,6 +364,7 @@ fn check(root: &Path) -> Report {
     }
     roles::check(&mut report, root, "root");
     pact::check(&mut report, root, "root");
+    signals::check(&mut report, root, "root");
     trace::check(&mut report, root, "root");
     report.acceptance(root, root, "root", "docs/acceptance.md");
     report.pitfall(root, "root");
@@ -446,6 +449,7 @@ fn check(root: &Path) -> Report {
                     report.pitfall(&resolved, id);
                     roles::check(&mut report, &resolved, id);
                     pact::check(&mut report, &resolved, id);
+                    signals::check(&mut report, &resolved, id);
                     trace::check(&mut report, &resolved, id);
                 }
                 Err(error) => report.add("error", id, "project-path", error.to_string()),
@@ -487,6 +491,12 @@ fn run() -> Result<u8, Box<dyn std::error::Error>> {
     if json {
         println!("{}", serde_json::to_string_pretty(&report)?);
     } else {
+        for check in &report.signals {
+            println!(
+                "SIGNALS {}: {} populated decision sections.",
+                check.scope, check.sections_present
+            );
+        }
         for check in &report.pact {
             println!(
                 "PACT {}: {} local work agreements, {} explicitly pending owner acceptance.",
