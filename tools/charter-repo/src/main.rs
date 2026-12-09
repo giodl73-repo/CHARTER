@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 
 mod guide;
+mod membership;
 mod pact;
 mod roles;
 mod rune;
@@ -127,6 +128,7 @@ struct Report {
     pitfall: Vec<PitfallCheck>,
     roles: Vec<roles::RolesCheck>,
     project_review: Vec<roles::ProjectReviewCheck>,
+    project_membership: Vec<membership::MembershipCheck>,
     pact: Vec<pact::PactCheck>,
     rune: Vec<rune::RuneCheck>,
     signals: Vec<signals::SignalsCheck>,
@@ -364,6 +366,7 @@ fn pending(value: &str) -> bool {
 struct Catalog {
     schema: String,
     projects: Vec<serde_json::Value>,
+    membership_contract: Option<membership::MembershipContract>,
 }
 
 fn check(root: &Path) -> Report {
@@ -406,6 +409,20 @@ fn check(root: &Path) -> Report {
             "catalog",
             "schema",
             "Use portfolio.project-catalog.v1 with a projects list.",
+        );
+        return report;
+    }
+
+    if catalog
+        .membership_contract
+        .as_ref()
+        .is_some_and(|contract| contract.schema != membership::SCHEMA)
+    {
+        report.add(
+            "error",
+            "catalog",
+            "membership",
+            "Use charter.project-membership.v1.",
         );
         return report;
     }
@@ -468,6 +485,9 @@ fn check(root: &Path) -> Report {
                 }
                 Err(error) => report.add("error", id, "project-path", error.to_string()),
             }
+        }
+        if let Some(contract) = &catalog.membership_contract {
+            contract.check(&mut report, root, &directory, id, &entry, &fallback);
         }
     }
     report
