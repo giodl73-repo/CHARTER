@@ -1,10 +1,12 @@
 # Start a repository with CHARTER
 
-From a CHARTER checkout, run this with Python 3.10 or later:
+From a CHARTER checkout, use Rust and Cargo to install the CLI:
 
-    python tools/setup-repo.py /path/to/repo
+    cargo install --locked --path tools/charter-repo
+    charter-repo setup /path/to/repo
 
-The command adds a README, agent instructions, review roles, and a project
+The Rust CLI embeds its starter templates, so the installed binary can run
+from any directory. The setup command adds a README, agent instructions, review roles, and a project
 acceptance record. It preserves existing files. If the destination is new,
 run `git init /path/to/repo` to put the files under version control. You can also copy the
 [starter files](../templates/repo-starter/) by hand. Set the repository's
@@ -45,8 +47,8 @@ as checks, decisions, and evidence accumulate.
 
 ## Check an existing repository
 
-    python tools/check-repo.py /path/to/repo
-    python tools/check-repo.py /path/to/repo --json
+    charter-repo check /path/to/repo
+    charter-repo check /path/to/repo --json
 
 The pilot reads the root and registered project directories. It reports missing
 entry points, incomplete acceptance records, and malformed catalog entries or
