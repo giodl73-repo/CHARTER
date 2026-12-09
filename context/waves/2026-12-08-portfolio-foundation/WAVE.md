@@ -117,3 +117,11 @@ On base `b75e53210d59c13c9b21baee5f61585b1c573ef6`,
 The PACT review now records the two existing bounded re-review decisions
 as explicit lanes. The same command reports zero structural errors.
 The PACT owner decision, consumer adoption, and observed effectiveness remain pending.
+
+## GUIDE project
+
+On base faeace36f586e3e925786ae88623d4a18188097e, GUIDE was added as a source-only project for task-guide
+design. The first reference examples come from MDPATH resolution and
+the NETWORK walkthrough for CHARTER. The local Rust CHARTER check and
+changed Markdown path checks passed. Fresh-reader validation and an
+MDVIEW formatting exercise remain pending.
