@@ -1,0 +1,408 @@
+#![forbid(unsafe_code)]
+
+use serde::{Deserialize, Serialize};
+use std::collections::{BTreeMap, BTreeSet};
+use std::ffi::OsStr;
+use std::fs::{self, OpenOptions};
+use std::io::{self, Write};
+use std::path::{Component, Path, PathBuf};
+use std::process::ExitCode;
+
+const USAGE: &str =
+    "Usage: charter-repo setup <directory>\n       charter-repo check <directory> [--json]";
+const TEMPLATES: &[(&str, &str)] = &[
+    (
+        "README.md",
+        include_str!("../../../templates/repo-starter/README.md"),
+    ),
+    (
+        "AGENTS.md",
+        include_str!("../../../templates/repo-starter/AGENTS.md"),
+    ),
+    (
+        "ACCEPTANCE.md",
+        include_str!("../../../templates/repo-starter/ACCEPTANCE.md"),
+    ),
+    (
+        ".roles/ROLE.md",
+        include_str!("../../../templates/repo-starter/.roles/ROLE.md"),
+    ),
+];
+
+fn contained_path(root: &Path, directory: &Path, relative: &str) -> io::Result<PathBuf> {
+    let relative = Path::new(relative);
+    let path = directory.join(relative);
+    if relative.as_os_str().is_empty()
+        || relative
+            .components()
+            .any(|part| !matches!(part, Component::Normal(_) | Component::CurDir))
+    {
+        return Err(io::Error::other(format!(
+            "Expected a contained relative path: {}",
+            relative.display()
+        )));
+    }
+    for ancestor in path.ancestors().take_while(|parent| *parent != root) {
+        match fs::symlink_metadata(ancestor) {
+            Ok(_) if !ancestor.canonicalize()?.starts_with(root) => {
+                return Err(io::Error::other(format!(
+                    "Path leaves the repository: {}",
+                    path.display()
+                )));
+            }
+            Ok(_) => {}
+            Err(error) if error.kind() == io::ErrorKind::NotFound => {}
+            Err(error) => return Err(error),
+        }
+    }
+    Ok(path)
+}
+
+fn setup(directory: &Path) -> io::Result<()> {
+    fs::create_dir_all(directory)?;
+    let root = directory.canonicalize()?;
+    let mut files = Vec::new();
+    for (name, contents) in TEMPLATES {
+        let path = contained_path(&root, &root, name)?;
+        if path.exists() && !path.is_file() {
+            return Err(io::Error::other(format!(
+                "Expected a regular file at {}",
+                path.display()
+            )));
+        }
+        let parent = path.parent().expect("starter path has a parent");
+        if parent.exists() && !parent.is_dir() {
+            return Err(io::Error::other(format!(
+                "Expected a directory at {}",
+                parent.display()
+            )));
+        }
+        files.push((path, contents));
+    }
+
+    for (path, contents) in files {
+        fs::create_dir_all(path.parent().expect("starter path has a parent"))?;
+        match OpenOptions::new().write(true).create_new(true).open(&path) {
+            Ok(mut file) => {
+                file.write_all(contents.as_bytes())?;
+                println!("Added {}", path.display());
+            }
+            Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {
+                println!("Kept {}", path.display())
+            }
+            Err(error) => return Err(error),
+        }
+    }
+    Ok(())
+}
+
+#[derive(Serialize)]
+struct Finding {
+    level: &'static str,
+    scope: String,
+    rule: &'static str,
+    action: String,
+}
+
+#[derive(Default, Serialize)]
+struct Report {
+    findings: Vec<Finding>,
+    counts: BTreeMap<&'static str, usize>,
+}
+
+impl Report {
+    fn add(
+        &mut self,
+        level: &'static str,
+        scope: &str,
+        rule: &'static str,
+        action: impl Into<String>,
+    ) {
+        self.findings.push(Finding {
+            level,
+            scope: scope.into(),
+            rule,
+            action: action.into(),
+        });
+        *self.counts.entry(level).or_default() += 1;
+    }
+
+    fn path(&mut self, root: &Path, base: &Path, relative: &str, scope: &str) -> Option<PathBuf> {
+        match contained_path(root, base, relative) {
+            Ok(path) => Some(path),
+            Err(error) => {
+                self.add("error", scope, "path", error.to_string());
+                None
+            }
+        }
+    }
+
+    fn read(&mut self, path: &Path, scope: &str) -> Option<String> {
+        match fs::read_to_string(path) {
+            Ok(text) => Some(text.trim_start_matches('\u{feff}').to_owned()),
+            Err(error) => {
+                self.add(
+                    "error",
+                    scope,
+                    "read",
+                    format!("{}: {error}", path.display()),
+                );
+                None
+            }
+        }
+    }
+
+    fn entry_point(&mut self, root: &Path, directory: &Path, relative: &str, scope: &str) {
+        if let Some(path) = self.path(root, directory, relative, scope) {
+            if !path.is_file() {
+                self.add(
+                    "missing",
+                    scope,
+                    "entry-point",
+                    format!("Add {relative} or point reviewers to the equivalent convention."),
+                );
+            }
+        }
+    }
+
+    fn acceptance(&mut self, root: &Path, directory: &Path, scope: &str) {
+        let Some(path) = self.path(root, directory, "ACCEPTANCE.md", scope) else {
+            return;
+        };
+        if !path.is_file() {
+            self.add(
+                "missing",
+                scope,
+                "acceptance",
+                "Copy the CHARTER acceptance template and link existing checks.",
+            );
+            return;
+        }
+        let Some(text) = self.read(&path, scope) else {
+            return;
+        };
+        let fields: BTreeMap<_, _> = text
+            .lines()
+            .filter_map(|line| line.split_once(':'))
+            .map(|(key, value)| (key.trim(), value.trim()))
+            .collect();
+        for name in [
+            "Tested revision",
+            "Reviewer and review date",
+            "Decision and open evidence",
+        ] {
+            if pending(fields.get(name).copied().unwrap_or_default()) {
+                self.add(
+                    "missing",
+                    scope,
+                    "record-field",
+                    format!("Record {} in ACCEPTANCE.md.", name.to_lowercase()),
+                );
+            }
+        }
+        for label in ["One useful task", "One failure and recovery"] {
+            let row = text
+                .lines()
+                .filter_map(|line| line.strip_prefix('|'))
+                .find_map(|line| {
+                    let (name, values) = line.split_once('|')?;
+                    (name.trim() == label).then_some(values)
+                });
+            let complete = row.is_some_and(|row| {
+                let cells: Vec<_> = row.trim_end().trim_end_matches('|').split('|').collect();
+                cells.len() == 3 && cells.iter().all(|cell| !pending(cell))
+            });
+            if !complete {
+                self.add(
+                    "missing",
+                    scope,
+                    "verification",
+                    format!(
+                        "Record steps, expected result, and observed evidence for {}.",
+                        label.to_lowercase()
+                    ),
+                );
+            }
+        }
+
+        if fields.keys().any(|name| name.starts_with("RUNE ")) {
+            let descriptor = fields.get("RUNE descriptor").copied().unwrap_or_default();
+            if pending(descriptor)
+                || !self
+                    .path(root, directory, descriptor, scope)
+                    .is_some_and(|path| path.is_file())
+            {
+                self.add(
+                    "missing",
+                    scope,
+                    "rune-descriptor",
+                    "Link a local RUNE descriptor relative to ACCEPTANCE.md.",
+                );
+            }
+            for name in ["RUNE validation evidence", "RUNE runtime evidence"] {
+                if pending(fields.get(name).copied().unwrap_or_default()) {
+                    self.add(
+                        "missing",
+                        scope,
+                        "rune-evidence",
+                        format!(
+                            "Record {} separately in ACCEPTANCE.md.",
+                            name.to_lowercase()
+                        ),
+                    );
+                }
+            }
+        }
+    }
+}
+
+fn pending(value: &str) -> bool {
+    let value = value.trim();
+    value.is_empty() || value.eq_ignore_ascii_case("pending")
+}
+
+#[derive(Deserialize)]
+struct Catalog {
+    schema: String,
+    projects: Vec<serde_json::Value>,
+}
+
+fn check(root: &Path) -> Report {
+    let mut report = Report::default();
+    for name in ["README.md", ".roles/ROLE.md"] {
+        report.entry_point(root, root, name, "root");
+    }
+    report.acceptance(root, root, "root");
+
+    let Some(path) = report.path(root, root, "projects/catalog.json", "catalog") else {
+        return report;
+    };
+    if !path.exists() {
+        return report;
+    }
+    let Some(text) = report.read(&path, "catalog") else {
+        return report;
+    };
+    let catalog: Catalog = match serde_json::from_str(&text) {
+        Ok(catalog) => catalog,
+        Err(error) => {
+            report.add(
+                "error",
+                "catalog",
+                "json",
+                format!("Fix the catalog format: {error}"),
+            );
+            return report;
+        }
+    };
+    if catalog.schema != "portfolio.project-catalog.v1" {
+        report.add(
+            "error",
+            "catalog",
+            "schema",
+            "Use portfolio.project-catalog.v1 with a projects list.",
+        );
+        return report;
+    }
+
+    let mut ids = BTreeSet::new();
+    for entry in catalog.projects {
+        let Some(id) = entry
+            .get("id")
+            .and_then(|value| value.as_str())
+            .filter(|id| !id.trim().is_empty())
+        else {
+            report.add(
+                "error",
+                "catalog",
+                "project-id",
+                "Give every entry a stable project ID.",
+            );
+            continue;
+        };
+        if !ids.insert(id.to_lowercase()) {
+            report.add(
+                "error",
+                id,
+                "project-id",
+                "Keep only one entry per project ID.",
+            );
+            continue;
+        }
+        let relative = entry
+            .get("path")
+            .and_then(|value| value.as_str())
+            .unwrap_or_default();
+        let Some(directory) = report.path(root, root, relative, id) else {
+            continue;
+        };
+        if !directory.is_dir() {
+            report.add(
+                "error",
+                id,
+                "project-path",
+                "Correct the catalog path or restore the registered project directory.",
+            );
+            continue;
+        }
+        report.entry_point(root, &directory, "README.md", id);
+        report.acceptance(root, &directory, id);
+    }
+    report
+}
+
+fn run() -> Result<u8, Box<dyn std::error::Error>> {
+    let args: Vec<_> = std::env::args_os().skip(1).collect();
+    match args.as_slice() {
+        [flag] if flag == "--help" || flag == "-h" => {
+            println!("{USAGE}");
+            return Ok(0);
+        }
+        [command, directory] if command == "setup" => {
+            setup(Path::new(directory))?;
+            return Ok(0);
+        }
+        _ => {}
+    }
+
+    let (directory, json) = match args.as_slice() {
+        [command, directory] if command == "check" => (directory, false),
+        [command, directory, flag] if command == "check" && flag == OsStr::new("--json") => {
+            (directory, true)
+        }
+        _ => {
+            eprintln!("{USAGE}");
+            return Ok(2);
+        }
+    };
+    let root = Path::new(directory).canonicalize()?;
+    if !root.is_dir() {
+        return Err(io::Error::other("Repository path is not a directory").into());
+    }
+    let report = check(&root);
+    if json {
+        println!("{}", serde_json::to_string_pretty(&report)?);
+    } else {
+        for item in &report.findings {
+            println!(
+                "{}: {} [{}] {}",
+                item.level, item.scope, item.rule, item.action
+            );
+        }
+        println!(
+            "{} finding(s). Review the evidence for correctness and release readiness.",
+            report.findings.len()
+        );
+    }
+    Ok(u8::from(report.counts.contains_key("error")))
+}
+
+fn main() -> ExitCode {
+    match run() {
+        Ok(code) => ExitCode::from(code),
+        Err(error) => {
+            eprintln!("charter-repo: {error}");
+            ExitCode::FAILURE
+        }
+    }
+}

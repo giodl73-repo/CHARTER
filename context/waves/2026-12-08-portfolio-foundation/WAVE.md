@@ -38,3 +38,9 @@ at the roots and registered projects. The reports did not find a structural
 catalog error. Smoke cases exercised the starter, incomplete RUNE evidence, and
 a catalog path outside the checkout. Runtime and release judgment remain review
 tasks.
+
+The starter and checker now run as the Rust charter-repo CLI with templates
+embedded in the binary. Locked offline install, formatting, and Clippy passed.
+The CLI passed the starter preservation, repeated setup, conflict, RUNE evidence,
+and catalog path tests. MDVIEW, RADIX, and REEL retained their 6, 6, and 5 advisory
+findings.
