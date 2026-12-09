@@ -127,3 +127,16 @@ PACT also allows short agreements and links to existing work packages. A
 format advisory can be handled by pointing reviewers to the relevant evidence.
 The checker does not authenticate a decision, follow external authority links,
 or change the agreement or someone's acceptance. See the [PACT convention](../projects/pact/SPEC.md).
+
+### Check a proposal against the status quo
+
+For a consequential proposal, use the [SIGNALS decision example](../.signals/DECISION.md)
+as a starting point for `.signals/DECISION.md` in the host or registered project.
+Record the decision, status quo, proposed change, evidence, open questions,
+and a condition for revisiting it. Link any retained signal analysis where it
+supports those sections.
+
+The Rust checker reports missing or pending sections as advisories. This small
+decision record complements the [full SIGNALS method](../projects/signals/signals/signal-check.md).
+The checker leaves evidence strength, causal claims, and the decision itself
+to the project's reviewers.
