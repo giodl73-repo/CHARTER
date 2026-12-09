@@ -31,6 +31,9 @@ Use the [integration contract](../PROJECT_INTEGRATION.md) for catalog and releas
 checks and the [hosting standard](https://github.com/giodl73-repo/giodl73-repo/blob/main/docs/project-hosting-standard.md)
 for browser and source-only acceptance.
 
+Use [GUIDE](../projects/guide/) to turn the representative task into a reader
+walkthrough that can be linked from the repository or project front door.
+
 ## Use the CHARTER methods where they help
 
 | Method | Use in the acceptance record |

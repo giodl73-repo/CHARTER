@@ -46,6 +46,7 @@ STACK-AND-TRACK passed its proof and portable-model checks. SIGNALS is available
 | [LEXICON](../projects/lexicon/) | Structured reference and factor tables | [Workbench](https://giodl73-repo.github.io/CHARTER/lexicon/inspector/) |
 | [SIGNALS](../projects/signals/) | Feature decisions and status-quo comparisons | Source |
 | [STACK-AND-TRACK](../projects/stack-and-track/) | Impact planning and realized-gain review | Source |
+| [GUIDE](guide/) | Task guide design and review | [Design a guide](guide/README.md) |
 | [FRAMES](frames/) | Analogy selection, evidence boundaries, and failure modes | [Source quickstart](frames/README.md) |
 
 [Open the CHARTER workflow](https://giodl73-repo.github.io/NETWORK/journeys.html#charter). Compare two SCENARIUM runs and retain a finding that survives a metric improvement.
