@@ -1,5 +1,6 @@
 #![forbid(unsafe_code)]
 
+mod pact;
 mod roles;
 mod rune;
 mod trace;
@@ -122,6 +123,7 @@ struct Report {
     counts: BTreeMap<&'static str, usize>,
     pitfall: Vec<PitfallCheck>,
     roles: Vec<roles::RolesCheck>,
+    pact: Vec<pact::PactCheck>,
     rune: Vec<rune::RuneCheck>,
     vtrace: Vec<trace::VtraceCheck>,
 }
@@ -359,6 +361,7 @@ fn check(root: &Path) -> Report {
         report.entry_point(root, root, ".roles/ROLE.md", "root");
     }
     roles::check(&mut report, root, "root");
+    pact::check(&mut report, root, "root");
     trace::check(&mut report, root, "root");
     report.acceptance(root, root, "root", "docs/acceptance.md");
     report.pitfall(root, "root");
@@ -442,6 +445,7 @@ fn check(root: &Path) -> Report {
                 Ok(resolved) => {
                     report.pitfall(&resolved, id);
                     roles::check(&mut report, &resolved, id);
+                    pact::check(&mut report, &resolved, id);
                     trace::check(&mut report, &resolved, id);
                 }
                 Err(error) => report.add("error", id, "project-path", error.to_string()),
@@ -483,6 +487,12 @@ fn run() -> Result<u8, Box<dyn std::error::Error>> {
     if json {
         println!("{}", serde_json::to_string_pretty(&report)?);
     } else {
+        for check in &report.pact {
+            println!(
+                "PACT {}: {} local work agreements, {} explicitly pending owner acceptance.",
+                check.scope, check.agreements, check.pending_acceptance
+            );
+        }
         for check in &report.rune {
             let status = if check.compatible {
                 "compatible"
