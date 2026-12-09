@@ -67,3 +67,12 @@ The minimal ROLES fixture passed. The invalid slug fixture returned an error.
 The MDVIEW, RADIX, and REEL pilot runs returned no structural ROLES errors.
 MDVIEW reported 37 metadata advisories, RADIX reported 11 after ROOT's six
 role records were updated, and REEL reported none.
+
+## VTRACE checker pilot
+
+The Rust CLI uses the existing VTRACE validator through a project-scoped
+reader. The existing-repo migration fixture passed. Removing TRACE.md failed
+the check. The native VTRACE library passed nine tests. MDVIEW had no adopted
+package in the pilot. PERFORM's existing package passed structural validation.
+OXIGEN's converted ledger records two observed foundation checks. Its custom
+requirement IDs remain outside the native requirement count and are flagged.

@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 
 mod roles;
+mod trace;
 
 use pitfall_core::{DoctrineKind, DoctrineStatus, Severity};
 use serde::{Deserialize, Serialize};
@@ -120,6 +121,7 @@ struct Report {
     counts: BTreeMap<&'static str, usize>,
     pitfall: Vec<PitfallCheck>,
     roles: Vec<roles::RolesCheck>,
+    vtrace: Vec<trace::VtraceCheck>,
 }
 
 impl Report {
@@ -346,6 +348,7 @@ fn check(root: &Path) -> Report {
         report.entry_point(root, root, ".roles/ROLE.md", "root");
     }
     roles::check(&mut report, root, "root");
+    trace::check(&mut report, root, "root");
     report.acceptance(root, root, "root", "docs/acceptance.md");
     report.pitfall(root, "root");
 
@@ -428,6 +431,7 @@ fn check(root: &Path) -> Report {
                 Ok(resolved) => {
                     report.pitfall(&resolved, id);
                     roles::check(&mut report, &resolved, id);
+                    trace::check(&mut report, &resolved, id);
                 }
                 Err(error) => report.add("error", id, "project-path", error.to_string()),
             }
@@ -468,6 +472,15 @@ fn run() -> Result<u8, Box<dyn std::error::Error>> {
     if json {
         println!("{}", serde_json::to_string_pretty(&report)?);
     } else {
+        for check in &report.vtrace {
+            println!(
+                "VTRACE {}: {} requirements, {} evidence rows, {} open work packages.",
+                check.scope,
+                check.requirements,
+                check.evidence_rows,
+                check.open_work_packages.len()
+            );
+        }
         for check in &report.roles {
             println!(
                 "ROLES {}: {} individual role file(s).",
