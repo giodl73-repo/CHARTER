@@ -42,3 +42,24 @@ for browser and source-only acceptance.
 
 The starter is a common entry point. It can grow into the full project methods
 as checks, decisions, and evidence accumulate.
+
+## Check an existing repository
+
+    python tools/check-repo.py /path/to/repo
+    python tools/check-repo.py /path/to/repo --json
+
+The pilot reads the root and registered project directories. It reports missing
+entry points, incomplete acceptance records, and malformed catalog entries or
+paths. Missing evidence is advisory. A structural error returns exit code 1.
+The checker does not run repository code or decide that a release is ready.
+
+For a project that uses RUNE, add these optional fields to its acceptance record:
+
+    RUNE descriptor: relative/path/to/descriptor.json
+    RUNE validation evidence: command, tested revision, result, and evidence location
+    RUNE runtime evidence: test, fixture, observed constraint behavior, and evidence location
+
+The checker looks for the descriptor file and separate evidence entries. Use
+[RUNE's build and validation guide](../projects/rune/BUILD.md) to run the
+descriptor checks, and the owning project's tests to exercise runtime behavior.
+RUNE remains optional for projects without a RUNE contract.
