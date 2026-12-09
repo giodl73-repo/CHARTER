@@ -60,3 +60,10 @@ PERFORM and reported PERFORM's five open pitfalls. RADIX surfaced six OXIGEN
 open pitfalls and caught MISER's legacy index with PITFALL003. After conversion
 to a registry and stable doctrine IDs, the same checker reads 27 MISER entries
 with no structural errors. Twelve missing evidence fields remain advisory.
+
+## ROLES checker pilot
+
+The minimal ROLES fixture passed. The invalid slug fixture returned an error.
+The MDVIEW, RADIX, and REEL pilot runs returned no structural ROLES errors.
+MDVIEW reported 37 metadata advisories, RADIX reported 11 after ROOT's six
+role records were updated, and REEL reported none.

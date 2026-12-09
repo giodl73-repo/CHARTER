@@ -84,3 +84,12 @@ An open entry is a documented risk to review. A clean registry check establishes
 that doctrine is readable and structured. The project's tests and reviewers
 establish whether the countermeasures work. Projects can adopt PITFALL
 incrementally using its [adoption guide](../projects/pitfall/docs/adoption-guide.md).
+
+### Check review roles
+
+The Rust checker reads each adopted [ROLES panel](../projects/roles/), including
+project-local panels in a host catalog. A panel can use an index table or
+individual role Markdown files. Where there are individual files, the checker
+reports missing name, slug, or tier metadata, invalid slugs, and a tier that
+does not match its folder. Project-local panels are optional. Reviewers still
+decide whether the panel covers the decisions the project makes.

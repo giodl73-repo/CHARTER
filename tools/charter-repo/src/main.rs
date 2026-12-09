@@ -1,5 +1,7 @@
 #![forbid(unsafe_code)]
 
+mod roles;
+
 use pitfall_core::{DoctrineKind, DoctrineStatus, Severity};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -117,6 +119,7 @@ struct Report {
     findings: Vec<Finding>,
     counts: BTreeMap<&'static str, usize>,
     pitfall: Vec<PitfallCheck>,
+    roles: Vec<roles::RolesCheck>,
 }
 
 impl Report {
@@ -338,9 +341,11 @@ struct Catalog {
 
 fn check(root: &Path) -> Report {
     let mut report = Report::default();
-    for name in ["README.md", ".roles/ROLE.md"] {
-        report.entry_point(root, root, name, "root");
+    report.entry_point(root, root, "README.md", "root");
+    if !root.join(".roles").exists() {
+        report.entry_point(root, root, ".roles/ROLE.md", "root");
     }
+    roles::check(&mut report, root, "root");
     report.acceptance(root, root, "root", "docs/acceptance.md");
     report.pitfall(root, "root");
 
@@ -420,7 +425,10 @@ fn check(root: &Path) -> Report {
         report.acceptance(root, &directory, id, &fallback);
         if directory != root {
             match directory.canonicalize() {
-                Ok(resolved) => report.pitfall(&resolved, id),
+                Ok(resolved) => {
+                    report.pitfall(&resolved, id);
+                    roles::check(&mut report, &resolved, id);
+                }
                 Err(error) => report.add("error", id, "project-path", error.to_string()),
             }
         }
@@ -460,6 +468,12 @@ fn run() -> Result<u8, Box<dyn std::error::Error>> {
     if json {
         println!("{}", serde_json::to_string_pretty(&report)?);
     } else {
+        for check in &report.roles {
+            println!(
+                "ROLES {}: {} individual role file(s).",
+                check.scope, check.role_files
+            );
+        }
         for check in &report.pitfall {
             println!(
                 "PITFALL {}: {} doctrine entries, {} open pitfalls.",
