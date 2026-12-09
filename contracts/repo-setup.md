@@ -110,7 +110,7 @@ decide whether the panel covers the decisions the project makes.
 When a host or project has `docs/vtrace/`, the Rust checker runs the native
 [VTRACE validator](../projects/vtrace/). It reports absent or inconsistent
 package records, evidence pointers, and review lanes. It lists the counts
-VTRACE recognizes and the open work packages. A project with zero recognized
+VTRACE recognizes and the open work packages. When the required trace file is absent, the validator reports the missing file. It checks individual requirement and specification links when the trace exists. A project with zero recognized
 requirement IDs receives an advisory, since an empty count cannot establish
 trace coverage.
 

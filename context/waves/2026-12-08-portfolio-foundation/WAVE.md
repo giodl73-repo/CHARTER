@@ -131,3 +131,18 @@ locked Rust 1.95.0 replay from MDVIEW revision d17c7d7b87f342794ff7d6c2638b22998
 The guide rendered from a clean checkout and recovered from a mistyped
 source path with byte-identical HTML. The local CHARTER check passed.
 Fresh-reader observations are still pending.
+
+## Portfolio diagnostic follow-up
+
+On CHARTER base a989e815144f31540f8813042852a2dee96040e6, the VTRACE validator now reports a missing
+trace once and defers the dependent ID comparison until that file exists.
+The VTRACE locked test suite passed 35 tests and the repository CLI built.
+The same TAXLANE tree at efa780a3027b1290ed0b76b748e10d9406f30300 went
+from 277 structural messages to 28. All six affected scopes still
+report errors for outstanding artifacts. NETWORK and CHARTER stayed
+at zero structural errors.
+
+A verification map and a full VTRACE package need distinguishable
+adoption records. An explicit lightweight verification profile remains
+a candidate for review. Front-door links to user guides are another
+candidate advisory, with reader evidence retained in GUIDE.
