@@ -16,6 +16,7 @@ name = "charter-repo"
 version = "0.1.0"
 dependencies = [
  "pitfall-core",
+ "rune-web",
  "serde",
  "serde_json",
  "vtrace",
@@ -89,6 +90,32 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
 
 [[package]]
+name = "rune-adapters"
+version = "0.1.0"
+dependencies = [
+ "rune-core",
+ "serde",
+]
+
+[[package]]
+name = "rune-core"
+version = "0.1.0"
+dependencies = [
+ "serde",
+]
+
+[[package]]
+name = "rune-web"
+version = "0.1.0"
+dependencies = [
+ "rune-adapters",
+ "rune-core",
+ "serde",
+ "serde_ignored",
+ "serde_json",
+]
+
+[[package]]
 name = "serde"
 version = "1.0.229"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -116,6 +143,16 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn",
+]
+
+[[package]]
+name = "serde_ignored"
+version = "0.1.14"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "115dffd5f3853e06e746965a20dcbae6ee747ae30b543d91b0e089668bb07798"
+dependencies = [
+ "serde",
+ "serde_core",
 ]
 
 [[package]]

@@ -6,6 +6,7 @@ publish = false
 license = "MIT"
 
 [dependencies]
+rune-web = { path = "../../projects/rune/web/adapter" }
 vtrace = { path = "../../projects/vtrace" }
 pitfall-core = { path = "../../projects/pitfall/crates/pitfall-core" }
 serde = { version = "1", features = ["derive"] }

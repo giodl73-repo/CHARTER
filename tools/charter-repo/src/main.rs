@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 
 mod roles;
+mod rune;
 mod trace;
 
 use pitfall_core::{DoctrineKind, DoctrineStatus, Severity};
@@ -121,6 +122,7 @@ struct Report {
     counts: BTreeMap<&'static str, usize>,
     pitfall: Vec<PitfallCheck>,
     roles: Vec<roles::RolesCheck>,
+    rune: Vec<rune::RuneCheck>,
     vtrace: Vec<trace::VtraceCheck>,
 }
 
@@ -296,16 +298,25 @@ impl Report {
 
         if fields.keys().any(|name| name.starts_with("RUNE ")) {
             let descriptor = fields.get("RUNE descriptor").copied().unwrap_or_default();
-            if pending(descriptor)
-                || !self
-                    .path(
-                        root,
-                        path.parent().expect("record has a parent"),
-                        descriptor,
-                        scope,
-                    )
-                    .is_some_and(|path| path.is_file())
-            {
+            let descriptor_path = if pending(descriptor) {
+                None
+            } else {
+                self.path(
+                    root,
+                    path.parent().expect("record has a parent"),
+                    descriptor,
+                    scope,
+                )
+            };
+            if let Some(descriptor_path) = descriptor_path.filter(|path| path.is_file()) {
+                rune::check(
+                    self,
+                    &descriptor_path,
+                    scope,
+                    fields.get("RUNE kind").copied(),
+                    fields.get("RUNE profile").copied(),
+                );
+            } else {
                 self.add(
                     "missing",
                     scope,
@@ -472,6 +483,14 @@ fn run() -> Result<u8, Box<dyn std::error::Error>> {
     if json {
         println!("{}", serde_json::to_string_pretty(&report)?);
     } else {
+        for check in &report.rune {
+            let status = if check.compatible {
+                "compatible"
+            } else {
+                "rejected"
+            };
+            println!("RUNE {}: {} ({status}).", check.scope, check.profile);
+        }
         for check in &report.vtrace {
             println!(
                 "VTRACE {}: {} requirements, {} evidence rows, {} open work packages.",

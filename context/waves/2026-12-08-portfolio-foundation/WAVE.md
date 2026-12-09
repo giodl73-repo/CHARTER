@@ -76,3 +76,12 @@ the check. The native VTRACE library passed nine tests. MDVIEW had no adopted
 package in the pilot. PERFORM's existing package passed structural validation.
 OXIGEN's converted ledger records two observed foundation checks. Its custom
 requirement IDs remain outside the native requirement count and are flagged.
+
+## RUNE checker pilot
+
+The Rust repository CLI runs RUNE's existing adapter for declared descriptors
+and collections. Smoke checks passed the retained customer descriptor fixture,
+a synthetic collection, an unsupported version, an unrecognized field, and
+the size limit. A compatible descriptor still reported missing runtime evidence
+when the acceptance record left it pending. None of the three existing
+MDVIEW, RADIX, and REEL pilot records opted into RUNE at this checkpoint.
