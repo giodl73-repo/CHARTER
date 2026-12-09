@@ -109,3 +109,11 @@ library. The authored workbench fixtures verified an improved candidate and
 improved metrics with an error finding. Scratch checks also covered a
 regression against an explicit expectation, malformed input, and a missing
 candidate. The JSON summary retains both run statuses and the native deltas.
+
+## Portfolio audit corrections
+
+On base `b75e53210d59c13c9b21baee5f61585b1c573ef6`,
+`charter-repo check . --json` found one structural error in CHARTER.
+The PACT review now records the two existing bounded re-review decisions
+as explicit lanes. The same command reports zero structural errors.
+The PACT owner decision, consumer adoption, and observed effectiveness remain pending.
