@@ -176,3 +176,10 @@ ownership and a host-owned acceptance record. It failed the member with
 missing catalog, panel, acceptance, and host-required file inputs.
 The check reports scoped outcomes in JSON for other clients. Existing
 hosts retain their current settings until they declare the contract.
+
+## Catalog membership validation
+
+On base a6d019694d8c7fced17c5fe73ae93d9f1f36cf58, the Rust CHARTER CLI reported passing structural membership
+for all 11 projects. The host-owned records link each
+member's entry point and record representative task and recovery checks.
+Any outstanding runtime replay remains pending in the owning record.
