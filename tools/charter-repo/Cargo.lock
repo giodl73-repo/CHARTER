@@ -17,6 +17,7 @@ version = "0.1.0"
 dependencies = [
  "pitfall-core",
  "rune-web",
+ "scenarium",
  "serde",
  "serde_json",
  "vtrace",
@@ -112,6 +113,14 @@ dependencies = [
  "rune-core",
  "serde",
  "serde_ignored",
+ "serde_json",
+]
+
+[[package]]
+name = "scenarium"
+version = "0.1.0"
+dependencies = [
+ "serde",
  "serde_json",
 ]
 

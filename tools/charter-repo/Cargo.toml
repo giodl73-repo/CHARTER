@@ -6,6 +6,7 @@ publish = false
 license = "MIT"
 
 [dependencies]
+scenarium = { path = "../../projects/scenarium" }
 rune-web = { path = "../../projects/rune/web/adapter" }
 vtrace = { path = "../../projects/vtrace" }
 pitfall-core = { path = "../../projects/pitfall/crates/pitfall-core" }

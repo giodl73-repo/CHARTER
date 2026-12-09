@@ -3,6 +3,7 @@
 mod pact;
 mod roles;
 mod rune;
+mod scenario;
 mod signals;
 mod trace;
 
@@ -127,6 +128,7 @@ struct Report {
     pact: Vec<pact::PactCheck>,
     rune: Vec<rune::RuneCheck>,
     signals: Vec<signals::SignalsCheck>,
+    scenarium: Vec<scenario::ScenarioCheck>,
     vtrace: Vec<trace::VtraceCheck>,
 }
 
@@ -299,6 +301,8 @@ impl Report {
                 );
             }
         }
+
+        scenario::check(self, root, &path, scope, &fields);
 
         if fields.keys().any(|name| name.starts_with("RUNE ")) {
             let descriptor = fields.get("RUNE descriptor").copied().unwrap_or_default();
@@ -491,6 +495,12 @@ fn run() -> Result<u8, Box<dyn std::error::Error>> {
     if json {
         println!("{}", serde_json::to_string_pretty(&report)?);
     } else {
+        for check in &report.scenarium {
+            println!(
+                "SCENARIUM {}: {} metrics, baseline {:?}, candidate {:?}.",
+                check.scope, check.outcome, check.baseline_status, check.candidate_status
+            );
+        }
         for check in &report.signals {
             println!(
                 "SIGNALS {}: {} populated decision sections.",
