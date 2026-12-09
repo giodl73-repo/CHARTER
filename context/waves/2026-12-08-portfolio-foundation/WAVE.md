@@ -19,3 +19,12 @@ Use the [project index](../../../projects/README.md) for the active workbenches.
 ## FRAMES public intake
 
 The [FRAMES source quickstart](../../../projects/frames/README.md) records the pinned original revision and public scope. The locked Rust tests verify the four-entry catalog and coordination ranking. The example verifies the top result and prints the evidence boundary and failure mode. The public catalog has no browser route.
+
+## Repository starter
+
+Base revision edf95ebc9eb741200c2f072b51b501f76ea74eab. The [setup guide](../../../contracts/repo-setup.md)
+covers the common acceptance record and its relationship to SIGNALS, PACT,
+ROLES, VTRACE, SCENARIUM, and PITFALL. Python 3.12 smoke checks ran the starter
+on a fresh directory, an existing README, a repeated run, and a conflicting
+roles path. Generated links resolved and existing files were preserved.
+Portfolio-wide adoption is outside this intake.
