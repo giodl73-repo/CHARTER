@@ -101,3 +101,11 @@ structured-record pilot with the existing review workflow. The Rust checker
 recognized all six sections. Scratch checks covered optional adoption, an
 absent record, pending content, a fenced example, and a registered project.
 No improvement in decision quality is claimed.
+
+## SCENARIUM checker pilot
+
+The Rust checker compares declared saved runs with the native SCENARIUM
+library. The authored workbench fixtures verified an improved candidate and
+improved metrics with an error finding. Scratch checks also covered a
+regression against an explicit expectation, malformed input, and a missing
+candidate. The JSON summary retains both run statuses and the native deltas.

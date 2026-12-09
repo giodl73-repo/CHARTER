@@ -140,3 +140,22 @@ The Rust checker reports missing or pending sections as advisories. This small
 decision record complements the [full SIGNALS method](../projects/signals/signals/signal-check.md).
 The checker leaves evidence strength, causal claims, and the decision itself
 to the project's reviewers.
+
+### Compare saved scenario runs
+
+For a workflow that uses [SCENARIUM](../projects/scenarium/), add optional
+fields to the same acceptance record:
+
+    SCENARIUM baseline: relative/path/to/baseline.json
+    SCENARIUM candidate: relative/path/to/candidate.json
+    SCENARIUM expected outcome: improved
+
+Use local `scenarium.v1` run documents, each at most 1 MiB. The expected outcome
+can be `improved`, `regressed`, `mixed`, or `equivalent`. Omit the expectation
+to report the comparison without asserting an outcome.
+
+The checker calls SCENARIUM's native comparison and retains metric deltas and
+both run statuses in JSON. An error finding in either run fails the check
+even when the metrics improve. Review findings are advisory. This compares
+saved records. The evidence owner is responsible for the runs, their inputs
+and provenance, and any release decision.
