@@ -125,3 +125,9 @@ design. The first reference examples come from MDPATH resolution and
 the NETWORK walkthrough for CHARTER. The local Rust CHARTER check and
 changed Markdown path checks passed. Fresh-reader validation and an
 MDVIEW formatting exercise remain pending.
+
+On CHARTER base 59ad937cf44cc7168c2538082caaecb88879ab63, the GUIDE acceptance record was extended with the
+locked Rust 1.95.0 replay from MDVIEW revision d17c7d7b87f342794ff7d6c2638b22998b78c131.
+The guide rendered from a clean checkout and recovered from a mistyped
+source path with byte-identical HTML. The local CHARTER check passed.
+Fresh-reader observations are still pending.

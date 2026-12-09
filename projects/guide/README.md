@@ -42,6 +42,7 @@ guide. Link checks can confirm discoverability and target existence.
 ## Formatting and publishing
 
 GUIDE's design guidance works with Markdown, web pages, or print. MDVIEW can
-use the template and examples as inputs for authoring, formatting, or publishing.
+uses the template in a runnable walkthrough that renders its own Markdown to HTML and shows how to recover from a missing input.
+[Render a task guide with PROOF](https://github.com/giodl73-repo/MDVIEW/blob/main/docs/guides/proof-rendering.source.md).
 The human walkthrough evaluates whether the rendered guide helps the reader
 complete the task. The project uses CHARTER's [scoped licensing](../../LICENSE.md).
