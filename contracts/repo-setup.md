@@ -34,6 +34,22 @@ for browser and source-only acceptance.
 Use [GUIDE](../projects/guide/) to turn the representative task into a reader
 walkthrough that can be linked from the repository or project front door.
 
+## Apply the same rules in every client
+
+Write rule contracts against portable project records and evidence. Define
+the inputs, scope, rule identifier, outcomes, and severity in the shared rule
+contract. Keep input retrieval and presentation in the client. CLI, browser,
+desktop, and future clients can reuse the rule core or render its structured
+findings. If a client cannot obtain an input or run a rule, it should show that
+the check is unavailable. An unavailable check cannot establish a pass.
+
+The project review ownership rule is implemented in the Rust library for
+`charter-repo`. The CLI supplies the catalog value and index existence
+facts. Its JSON `project_review` records show the project scope, resolved
+panel, and whether it was declared. Ownership problems use the
+`review-panel` rule identifier. Other clients can call the same Rust rule
+or consume CLI JSON.
+
 ## Use the CHARTER methods where they help
 
 | Method | Use in the acceptance record |
