@@ -64,6 +64,13 @@
       "path": "projects/stack-and-track",
       "source": "https://github.com/giodl73-repo/CHARTER/tree/main/projects/stack-and-track",
       "workbench": null
+    },
+    {
+      "id": "FRAMES",
+      "label": "Analogy selection and evidence boundaries",
+      "path": "projects/frames",
+      "source": "https://github.com/giodl73-repo/CHARTER/tree/main/projects/frames",
+      "workbench": null
     }
   ]
 }

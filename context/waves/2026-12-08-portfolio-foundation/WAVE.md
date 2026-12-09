@@ -15,3 +15,7 @@ The [review panel](../../../.roles/ROLE.md) owns release and contract decisions.
 VTRACE, SCENARIUM, RUNE, LEXICON build from the exact imported trees under CHARTER Pages.
 The original and active URLs passed live browser checks with matching sample downloads.
 Use the [project index](../../../projects/README.md) for the active workbenches.
+
+## FRAMES public intake
+
+The [FRAMES source quickstart](../../../projects/frames/README.md) records the pinned original revision and public scope. The locked Rust tests verify the four-entry catalog and coordination ranking. The example verifies the top result and prints the evidence boundary and failure mode. The public catalog has no browser route.
