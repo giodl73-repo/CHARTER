@@ -28,3 +28,13 @@ ROLES, VTRACE, SCENARIUM, and PITFALL. Python 3.12 smoke checks ran the starter
 on a fresh directory, an existing README, a repeated run, and a conflicting
 roles path. Generated links resolved and existing files were preserved.
 Portfolio-wide adoption is outside this intake.
+
+## Repository checker pilot
+
+Run the [checker](../../../contracts/repo-setup.md#check-an-existing-repository)
+against a read-only checkout. The MDVIEW, RADIX, and REEL pilots emitted 6,
+6, and 5 advisory findings respectively. These were absent acceptance records
+at the roots and registered projects. The reports did not find a structural
+catalog error. Smoke cases exercised the starter, incomplete RUNE evidence, and
+a catalog path outside the checkout. Runtime and release judgment remain review
+tasks.
