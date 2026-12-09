@@ -1,5 +1,6 @@
 #![forbid(unsafe_code)]
 
+mod guide;
 mod pact;
 mod roles;
 mod rune;
@@ -302,6 +303,10 @@ impl Report {
             }
         }
 
+        if let Some(target) = fields.get("Guide") {
+            guide::check(self, root, directory, scope, target);
+        }
+
         scenario::check(self, root, &path, scope, &fields);
 
         if fields.keys().any(|name| name.starts_with("RUNE ")) {
@@ -522,6 +527,10 @@ fn run() -> Result<u8, Box<dyn std::error::Error>> {
             println!("RUNE {}: {} ({status}).", check.scope, check.profile);
         }
         for check in &report.vtrace {
+            if check.profile == vtrace::VERIFICATION_MAP_PROFILE {
+                println!("VTRACE {}: verification map profile.", check.scope);
+                continue;
+            }
             println!(
                 "VTRACE {}: {} requirements, {} evidence rows, {} open work packages.",
                 check.scope,
