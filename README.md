@@ -1,6 +1,6 @@
 # CHARTER
 
-**Project portfolio.** Decision methods, review conventions, and portable scenario evidence. Projects include PACT, PITFALL, ROLES, VTRACE, SCENARIUM, RUNE, LEXICON, SIGNALS, STACK-AND-TRACK. Start with the [project catalog](projects/README.md) for source and workbenches.
+**Project portfolio.** Decision methods, review conventions, and portable scenario evidence. Projects include PACT, PITFALL, ROLES, VTRACE, SCENARIUM, RUNE, LEXICON, SIGNALS, STACK-AND-TRACK, and FRAMES. Start with the [project catalog](projects/README.md) for source and workbenches.
 
 [Project integration](PROJECT_INTEGRATION.md) · [Review roles](.roles/ROLE.md) · [License and source rights](LICENSE.md)
 
