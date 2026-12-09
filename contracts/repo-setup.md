@@ -70,3 +70,17 @@ The checker looks for the descriptor file and separate evidence entries. Use
 [RUNE's build and validation guide](../projects/rune/BUILD.md) to run the
 descriptor checks, and the owning project's tests to exercise runtime behavior.
 RUNE remains optional for projects without a RUNE contract.
+
+### Check recorded pitfalls
+
+When a repository or a registered project has a `.pitfall/` directory,
+`charter-repo check` runs CHARTER's native [PITFALL validator](../projects/pitfall/).
+It checks registry paths, entry IDs, required fields, status values, and
+whether entries carry the evidence expected by PITFALL. Findings retain their
+native codes. Structural errors fail the check. Warnings remain advisory.
+
+The report lists explicitly OPEN pitfall IDs separately from validator findings.
+An open entry is a documented risk to review. A clean registry check establishes
+that doctrine is readable and structured. The project's tests and reviewers
+establish whether the countermeasures work. Projects can adopt PITFALL
+incrementally using its [adoption guide](../projects/pitfall/docs/adoption-guide.md).

@@ -51,3 +51,12 @@ exact imported source tree. The checker now recognizes a host-owned project
 record and a root documentation record. The rebuilt Rust CLI reported 14
 remaining advisories across the three checkouts, three fewer than the initial
 pilot.
+
+## PITFALL checker pilot
+
+The Rust CLI calls the native PITFALL library for adopted root and project
+scopes. The MDVIEW pilot parsed PROOF and MDPATH. REEL parsed its root and
+PERFORM and reported PERFORM's five open pitfalls. RADIX surfaced six OXIGEN
+open pitfalls and caught MISER's legacy index with PITFALL003. After conversion
+to a registry and stable doctrine IDs, the same checker reads 27 MISER entries
+with no structural errors. Twelve missing evidence fields remain advisory.
