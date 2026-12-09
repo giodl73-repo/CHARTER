@@ -60,16 +60,24 @@ entry points, incomplete acceptance records, and malformed catalog entries or
 paths. Missing evidence is advisory. A structural error returns exit code 1.
 The checker does not run repository code or decide that a release is ready.
 
-For a project that uses RUNE, add these optional fields to its acceptance record:
+For a project that uses RUNE, add these fields to its acceptance record:
 
     RUNE descriptor: relative/path/to/descriptor.json
     RUNE validation evidence: command, tested revision, result, and evidence location
     RUNE runtime evidence: test, fixture, observed constraint behavior, and evidence location
 
-The checker looks for the descriptor file and separate evidence entries. Use
-[RUNE's build and validation guide](../projects/rune/BUILD.md) to run the
-descriptor checks, and the owning project's tests to exercise runtime behavior.
-RUNE remains optional for projects without a RUNE contract.
+The checker runs RUNE's native metadata and profile checks against the declared
+file. It defaults to a single descriptor and the `rune.neutral_descriptor_json`
+profile. For a collection, set `RUNE kind: collection`. Set `RUNE profile:` to an
+approved profile ID when the project targets a different profile. Inputs are
+limited to 128 KiB. The checker reports rejected metadata as an error and
+unrecognized fields as an advisory.
+
+Validation and runtime evidence remain separate entries. A compatible descriptor
+preserves the declared constraints, and the owning project's tests establish
+runtime behavior. Projects without a RUNE contract can omit these fields. See
+[RUNE's build and validation guide](../projects/rune/BUILD.md) for the workbench.
+
 
 ### Check recorded pitfalls
 
