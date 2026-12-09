@@ -126,6 +126,7 @@ struct Report {
     counts: BTreeMap<&'static str, usize>,
     pitfall: Vec<PitfallCheck>,
     roles: Vec<roles::RolesCheck>,
+    project_review: Vec<roles::ProjectReviewCheck>,
     pact: Vec<pact::PactCheck>,
     rune: Vec<rune::RuneCheck>,
     signals: Vec<signals::SignalsCheck>,
@@ -449,6 +450,10 @@ fn check(root: &Path) -> Report {
             );
             continue;
         }
+        let declared_panel = entry
+            .get("review_panel")
+            .map(|value| value.as_str().unwrap_or_default());
+        roles::check_project_review(&mut report, root, &directory, id, declared_panel);
         report.entry_point(root, &directory, "README.md", id);
         let fallback = format!("projects/acceptance/{}.md", id.to_ascii_lowercase());
         report.acceptance(root, &directory, id, &fallback);

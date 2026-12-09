@@ -11,6 +11,38 @@ pub(super) struct RolesCheck {
     pub(super) role_files: usize,
 }
 
+#[derive(Serialize)]
+pub(super) struct ProjectReviewCheck {
+    pub(super) scope: String,
+    pub(super) panel: Option<&'static str>,
+    pub(super) declared: bool,
+}
+
+pub(super) fn check_project_review(
+    report: &mut Report,
+    host: &Path,
+    project: &Path,
+    scope: &str,
+    declared: Option<&str>,
+) {
+    use charter_repo::resolve_review_panel;
+
+    let panel_exists = |root: &Path| {
+        root.canonicalize().is_ok_and(|root| {
+            super::contained_path(&root, &root, ".roles/ROLE.md").is_ok_and(|path| path.is_file())
+        })
+    };
+    let result = resolve_review_panel(declared, panel_exists(project), panel_exists(host));
+    report.project_review.push(ProjectReviewCheck {
+        scope: scope.to_owned(),
+        panel: result.ok().map(|panel| panel.as_str()),
+        declared: declared.is_some(),
+    });
+    if let Err(issue) = result {
+        report.add(issue.level(), scope, "review-panel", issue.action());
+    }
+}
+
 pub(super) fn check(report: &mut Report, root: &Path, scope: &str) {
     let roles = root.join(".roles");
     if !roles.exists() {

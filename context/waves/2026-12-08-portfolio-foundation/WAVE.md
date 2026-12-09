@@ -156,3 +156,13 @@ tests. GUIDE now declares its template as a front-door destination.
 The ARTE map and four TAXLANE workbench maps passed the structural check.
 The full ANCHOR and BASTION packages still report their absent trace and
 review artifacts. Fresh-reader guide validation remains separate.
+
+## Client-neutral project review validation
+
+On base 8fa60345888783943fd1f5dec0468848f5ef0483, CHARTER added a shared Rust ownership rule for catalog
+projects. The locked CLI suite passed four tests. The JSON report
+distinguished declared host ownership, a missing declared project index,
+and an absent declaration in a fixture. The new checker ran on CHARTER,
+NETWORK, TAXLANE, MDVIEW and ANNALS. GUIDE and FRAMES explicitly use
+CHARTER's panel. Project-local governance checks continue at their existing
+scopes. Future clients can consume the same structured findings or rule core.

@@ -67,6 +67,7 @@
     },
     {
       "id": "GUIDE",
+      "review_panel": "host",
       "label": "Task guide design and review",
       "path": "projects/guide",
       "source": "https://github.com/giodl73-repo/CHARTER/tree/main/projects/guide",
@@ -74,6 +75,7 @@
     },
     {
       "id": "FRAMES",
+      "review_panel": "host",
       "label": "Analogy selection and evidence boundaries",
       "path": "projects/frames",
       "source": "https://github.com/giodl73-repo/CHARTER/tree/main/projects/frames",
