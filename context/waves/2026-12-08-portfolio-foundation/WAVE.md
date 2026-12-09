@@ -44,3 +44,10 @@ embedded in the binary. Locked offline install, formatting, and Clippy passed.
 The CLI passed the starter preservation, repeated setup, conflict, RUNE evidence,
 and catalog path tests. MDVIEW, RADIX, and REEL retained their 6, 6, and 5 advisory
 findings.
+
+The adoption pilot recorded MDPATH browser recovery, SQUAREBIT fixed-state
+comparison, and REEL assembly inspection. MDPATH's release gate requires the
+exact imported source tree. The checker now recognizes a host-owned project
+record and a root documentation record. The rebuilt Rust CLI reported 14
+remaining advisories across the three checkouts, three fewer than the initial
+pilot.

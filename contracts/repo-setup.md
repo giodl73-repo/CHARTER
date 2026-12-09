@@ -50,6 +50,11 @@ as checks, decisions, and evidence accumulate.
     charter-repo check /path/to/repo
     charter-repo check /path/to/repo --json
 
+Keep the record in `ACCEPTANCE.md` by default. A repository can instead
+use `docs/acceptance.md` at the root, and a host can use
+`projects/acceptance/<lowercase-project-id>.md` for a pinned project tree.
+The record next to the project takes precedence when both exist.
+
 The pilot reads the root and registered project directories. It reports missing
 entry points, incomplete acceptance records, and malformed catalog entries or
 paths. Missing evidence is advisory. A structural error returns exit code 1.

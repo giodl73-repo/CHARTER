@@ -165,9 +165,17 @@ impl Report {
         }
     }
 
-    fn acceptance(&mut self, root: &Path, directory: &Path, scope: &str) {
+    fn acceptance(&mut self, root: &Path, directory: &Path, scope: &str, fallback: &str) {
         let Some(path) = self.path(root, directory, "ACCEPTANCE.md", scope) else {
             return;
+        };
+        let path = if path.is_file() {
+            path
+        } else {
+            let Some(alternate) = self.path(root, root, fallback, scope) else {
+                return;
+            };
+            alternate
         };
         if !path.is_file() {
             self.add(
@@ -229,14 +237,19 @@ impl Report {
             let descriptor = fields.get("RUNE descriptor").copied().unwrap_or_default();
             if pending(descriptor)
                 || !self
-                    .path(root, directory, descriptor, scope)
+                    .path(
+                        root,
+                        path.parent().expect("record has a parent"),
+                        descriptor,
+                        scope,
+                    )
                     .is_some_and(|path| path.is_file())
             {
                 self.add(
                     "missing",
                     scope,
                     "rune-descriptor",
-                    "Link a local RUNE descriptor relative to ACCEPTANCE.md.",
+                    "Link a local RUNE descriptor relative to the acceptance record.",
                 );
             }
             for name in ["RUNE validation evidence", "RUNE runtime evidence"] {
@@ -272,7 +285,7 @@ fn check(root: &Path) -> Report {
     for name in ["README.md", ".roles/ROLE.md"] {
         report.entry_point(root, root, name, "root");
     }
-    report.acceptance(root, root, "root");
+    report.acceptance(root, root, "root", "docs/acceptance.md");
 
     let Some(path) = report.path(root, root, "projects/catalog.json", "catalog") else {
         return report;
@@ -346,7 +359,8 @@ fn check(root: &Path) -> Report {
             continue;
         }
         report.entry_point(root, &directory, "README.md", id);
-        report.acceptance(root, &directory, id);
+        let fallback = format!("projects/acceptance/{}.md", id.to_ascii_lowercase());
+        report.acceptance(root, &directory, id, &fallback);
     }
     report
 }
