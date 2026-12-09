@@ -166,3 +166,13 @@ and an absent declaration in a fixture. The new checker ran on CHARTER,
 NETWORK, TAXLANE, MDVIEW and ANNALS. GUIDE and FRAMES explicitly use
 CHARTER's panel. Project-local governance checks continue at their existing
 scopes. Future clients can consume the same structured findings or rule core.
+
+## Project membership contract pilot
+
+On base 9a2220b976f21b8b1e564374b22f91fd24508283, the Rust checker gained opt-in structural membership
+validation for host catalogs. The locked CLI suite passed five tests.
+A two-project catalog fixture passed the member with declared host review
+ownership and a host-owned acceptance record. It failed the member with
+missing catalog, panel, acceptance, and host-required file inputs.
+The check reports scoped outcomes in JSON for other clients. Existing
+hosts retain their current settings until they declare the contract.

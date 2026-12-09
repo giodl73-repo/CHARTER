@@ -40,3 +40,31 @@ pitfalls, agreements, decisions, and trace records. Record any intentional
 omissions and where the controlling evidence is retained. A catalog audit
 validates the records supplied to it. The source comparison establishes
 whether migration preserved them.
+## Enforce a host membership contract
+
+A host can opt in at the top level of its project catalog:
+
+```json
+"membership_contract": {
+  "schema": "charter.project-membership.v1",
+  "required_project_files": ["docs/project-contract.md"]
+}
+```
+
+The file list is optional. Paths are relative to the member project and
+must stay inside the host repository. Use the list for host-specific
+artifacts that every member must provide.
+
+The contract checks each member's catalog label, HTTPS source pointer,
+explicit workbench URL or null, README, resolved review panel, acceptance
+record, and host-required files. The member's adopted structural checks
+must pass as well. CHARTER reports per-project results in
+`project_membership` and fails the check for unmet requirements. Invalid
+catalog entries, such as a missing project path, are reported as catalog
+findings. Hosts can run the same check locally or as a required merge
+check for catalog changes.
+
+The acceptance record can be project-local or use the host fallback. A
+membership pass establishes the required structure. Reviewers still
+evaluate runtime evidence, permissions, and readiness. Clients can reuse
+the Rust membership rule or display its structured findings.

@@ -98,3 +98,32 @@ mod tests {
         );
     }
 }
+
+/// Facts a client gathers from one catalog member and its project scope.
+pub struct MembershipFacts {
+    pub label_present: bool,
+    pub source_declared: bool,
+    pub workbench_declared: bool,
+    pub readme_present: bool,
+    pub review_panel_resolved: bool,
+    pub acceptance_record_present: bool,
+    pub required_files_present: bool,
+    pub project_checks_passed: bool,
+}
+
+/// Evaluate the structural membership contract without running project code.
+pub fn membership_gaps(facts: &MembershipFacts) -> Vec<&'static str> {
+    [
+        (facts.label_present, "catalog-label"),
+        (facts.source_declared, "catalog-source"),
+        (facts.workbench_declared, "workbench-declaration"),
+        (facts.readme_present, "project-readme"),
+        (facts.review_panel_resolved, "review-panel"),
+        (facts.acceptance_record_present, "acceptance-record"),
+        (facts.required_files_present, "host-required-files"),
+        (facts.project_checks_passed, "project-structural-checks"),
+    ]
+    .into_iter()
+    .filter_map(|(met, code)| (!met).then_some(code))
+    .collect()
+}
