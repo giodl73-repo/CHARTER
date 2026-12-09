@@ -82,6 +82,16 @@ runtime behavior. Projects without a RUNE contract can omit these fields. See
 [RUNE's build and validation guide](../projects/rune/BUILD.md) for the workbench.
 
 
+### Check guide discovery
+
+A repo or registered project can add a `Guide:` field to its acceptance
+record. Use a path relative to the project, such as `docs/guides/first-task.md`,
+a `README.md#first-task` link, or an HTTPS URL. The checker looks for that
+destination in a Markdown link in the project's README and checks that local
+files exist. For HTTPS URLs it checks the declared link without network access.
+These advisories cover discovery. Use [GUIDE](../projects/guide/) to review
+the task with a reader.
+
 ### Check recorded pitfalls
 
 When a repository or a registered project has a `.pitfall/` directory,
@@ -113,6 +123,13 @@ package records, evidence pointers, and review lanes. It lists the counts
 VTRACE recognizes and the open work packages. When the required trace file is absent, the validator reports the missing file. It checks individual requirement and specification links when the trace exists. A project with zero recognized
 requirement IDs receives an advisory, since an empty count cannot establish
 trace coverage.
+
+For a lightweight verification map, put `verification-map-v1` in
+`docs/vtrace/PROFILE` and keep a `Requirement | Evidence` table in
+`docs/vtrace/README.md`. Include at least one row, with both cells filled.
+Record planned or pending checks explicitly. The profile checks the map's
+structure and can be used before adopting the full VTRACE package. A map
+profile combined with full VTRACE artifacts fails the check.
 
 The checker confines evidence reads to the project and does not execute
 commands recorded in the ledger. A structurally valid record still needs

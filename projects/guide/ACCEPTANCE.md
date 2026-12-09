@@ -35,3 +35,4 @@ the same output SHA-256,
 `a6c6f86e043dabf110a0f62b99c48181d72dfb341cfa6b6c9126a89c53faf3be`.
 The exercise confirms the documented workflow and recovery behavior.
 Reader observations are still pending.
+Guide: TEMPLATE.md

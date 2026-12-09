@@ -146,3 +146,13 @@ A verification map and a full VTRACE package need distinguishable
 adoption records. An explicit lightweight verification profile remains
 a candidate for review. Front-door links to user guides are another
 candidate advisory, with reader evidence retained in GUIDE.
+
+## Verification maps and guide discovery
+
+On base 45f9a1cf49d86b78ff0030ae1673f063f31f4565, VTRACE gained the explicit verification-map-v1 profile.
+The locked VTRACE suite passed 36 tests, including valid, incomplete, and
+mixed-profile maps. The locked CHARTER CLI suite passed both guide-link
+tests. GUIDE now declares its template as a front-door destination.
+The ARTE map and four TAXLANE workbench maps passed the structural check.
+The full ANCHOR and BASTION packages still report their absent trace and
+review artifacts. Fresh-reader guide validation remains separate.

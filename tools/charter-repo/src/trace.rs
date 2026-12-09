@@ -8,6 +8,7 @@ use vtrace::PackageReader;
 #[derive(Serialize)]
 pub(super) struct VtraceCheck {
     pub(super) scope: String,
+    pub(super) profile: &'static str,
     pub(super) requirements: usize,
     pub(super) evidence_rows: usize,
     pub(super) open_work_packages: Vec<String>,
@@ -43,7 +44,8 @@ pub(super) fn check(report: &mut Report, root: &Path, scope: &str) {
 
     let reader = LocalPackage(root);
     let summary = vtrace::package_summary_with_reader(&reader, root);
-    if summary.requirements == 0 {
+    let verification_map = vtrace::has_verification_map_profile(&reader, root);
+    if summary.requirements == 0 && !verification_map {
         report.add(
             "warning",
             scope,
@@ -53,6 +55,11 @@ pub(super) fn check(report: &mut Report, root: &Path, scope: &str) {
     }
     report.vtrace.push(VtraceCheck {
         scope: scope.to_owned(),
+        profile: if verification_map {
+            vtrace::VERIFICATION_MAP_PROFILE
+        } else {
+            "full"
+        },
         requirements: summary.requirements,
         evidence_rows: summary.evidence_rows,
         open_work_packages: summary.open_work_packages,

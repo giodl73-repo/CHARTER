@@ -768,6 +768,47 @@ pub fn communication_surfaces_with_reader(
         .collect()
 }
 
+/// The explicit profile keeps lightweight maps distinct from full packages.
+pub const VERIFICATION_MAP_PROFILE: &str = "verification-map-v1";
+
+pub fn has_verification_map_profile(source: &dyn PackageReader, root: &Path) -> bool {
+    source
+        .read_to_string(&vtrace_dir(root).join("PROFILE"))
+        .is_ok_and(|profile| profile.trim() == VERIFICATION_MAP_PROFILE)
+}
+
+fn check_verification_map(
+    source: &dyn PackageReader,
+    directory: &Path,
+    findings: &mut Vec<Finding>,
+) {
+    let path = directory.join("README.md");
+    let mut count = 0;
+    for (line, row) in table_rows(source, &path) {
+        if let (Some(requirement), Some(evidence)) = (row.get("Requirement"), row.get("Evidence")) {
+            count += 1;
+            if requirement.is_empty() || evidence.is_empty() {
+                add(
+                    findings,
+                    "ERROR",
+                    &path,
+                    line,
+                    "verification map row needs a requirement and evidence",
+                );
+            }
+        }
+    }
+    if count == 0 {
+        add(
+            findings,
+            "ERROR",
+            path,
+            1,
+            "verification map needs a Requirement / Evidence table with at least one row",
+        );
+    }
+}
+
 pub fn run_checks_with_reader(source: &dyn PackageReader, root: &Path) -> Vec<Finding> {
     let vtrace_dir = vtrace_dir(root);
     let mut findings = Vec::new();
@@ -781,6 +822,33 @@ pub fn run_checks_with_reader(source: &dyn PackageReader, root: &Path) -> Vec<Fi
             "missing docs/vtrace directory",
         );
         return findings;
+    }
+
+    let profile = vtrace_dir.join("PROFILE");
+    if source.exists(&profile) {
+        if !has_verification_map_profile(source, root) {
+            add(
+                &mut findings,
+                "ERROR",
+                &profile,
+                1,
+                "unknown or unreadable VTRACE profile",
+            );
+        } else if REQUIRED_FILES
+            .iter()
+            .any(|name| source.exists(&vtrace_dir.join(name)))
+        {
+            add(
+                &mut findings,
+                "ERROR",
+                &profile,
+                1,
+                "verification-map-v1 cannot be combined with full VTRACE artifacts",
+            );
+        } else {
+            check_verification_map(source, &vtrace_dir, &mut findings);
+            return findings;
+        }
     }
 
     check_required_files(source, &vtrace_dir, &mut findings);
@@ -914,6 +982,31 @@ mod tests {
         let repo = TempRepo::new();
         repo.write_minimal_valid_package();
         assert_eq!(run_checks(&repo.root), Vec::<Finding>::new());
+    }
+
+    #[test]
+    fn verification_map_requires_evidence_and_cannot_bypass_full_checks() {
+        let repo = TempRepo::new();
+        repo.write("PROFILE", VERIFICATION_MAP_PROFILE);
+        repo.write(
+            "README.md",
+            "| Requirement | Evidence |\n|---|---|\n| Exact edition | Replay receipt |\n",
+        );
+        assert!(run_checks(&repo.root).is_empty());
+
+        repo.write(
+            "README.md",
+            "| Requirement | Evidence |\n|---|---|\n| Exact edition | |\n",
+        );
+        assert!(messages(&run_checks(&repo.root))
+            .contains(&"verification map row needs a requirement and evidence"));
+
+        repo.write("REQUIREMENTS.md", "# Requirements");
+        assert!(messages(&run_checks(&repo.root))
+            .contains(&"verification-map-v1 cannot be combined with full VTRACE artifacts"));
+
+        repo.write("PROFILE", "unknown");
+        assert!(messages(&run_checks(&repo.root)).contains(&"unknown or unreadable VTRACE profile"));
     }
 
     #[test]
