@@ -1,5 +1,6 @@
 #![forbid(unsafe_code)]
 
+use pitfall_core::{DoctrineKind, DoctrineStatus, Severity};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::ffi::OsStr;
@@ -104,10 +105,18 @@ struct Finding {
     action: String,
 }
 
+#[derive(Serialize)]
+struct PitfallCheck {
+    scope: String,
+    entries: usize,
+    open_pitfalls: Vec<String>,
+}
+
 #[derive(Default, Serialize)]
 struct Report {
     findings: Vec<Finding>,
     counts: BTreeMap<&'static str, usize>,
+    pitfall: Vec<PitfallCheck>,
 }
 
 impl Report {
@@ -162,6 +171,53 @@ impl Report {
                     format!("Add {relative} or point reviewers to the equivalent convention."),
                 );
             }
+        }
+    }
+
+    fn pitfall(&mut self, directory: &Path, scope: &str) {
+        if !directory.join(".pitfall").exists() {
+            return;
+        }
+        // The native validator constrains registry references. Check the
+        // registry file itself before handing the directory to it.
+        if self
+            .path(directory, directory, ".pitfall/PITFALL.md", scope)
+            .is_none()
+        {
+            return;
+        }
+        let report = pitfall_core::validate_repository(directory);
+        let mut open_pitfalls: Vec<_> = report
+            .entries
+            .iter()
+            .filter(|entry| {
+                entry.kind == DoctrineKind::Pitfalls && entry.status == Some(DoctrineStatus::Open)
+            })
+            .map(|entry| entry.id.clone())
+            .collect();
+        open_pitfalls.sort();
+        self.pitfall.push(PitfallCheck {
+            scope: scope.into(),
+            entries: report.entries.len(),
+            open_pitfalls,
+        });
+        for finding in report.findings {
+            let level = match finding.severity {
+                Severity::Error => "error",
+                Severity::Warning => "warning",
+            };
+            let entry = finding
+                .entry_id
+                .map_or_else(String::new, |id| format!(" ({id})"));
+            self.add(
+                level,
+                scope,
+                "pitfall",
+                format!(
+                    "{} {}{}: {}",
+                    finding.code, finding.path, entry, finding.message,
+                ),
+            );
         }
     }
 
@@ -286,6 +342,7 @@ fn check(root: &Path) -> Report {
         report.entry_point(root, root, name, "root");
     }
     report.acceptance(root, root, "root", "docs/acceptance.md");
+    report.pitfall(root, "root");
 
     let Some(path) = report.path(root, root, "projects/catalog.json", "catalog") else {
         return report;
@@ -361,6 +418,12 @@ fn check(root: &Path) -> Report {
         report.entry_point(root, &directory, "README.md", id);
         let fallback = format!("projects/acceptance/{}.md", id.to_ascii_lowercase());
         report.acceptance(root, &directory, id, &fallback);
+        if directory != root {
+            match directory.canonicalize() {
+                Ok(resolved) => report.pitfall(&resolved, id),
+                Err(error) => report.add("error", id, "project-path", error.to_string()),
+            }
+        }
     }
     report
 }
@@ -397,6 +460,17 @@ fn run() -> Result<u8, Box<dyn std::error::Error>> {
     if json {
         println!("{}", serde_json::to_string_pretty(&report)?);
     } else {
+        for check in &report.pitfall {
+            println!(
+                "PITFALL {}: {} doctrine entries, {} open pitfalls.",
+                check.scope,
+                check.entries,
+                check.open_pitfalls.len()
+            );
+            if !check.open_pitfalls.is_empty() {
+                println!("  Open: {}", check.open_pitfalls.join(", "));
+            }
+        }
         for item in &report.findings {
             println!(
                 "{}: {} [{}] {}",
