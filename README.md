@@ -1,14 +1,43 @@
 # CHARTER
 
-**Project portfolio.** Decision methods, review conventions, and portable scenario evidence. Projects include PACT, PITFALL, ROLES, VTRACE, SCENARIUM, RUNE, LEXICON, SIGNALS, STACK-AND-TRACK, FRAMES, and GUIDE. Start with the [project catalog](projects/README.md) for source and workbenches.
+What should a repository promise, who reviews that promise, and where can
+someone see the evidence? CHARTER gives those questions a place in the repo.
+It works for a library, a research project, a game, or a portfolio with several
+projects under one roof.
+
+## Set up or check a repository
+
+From a CHARTER checkout, install the Rust CLI and check the repository you
+want to review:
+
+```sh
+cargo install --locked --path tools/charter-repo
+charter-repo check /path/to/repo
+```
+
+The check reports missing entry points, incomplete acceptance evidence, and
+structural issues in a project catalog. Use `--json` to get the same findings
+for a tool or CI. To add starter files, run `charter-repo setup /path/to/repo`.
+Setup preserves existing files. The [setup guide](contracts/repo-setup.md)
+shows how to choose a representative task, record a failure and recovery, and
+apply the project membership check to a catalog.
+
+## See how a review keeps the whole result in view
+
+<a href="https://giodl73-repo.github.io/CHARTER/scenarium/"><img src="docs/images/scenarium-mixed-result.png" alt="SCENARIUM comparison showing completion rate improve from 0.61 to 0.83 and latency increase from 100 to 130 milliseconds, with a mixed metric outcome" width="880"></a>
+
+*The SCENARIUM example improves completion rate while making latency worse.
+Select the image and choose **Compare in Rust** to inspect both changes.*
+
+Need to define the work? Start with [PACT](projects/pact/) and
+[ROLES](projects/roles/) for the promise and review ownership. Use
+[GUIDE](projects/guide/) to explain the task to a reader and
+[VTRACE](projects/vtrace/) to connect the requirement to the check and result.
+[SCENARIUM](projects/scenarium/) compares runs and [PITFALL](projects/pitfall/)
+records recurring failure patterns. The [project catalog](projects/README.md)
+covers the other methods and workbenches, including RUNE and LEXICON.
 
 [Project integration](PROJECT_INTEGRATION.md) · [Review roles](.roles/ROLE.md) · [License and source rights](LICENSE.md)
-
-Work agreements, review, verification, and scenario evidence.
-
-Start with the [project catalog](projects/README.md) and [review panel](.roles/ROLE.md).
-
-[Set up a repository with CHARTER](contracts/repo-setup.md)
 
 ## Licensing
 
