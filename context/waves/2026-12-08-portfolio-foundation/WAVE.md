@@ -183,3 +183,10 @@ On base a6d019694d8c7fced17c5fe73ae93d9f1f36cf58, the Rust CHARTER CLI reported 
 for all 11 projects. The host-owned records link each
 member's entry point and record representative task and recovery checks.
 Any outstanding runtime replay remains pending in the owning record.
+
+## Reader entry points
+
+On base b5890488bfcf23f4774f50e81e50ed143e4318a3, the root README shows repository setup and a public SCENARIUM comparison.
+Loaded the bundled baseline and candidate, chose **Compare in Rust**, and
+observed a mixed metric outcome. Completion rose from 0.61 to 0.83 and latency
+rose from 100 ms to 130 ms. The screenshot shows that result.
