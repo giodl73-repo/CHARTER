@@ -19,12 +19,12 @@ Choose the form that makes the task easiest to complete. The
 
 ## Reference examples
 
-- **MDVIEW / MDPATH.** The resolution guide pairs a concrete URI with a short
+- **MDKIT / MDPATH.** The resolution guide pairs a concrete URI with a short
   Rust call and names the expected label, line range, and element type. That
   makes the resolved object recognizable. A standalone walkthrough could go
   further by giving readers a fixture they can run as-is and showing how to
   recover from an unresolved target.
-  [MDPATH resolution guide](https://github.com/giodl73-repo/MDVIEW/blob/main/projects/mdpath/docs/guides/03-resolution.md)
+  [MDPATH resolution guide](https://github.com/giodl73-repo/MDKIT/blob/main/projects/mdpath/docs/guides/03-resolution.md)
 - **NETWORK / CHARTER.** The SCENARIUM walkthrough names two bundled examples,
   tells readers to expect the same improved metric in both, and asks them to
   locate the evidence error in the second. That comparison teaches readers to
@@ -41,8 +41,8 @@ guide. Link checks can confirm discoverability and target existence.
 
 ## Formatting and publishing
 
-GUIDE's design guidance works with Markdown, web pages, or print. MDVIEW can
+GUIDE's design guidance works with Markdown, web pages, or print. MDKIT can
 uses the template in a runnable walkthrough that renders its own Markdown to HTML and shows how to recover from a missing input.
-[Render a task guide with PROOF](https://github.com/giodl73-repo/MDVIEW/blob/main/docs/guides/proof-rendering.source.md).
+[Render a task guide with PROOF](https://github.com/giodl73-repo/MDKIT/blob/main/docs/guides/proof-rendering.source.md).
 The human walkthrough evaluates whether the rendered guide helps the reader
 complete the task. The project uses CHARTER's [scoped licensing](../../LICENSE.md).
