@@ -17,6 +17,8 @@ For a cutover, pin the source tree, exercise the original project checks from th
 
 [Repository setup and acceptance record](contracts/repo-setup.md)
 
+[Workbench UX and runtime acceptance](contracts/workbenches.md)
+
 ## Shared operating rules
 
 Follow the [portfolio project-hosting standard](https://github.com/giodl73-repo/giodl73-repo/blob/main/docs/project-hosting-standard.md). Keep the [project index](projects/README.md), [catalog data](projects/catalog.json), and [review roles](.roles/ROLE.md) in sync. Record the validation command, source revision, result, and outstanding evidence for changed public contracts.

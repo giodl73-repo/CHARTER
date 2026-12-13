@@ -190,3 +190,14 @@ On base b5890488bfcf23f4774f50e81e50ed143e4318a3, the root README shows reposito
 Loaded the bundled baseline and candidate, chose **Compare in Rust**, and
 observed a mixed metric outcome. Completion rose from 0.61 to 0.83 and latency
 rose from 100 ms to 130 ms. The screenshot shows that result.
+
+## Public project alignment
+
+On base `a84dbd4d`, the [workbench contract](../../../contracts/workbenches.md)
+defines acceptance for a real public task, runtime readiness, recovery, and
+an exact export. The [SCENARIUM record](../../../projects/acceptance/scenarium.md)
+retains the live mixed comparison, improved metrics with candidate error,
+and byte-identical recovery evidence. The
+[root acceptance record](../../../ACCEPTANCE.md) retains setup and native
+membership checks. Locked SCENARIUM and repository CLI suites passed 18
+and five tests respectively. The project review panel owns release decisions.
