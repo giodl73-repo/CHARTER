@@ -201,3 +201,15 @@ and byte-identical recovery evidence. The
 [root acceptance record](../../../ACCEPTANCE.md) retains setup and native
 membership checks. Locked SCENARIUM and repository CLI suites passed 18
 and five tests respectively. The project review panel owns release decisions.
+
+## VTRACE hosted qualification
+
+CHARTER's current VTRACE tree includes the native validator changes reviewed
+in #16 and #17. The Pages job now verifies that reviewed tree and runs its
+locked native suite before qualifying the archived browser source. The
+reviewed native tree passed formatting and 36 tests with Rust 1.95.0.
+
+The browser build still uses archived source `c2917169cf14c231324735485122e41bdadd49ac`
+with its corresponding source archive and replay checks. Promoting the
+CHARTER-owned validator changes to a browser release requires its own
+source and runtime qualification.
