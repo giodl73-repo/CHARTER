@@ -11,7 +11,23 @@ case "$name" in
     *) echo "Unknown CHARTER workbench: $name" >&2; exit 1 ;;
 esac
 
-test "$(git rev-parse "HEAD:projects/$name")" = "$(git rev-parse "$revision^{tree}")"
+tree="$(git rev-parse "HEAD:projects/$name")"
+release_tree="$(git rev-parse "$revision^{tree}")"
+qualify_owned_vtrace=false
+if [[ "$name" == vtrace && "$tree" != "$release_tree" ]]; then
+    # The archived browser package has its own exact-source replay contract.
+    # Allow only the CHARTER validator tree already reviewed in #16 and #17.
+    reviewed_revision=8fa60345888783943fd1f5dec0468848f5ef0483
+    reviewed_tree="$(git rev-parse "$reviewed_revision:projects/vtrace")"
+    if [[ "$tree" != "$reviewed_tree" ]]; then
+        echo "Unqualified CHARTER VTRACE tree: $tree (reviewed: $reviewed_tree)" >&2
+        exit 1
+    fi
+    qualify_owned_vtrace=true
+elif [[ "$tree" != "$release_tree" ]]; then
+    echo "$name source tree $tree differs from release pin $release_tree" >&2
+    exit 1
+fi
 source_dir="$RUNNER_TEMP/$name-source"
 git worktree add --detach "$source_dir" "$revision"
 cd "$source_dir"
@@ -30,6 +46,14 @@ install_bindings() {
 
 case "$name" in
     vtrace)
+        if [[ "$qualify_owned_vtrace" == true ]]; then
+            manifest="$root/projects/vtrace/Cargo.toml"
+            echo "Qualifying CHARTER's native VTRACE tree $tree at $reviewed_revision"
+            cargo fmt --manifest-path "$manifest" --check
+            CARGO_TARGET_DIR="$RUNNER_TEMP/vtrace-owned-target" \
+                cargo test --manifest-path "$manifest" --locked
+        fi
+        echo "Qualifying the archived VTRACE browser source at $revision"
         cargo fmt --check
         cargo clippy --all-targets --locked -- -D warnings
         cargo clippy --lib --target wasm32-unknown-unknown --locked -- -D warnings
