@@ -213,3 +213,11 @@ The browser build still uses archived source `c2917169cf14c231324735485122e41bda
 with its corresponding source archive and replay checks. Promoting the
 CHARTER-owned validator changes to a browser release requires its own
 source and runtime qualification.
+
+## SCENARIUM launcher readiness
+
+SCENARIUM reports readiness after rendering the current Rust comparison
+and enabling its downloads. An engine failure reports an error. The
+embedded mobile browser check blocks WASM at startup, retries, rejects
+malformed candidate JSON and verifies exact comparison and report
+recovery after restoring the candidate.
