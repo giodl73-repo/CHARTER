@@ -24,6 +24,17 @@ if [[ "$name" == vtrace && "$tree" != "$release_tree" ]]; then
         exit 1
     fi
     qualify_owned_vtrace=true
+elif [[ "$name" == scenarium && "$tree" != "$release_tree" ]]; then
+    expected=$'tests/browser/launcher-readiness.spec.js\nweb/app.js'
+    test "$(git diff --name-only "$release_tree" "$tree")" = "$expected"
+    owner="$(git rev-parse HEAD)"
+    date="$(git show -s --format=%cI "$owner")"
+    revision="$(printf 'SCENARIUM source from CHARTER revision %s\n' "$owner" |
+        GIT_AUTHOR_NAME='CHARTER Pages' GIT_COMMITTER_NAME='CHARTER Pages' \
+        GIT_AUTHOR_EMAIL='charter-pages@example.invalid' GIT_COMMITTER_EMAIL='charter-pages@example.invalid' \
+        GIT_AUTHOR_DATE="$date" GIT_COMMITTER_DATE="$date" \
+        git commit-tree "$tree" -p "$revision")"
+    test "$(git rev-parse "$revision^{tree}")" = "$tree"
 elif [[ "$tree" != "$release_tree" ]]; then
     echo "$name source tree $tree differs from release pin $release_tree" >&2
     exit 1

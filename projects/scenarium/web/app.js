@@ -2,6 +2,12 @@ const $=id=>document.getElementById(id),ids=['baseline','candidate'];
 $('static-help').hidden=true;
 const examples=JSON.parse($('examples-data').textContent);
 let worker,generation=0,revision=0,serial=0,active=null,ready=false,busy=false,startupTimer,computeTimer,result=null,canonical=null;
+let launcherState;
+function reportLauncherState(state){
+  if(window.parent===window||launcherState===state)return;
+  launcherState=state;
+  window.parent.postMessage({type:'portfolio.workbench.status.v1',project:'SCENARIUM',state},location.origin);
+}
 const files={baseline:{token:0,reading:false,timer:null,original:null},candidate:{token:0,reading:false,timer:null,original:null}};
 function controls(){
   $('run').disabled=!ready||busy||ids.some(id=>files[id].reading);
@@ -16,6 +22,7 @@ function diagnostic(phase,detail){clearResults();$('error').hidden=false;$('erro
 function engineError(message,detail=''){
   generation++;ready=busy=false;active=null;clearTimeout(startupTimer);clearTimeout(computeTimer);worker?.terminate();worker=null;
   diagnostic('engine',{message,...(detail?{detail}:{})});$('status').textContent='Engine unavailable. Inputs are retained; original/source downloads still work.';$('retry').hidden=false;controls();
+  reportLauncherState('error');
 }
 function pretty(value){return JSON.stringify(value,null,2);}
 function render(response){
@@ -61,6 +68,7 @@ function start(){
     let response;try{response=JSON.parse(data.canonical);}catch{engineError('The worker returned an unreadable response.');return;}
     if(!response.ok){diagnostic(response.phase,response.diagnostic);$('status').textContent='Fix the input and compare again.';controls();return;}
     result=response;canonical=data.canonical;render(response);$('status').textContent='Comparison complete. Deltas describe the current supplied records.';controls();
+    reportLauncherState('ready');
   };
 }
 function download(name,text){const url=URL.createObjectURL(new Blob([text],{type:'application/json;charset=utf-8'}));const link=document.createElement('a');link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
