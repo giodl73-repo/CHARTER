@@ -249,3 +249,10 @@ The Pages job now qualifies the reviewed CHARTER LEXICON tree
 `a4afb4f667429eef4123fa3ac6ce881d2c21d4cd` with the sim-75 renderer
 and canonical checker. The browser inspector and published sim-67 book
 retain their original source pins and qualification steps.
+
+## FRAMES and PITFALL native archive replay
+
+At `9d8f391d`, the [FRAMES replay](../../../projects/acceptance/frames.md)
+verified Four-way stop and its unequal-authority boundary.
+The [PITFALL replay](../../../projects/acceptance/pitfall.md) checked the
+self-registry and reproduced the missing Pattern diagnostic and recovery.
