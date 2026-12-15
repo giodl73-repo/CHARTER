@@ -228,3 +228,18 @@ At base `166f792c`, the [SCENARIUM examples](../../../projects/acceptance/scenar
 matched six independent native downloads. The [root setup replay](../../../ACCEPTANCE.md#setup-replay-on-public-main)
 cleared five missing items and preserved the completed record on repeat.
 All 11 project membership checks and five CLI tests passed.
+
+## LEXICON Windows proof rendering
+
+At base `9e7a1782`, a CRLF checkout matched zero context binding rows.
+The renderer accepts an optional carriage return at the end of each
+binding row. With Pandoc 3.9 on Windows, both checkout forms passed
+`tools/render_proof_set.ps1 -Edition sim-75` and
+`node tools/check_lexicon_canonical.js`. Both reported 16 bindings,
+11 queries, 270 pointers, and no missing targets across 4,635 internal links.
+The reference and relation digests matched across checkout forms. Rendered
+HTML bytes differ by checkout form. The LF HTML hash also matched its
+pre-change render.
+
+Review disposition. The project and contract checks passed for the affected
+parser. The content, schemas and canonical checker were preserved.
