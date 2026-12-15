@@ -14,6 +14,7 @@ esac
 tree="$(git rev-parse "HEAD:projects/$name")"
 release_tree="$(git rev-parse "$revision^{tree}")"
 qualify_owned_vtrace=false
+qualify_owned_lexicon=false
 if [[ "$name" == vtrace && "$tree" != "$release_tree" ]]; then
     # The archived browser package has its own exact-source replay contract.
     # Allow only the CHARTER validator tree already reviewed in #16 and #17.
@@ -35,6 +36,9 @@ elif [[ "$name" == scenarium && "$tree" != "$release_tree" ]]; then
         GIT_AUTHOR_DATE="$date" GIT_COMMITTER_DATE="$date" \
         git commit-tree "$tree" -p "$revision")"
     test "$(git rev-parse "$revision^{tree}")" = "$tree"
+elif [[ "$name" == lexicon && "$tree" == a4afb4f667429eef4123fa3ac6ce881d2c21d4cd ]]; then
+    # Qualify the CHARTER sim-75 renderer separately from the published book and inspector.
+    qualify_owned_lexicon=true
 elif [[ "$tree" != "$release_tree" ]]; then
     echo "$name source tree $tree differs from release pin $release_tree" >&2
     exit 1
@@ -154,6 +158,13 @@ case "$name" in
         mkdir -p "${install_dir}"
         tar --extract --gzip --file "${RUNNER_TEMP}/${archive}" --directory "${install_dir}" --strip-components=1
         export PATH="$install_dir/bin:$PATH"
+        if [[ "$qualify_owned_lexicon" == true ]]; then
+            (
+                cd "$root/projects/lexicon"
+                pwsh -NoProfile -File ./tools/render_proof_set.ps1 -Edition sim-75
+                node tools/check_lexicon_canonical.js
+            )
+        fi
         pwsh -NoProfile -File ./target/published-source/tools/render_proof_set.ps1 -Edition sim-67
         node target/published-source/tools/check_lexicon_canonical.js
         python -B browser/inspector/stage-book.py

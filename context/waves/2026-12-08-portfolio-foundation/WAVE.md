@@ -243,3 +243,9 @@ pre-change render.
 
 Review disposition. The project and contract checks passed for the affected
 parser. The content, schemas and canonical checker were preserved.
+
+The first hosted run rejected the changed tree at the exact release pin.
+The Pages job now qualifies the reviewed CHARTER LEXICON tree
+`a4afb4f667429eef4123fa3ac6ce881d2c21d4cd` with the sim-75 renderer
+and canonical checker. The browser inspector and published sim-67 book
+retain their original source pins and qualification steps.
