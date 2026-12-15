@@ -1,5 +1,7 @@
 ---
 name: inertia-first
+slug: inertia-first
+tier: discover
 version: "1.0"
 archetype: investigator
 
