@@ -15,3 +15,16 @@ Environment and tool versions: Windows with the local Rust `charter-repo` build.
 Reviewer and review date: Automated portfolio audit, 2026-12-13.
 Decision and open evidence: Setup and member structure verified. The owning
 review panel tracks project runtime checks and legacy advisories.
+
+## Setup replay on public main
+
+At CHARTER `166f792cdf7d5819127d1f8c5a28095635c4f9f5`, setup in a
+disposable directory created four starter files. The first check found
+five missing evidence items. Supplying the completed acceptance record
+cleared all five. Repeating setup preserved its SHA-256. A separate check
+of CHARTER reported all 11 member records passed and 380 advisories, with
+zero missing items and zero errors. All five locked CLI tests passed:
+
+    cargo test --locked --manifest-path tools/charter-repo/Cargo.toml
+
+Verified on Windows on 2026-12-15.

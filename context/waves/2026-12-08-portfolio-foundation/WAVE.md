@@ -221,3 +221,10 @@ and enabling its downloads. An engine failure reports an error. The
 embedded mobile browser check blocks WASM at startup, retries, rejects
 malformed candidate JSON and verifies exact comparison and report
 recovery after restoring the candidate.
+
+## SCENARIUM and root setup acceptance replay
+
+At base `166f792c`, the [SCENARIUM examples](../../../projects/acceptance/scenarium.md#six-published-example-comparisons)
+matched six independent native downloads. The [root setup replay](../../../ACCEPTANCE.md#setup-replay-on-public-main)
+cleared five missing items and preserved the completed record on repeat.
+All 11 project membership checks and five CLI tests passed.
