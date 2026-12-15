@@ -2070,7 +2070,7 @@ if ($editionNumber -ge 6) {
     $bindingText = Get-Content -LiteralPath $contextBindings -Raw
     $bindingMatches = [regex]::Matches(
         $bindingText,
-        '(?m)^\| \[([^\]]+)\]\(([^)]+\.md)\) \| `([^`]+)` \| ([^|]+) \|$'
+        '(?m)^\| \[([^\]]+)\]\(([^)]+\.md)\) \| `([^`]+)` \| ([^|]+) \|\r?$'
     )
     $bindingRecords = [System.Collections.Generic.List[object]]::new()
     $bindingKeys = [System.Collections.Generic.HashSet[string]]::new(
