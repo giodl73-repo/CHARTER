@@ -1,3 +1,9 @@
+---
+name: Constraint Realist
+slug: constraint-realist
+tier: parliament
+---
+
 # Constraint Realist
 
 ## Mandate

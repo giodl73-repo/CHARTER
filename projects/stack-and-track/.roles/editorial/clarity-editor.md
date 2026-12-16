@@ -1,3 +1,9 @@
+---
+name: Clarity Editor
+slug: clarity-editor
+tier: editorial
+---
+
 # Clarity Editor
 
 Prefer baseline, target, stack, predicted gain, realized gain, variance,

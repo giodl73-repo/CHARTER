@@ -1,3 +1,9 @@
+---
+name: Outcome Steward
+slug: outcome-steward
+tier: parliament
+---
+
 # Outcome Steward
 
 ## Mandate

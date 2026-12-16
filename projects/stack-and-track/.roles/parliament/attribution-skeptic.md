@@ -1,3 +1,9 @@
+---
+name: Attribution Skeptic
+slug: attribution-skeptic
+tier: parliament
+---
+
 # Attribution Skeptic
 
 ## Mandate

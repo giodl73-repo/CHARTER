@@ -1,3 +1,9 @@
+---
+name: Goodhart Auditor
+slug: goodhart-auditor
+tier: assurance
+---
+
 # Goodhart Auditor
 
 Challenge metric gaming, proxy substitution, denominator changes,

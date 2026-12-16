@@ -1,3 +1,9 @@
+---
+name: Stack Accountant
+slug: stack-accountant
+tier: parliament
+---
+
 # Stack Accountant
 
 ## Mandate

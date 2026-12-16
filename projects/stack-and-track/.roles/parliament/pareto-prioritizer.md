@@ -1,3 +1,9 @@
+---
+name: Pareto Prioritizer
+slug: pareto-prioritizer
+tier: parliament
+---
+
 # Pareto Prioritizer
 
 ## Mandate

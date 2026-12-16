@@ -1,3 +1,9 @@
+---
+name: Security Engineer
+slug: security-engineer
+tier: panel
+---
+
 # Security Engineer
 
 Experience: 10 years.

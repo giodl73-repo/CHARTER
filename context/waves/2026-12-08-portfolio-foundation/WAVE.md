@@ -307,3 +307,13 @@ Inertia Advocate cards now close their YAML frontmatter. Evidence Rigor
 and the Integration Boundary Reviewer supplied the review criteria:
 preserve every role path, name, lens, and routing reference. The role
 validator passed and CHARTER cleared all 329 SIGNALS role advisories.
+
+## STACK-AND-TRACK role metadata and acceptance
+
+At `50582618`, the Numeracy Checker and Attribution Skeptic lenses guided
+the [acceptance replay](../../../projects/acceptance/stack-and-track.md).
+The open P-02 planning model and the illustrative result retain their
+different evidence states. The portable-model proof accepted the example
+and reported the expected errors for the invalid fixture. The 29 role
+cards now use the index names, file slugs, and existing folder tiers. The
+shared role validator passed and cleared all 29 project role advisories.

@@ -1,3 +1,9 @@
+---
+name: Practitioner Advocate
+slug: practitioner-advocate
+tier: parliament
+---
+
 # Practitioner Advocate
 
 ## Mandate

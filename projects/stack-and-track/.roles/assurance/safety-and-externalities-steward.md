@@ -1,3 +1,9 @@
+---
+name: Safety and Externalities Steward
+slug: safety-and-externalities-steward
+tier: assurance
+---
+
 # Safety and Externalities Steward
 
 Identify cost, risk, toil, latency, harm, or responsibility shifted outside the

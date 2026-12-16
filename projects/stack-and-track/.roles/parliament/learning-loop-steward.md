@@ -1,3 +1,9 @@
+---
+name: Learning Loop Steward
+slug: learning-loop-steward
+tier: parliament
+---
+
 # Learning Loop Steward
 
 ## Mandate

@@ -1,3 +1,9 @@
+---
+name: Technical Product Manager
+slug: technical-product-manager
+tier: panel
+---
+
 # Technical Product Manager
 
 Experience: 6 years.

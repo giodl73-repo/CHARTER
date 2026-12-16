@@ -1,3 +1,9 @@
+---
+name: Junior Software Engineer
+slug: junior-software-engineer
+tier: panel
+---
+
 # Junior Software Engineer
 
 Experience: 1 year.

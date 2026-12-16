@@ -1,3 +1,9 @@
+---
+name: Senior Backend Engineer
+slug: senior-backend-engineer
+tier: panel
+---
+
 # Senior Backend Engineer
 
 Experience: 9 years.
