@@ -1,5 +1,7 @@
 ---
 name: automate
+slug: automate
+tier: developer
 version: "1.0"
 archetype: craft
 

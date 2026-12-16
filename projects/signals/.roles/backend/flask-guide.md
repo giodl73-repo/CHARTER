@@ -1,5 +1,7 @@
 ---
 name: flask-backend
+slug: flask-guide
+tier: backend
 version: "1.0"
 archetype: craft
 supplement_for: backend

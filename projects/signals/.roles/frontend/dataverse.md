@@ -1,5 +1,7 @@
 ---
 name: dataverse
+slug: dataverse
+tier: frontend
 version: "1.0"
 archetype: craft
 

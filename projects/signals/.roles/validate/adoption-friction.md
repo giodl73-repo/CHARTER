@@ -1,5 +1,7 @@
 ---
 name: adoption-friction
+slug: adoption-friction
+tier: validate
 version: "1.0"
 archetype: craft
 

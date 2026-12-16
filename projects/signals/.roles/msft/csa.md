@@ -1,5 +1,7 @@
 ---
 name: csa
+slug: csa
+tier: msft
 version: "1.0"
 archetype: internal
 area: msft

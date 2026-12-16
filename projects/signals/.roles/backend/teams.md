@@ -1,5 +1,7 @@
 ---
 name: backend:teams
+slug: teams
+tier: backend
 version: "1.0"
 archetype: craft
 parent: backend

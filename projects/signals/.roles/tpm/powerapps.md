@@ -1,5 +1,7 @@
 ---
 name: powerapps
+slug: powerapps
+tier: tpm
 version: "1.0"
 archetype: structural
 

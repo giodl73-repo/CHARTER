@@ -1,5 +1,7 @@
 ---
 name: pm
+slug: pm
+tier: workspace
 version: "1.0"
 archetype: product
 
@@ -27,3 +29,4 @@ collaborates_with:
   - signal:architect
   - signal:strategy
   - signal:ux
+---

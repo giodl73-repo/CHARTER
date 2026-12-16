@@ -1,5 +1,7 @@
 ---
 name: copilotstudio
+slug: copilotstudio
+tier: manager
 version: "1.0"
 archetype: structural
 

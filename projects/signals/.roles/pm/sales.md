@@ -1,5 +1,7 @@
 ---
 name: sales
+slug: sales
+tier: pm
 version: "1.0"
 archetype: experiential
 

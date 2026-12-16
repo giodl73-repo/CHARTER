@@ -1,5 +1,7 @@
 ---
 name: craft
+slug: craft
+tier: editor
 version: "1.0"
 archetype: craft
 

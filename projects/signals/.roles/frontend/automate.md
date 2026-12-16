@@ -1,5 +1,7 @@
 ---
 name: automate
+slug: automate
+tier: frontend
 version: "1.0"
 archetype: craft
 

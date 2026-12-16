@@ -1,5 +1,7 @@
 ---
 name: commerce
+slug: commerce
+tier: backend
 version: "1.0"
 archetype: craft
 

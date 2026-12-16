@@ -1,5 +1,7 @@
 ---
 name: operations
+slug: operations
+tier: director
 version: "1.0"
 archetype: structural
 

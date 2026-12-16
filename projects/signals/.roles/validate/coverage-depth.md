@@ -1,5 +1,7 @@
 ---
 name: coverage-depth
+slug: coverage-depth
+tier: validate
 version: "1.0"
 archetype: craft
 

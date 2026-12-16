@@ -1,5 +1,7 @@
 ---
 name: powerapps
+slug: powerapps
+tier: pm
 version: "1.0"
 archetype: experiential
 

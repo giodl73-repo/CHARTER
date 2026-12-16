@@ -1,5 +1,7 @@
 ---
 name: inertia-advocate
+slug: inertia-advocate
+tier: govern
 version: "1.0"
 archetype: investigator
 

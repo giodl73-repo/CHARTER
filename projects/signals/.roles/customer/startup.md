@@ -1,5 +1,7 @@
 ---
 name: startup
+slug: startup
+tier: customer
 version: "1.0"
 archetype: adopter
 area: customer

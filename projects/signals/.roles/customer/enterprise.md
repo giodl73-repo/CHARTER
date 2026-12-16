@@ -1,5 +1,7 @@
 ---
 name: enterprise
+slug: enterprise
+tier: customer
 version: "1.0"
 archetype: adopter
 area: customer

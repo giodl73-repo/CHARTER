@@ -1,5 +1,7 @@
 ---
 name: platform
+slug: platform
+tier: architect
 version: "1.0"
 archetype: structural
 

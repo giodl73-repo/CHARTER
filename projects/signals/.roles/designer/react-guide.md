@@ -1,5 +1,7 @@
 ---
 name: react-designer
+slug: react-guide
+tier: designer
 version: "1.0"
 archetype: craft
 supplement_for: designer

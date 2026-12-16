@@ -1,5 +1,7 @@
 ---
 name: scope-integrity
+slug: scope-integrity
+tier: specify
 version: "1.0"
 archetype: structural
 

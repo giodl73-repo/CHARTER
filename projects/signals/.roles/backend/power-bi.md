@@ -1,5 +1,7 @@
 ---
 name: backend:power-bi
+slug: power-bi
+tier: backend
 version: "1.0"
 archetype: craft
 parent: backend

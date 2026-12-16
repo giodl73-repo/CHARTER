@@ -1,5 +1,7 @@
 ---
 name: craft
+slug: craft
+tier: evals
 version: "1.0"
 archetype: craft
 

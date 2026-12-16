@@ -1,5 +1,7 @@
 ---
 name: operations
+slug: operations
+tier: backend
 version: "1.0"
 archetype: craft
 

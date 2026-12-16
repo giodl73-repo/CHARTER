@@ -1,5 +1,7 @@
 ---
 name: failure-mode-coverage
+slug: failure-mode-coverage
+tier: simulate
 version: "1.0"
 archetype: structural
 

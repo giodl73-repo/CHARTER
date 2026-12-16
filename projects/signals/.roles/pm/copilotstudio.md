@@ -1,5 +1,7 @@
 ---
 name: copilotstudio
+slug: copilotstudio
+tier: pm
 version: "1.0"
 archetype: experiential
 

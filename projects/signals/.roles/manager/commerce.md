@@ -1,5 +1,7 @@
 ---
 name: commerce
+slug: commerce
+tier: manager
 version: "1.0"
 archetype: structural
 

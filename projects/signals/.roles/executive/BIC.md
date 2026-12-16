@@ -1,5 +1,7 @@
 ---
 name: bic-org
+slug: bic
+tier: executive
 version: "1.0"
 archetype: experiential
 

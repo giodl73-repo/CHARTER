@@ -1,5 +1,7 @@
 ---
 name: craft
+slug: craft
+tier: architect
 version: "1.0"
 archetype: craft
 

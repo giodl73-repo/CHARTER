@@ -1,5 +1,7 @@
 ---
 name: dataverse
+slug: dataverse
+tier: director
 version: "1.0"
 archetype: structural
 

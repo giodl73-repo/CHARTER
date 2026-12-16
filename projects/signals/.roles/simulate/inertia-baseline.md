@@ -1,5 +1,7 @@
 ---
 name: inertia-baseline
+slug: inertia-baseline
+tier: simulate
 version: "1.0"
 archetype: structural
 

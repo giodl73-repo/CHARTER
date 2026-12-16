@@ -1,5 +1,7 @@
 ---
 name: user-centricity
+slug: user-centricity
+tier: validate
 version: "1.0"
 archetype: craft
 

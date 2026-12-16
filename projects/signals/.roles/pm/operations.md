@@ -1,5 +1,7 @@
 ---
 name: operations
+slug: operations
+tier: pm
 version: "1.0"
 archetype: experiential
 

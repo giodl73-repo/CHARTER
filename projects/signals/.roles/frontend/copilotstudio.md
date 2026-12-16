@@ -1,5 +1,7 @@
 ---
 name: copilotstudio
+slug: copilotstudio
+tier: frontend
 version: "1.0"
 archetype: craft
 

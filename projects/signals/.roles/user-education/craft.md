@@ -1,5 +1,7 @@
 ---
 name: craft
+slug: craft
+tier: user-education
 version: "1.0"
 archetype: craft
 

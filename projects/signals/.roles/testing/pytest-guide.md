@@ -1,5 +1,7 @@
 ---
 name: pytest-tester
+slug: pytest-guide
+tier: testing
 version: "1.0"
 archetype: craft
 supplement_for: testing

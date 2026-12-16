@@ -1,5 +1,7 @@
 ---
 name: dataverse
+slug: dataverse
+tier: tpm
 version: "1.0"
 archetype: structural
 

@@ -1,5 +1,7 @@
 ---
 name: customer-service
+slug: customer-service
+tier: pm
 version: "1.0"
 archetype: experiential
 

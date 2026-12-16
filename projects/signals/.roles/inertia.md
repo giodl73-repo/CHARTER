@@ -1,5 +1,7 @@
 ---
 name: inertia
+slug: inertia
+tier: workspace
 version: "1.0"
 archetype: universal-challenger
 

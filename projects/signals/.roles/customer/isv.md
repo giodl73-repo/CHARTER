@@ -1,5 +1,7 @@
 ---
 name: isv
+slug: isv
+tier: customer
 version: "1.0"
 archetype: adopter
 area: customer

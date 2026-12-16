@@ -1,5 +1,7 @@
 ---
 name: representation
+slug: representation
+tier: govern
 version: "1.0"
 archetype: craft
 
