@@ -86,6 +86,7 @@ fn project_requirement_links(
     let prefixes: &[&str] = match scope {
         "PACT" => &["PACT-R"],
         "RUNE" => &["RUNE-REQ-"],
+        "OXIGEN" => &["OX-REQ-"],
         "LEXIS" => &["LEXIS-FR-", "LEXIS-EV-", "LEXIS-GR-", "LEXIS-OUT-"],
         _ => return None,
     };
