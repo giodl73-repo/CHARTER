@@ -287,3 +287,13 @@ the trace file was absent and passed again once it was restored. The
 records keyboard navigation between two existing senses and fragment
 recovery in a local Pandoc render. The reference change exposes the
 existing narrower deployment relationship in both directions.
+
+## RUNE and SIGNALS acceptance fields
+
+At CHARTER revision `76fc416a`, the [RUNE replay](../../../projects/acceptance/rune.md)
+passed at desktop and mobile widths, and the
+[SIGNALS replay](../../../projects/acceptance/signals.md) reproduced the
+missing tracked path and the successful retry. The records now capture
+both decisions. The SIGNALS plugin execution and reader adoption checks
+remain open. The repository checker reported zero missing fields and zero
+errors.
