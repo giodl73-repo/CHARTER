@@ -28,6 +28,10 @@ separately.
 - Ownership may change without changing the governed identity.
 - One environment name should not be the only custody record for all factors.
 
+For the software delivery case, follow [Deployment Identity](deployment-identity.md#sense-operated-deployment)
+to see how lifecycle stage, release ring, and ownership affect the identity
+of one operated deployment.
+
 ## Sense `organizational-domain-name`
 
 **Tagline:** A name that signals which kind of organizational concept the
