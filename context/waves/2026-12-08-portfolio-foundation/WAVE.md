@@ -329,3 +329,12 @@ synthetic promise open when challenged with an unsupported observation.
 The [ROLES proof](../../../projects/acceptance/roles.md) accepted the
 minimal panel, rejected the invalid slug, and accepted the minimal panel
 again. The updated records cleared all eight findings.
+
+## PACT and RUNE project requirement links
+
+At `5b57d295`, the CHARTER audit now checks the existing PACT and RUNE
+requirement IDs against exact cells in the trace table's Requirement
+column. Seven PACT and 74 RUNE links passed. Replacing `PACT-R1` with
+`PACT-R10` produced a missing-link error. The audit reports these links
+alongside the native VTRACE summary. The link check establishes document
+coverage. Each project retains its existing evidence and acceptance rules.

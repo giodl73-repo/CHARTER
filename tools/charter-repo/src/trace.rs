@@ -1,5 +1,7 @@
 use super::Report;
+use pulldown_cmark::{Event, Options, Parser, Tag, TagEnd};
 use serde::Serialize;
+use std::collections::BTreeSet;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
@@ -10,6 +12,8 @@ pub(super) struct VtraceCheck {
     pub(super) scope: String,
     pub(super) profile: &'static str,
     pub(super) requirements: usize,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(super) project_requirement_links: Option<usize>,
     pub(super) evidence_rows: usize,
     pub(super) open_work_packages: Vec<String>,
 }
@@ -36,6 +40,83 @@ impl PackageReader for LocalPackage<'_> {
     }
 }
 
+fn table_column(text: &str, column: &str) -> BTreeSet<String> {
+    let mut values = BTreeSet::new();
+    let mut header = false;
+    let mut selected = None;
+    let mut index = 0;
+    let mut cell = None;
+    for event in Parser::new_ext(text, Options::ENABLE_TABLES) {
+        match event {
+            Event::Start(Tag::Table(_)) => selected = None,
+            Event::Start(Tag::TableHead) => {
+                header = true;
+                index = 0;
+            }
+            Event::End(TagEnd::TableHead) => header = false,
+            Event::Start(Tag::TableRow) => index = 0,
+            Event::Start(Tag::TableCell) => cell = Some(String::new()),
+            Event::Text(text) | Event::Code(text) => {
+                if let Some(cell) = &mut cell {
+                    cell.push_str(&text);
+                }
+            }
+            Event::End(TagEnd::TableCell) => {
+                let value = cell.take().unwrap_or_default();
+                let value = value.trim();
+                if header && value == column {
+                    selected = Some(index);
+                } else if !header && selected == Some(index) && !value.is_empty() {
+                    values.insert(value.to_owned());
+                }
+                index += 1;
+            }
+            _ => {}
+        }
+    }
+    values
+}
+
+fn project_requirement_links(
+    report: &mut Report,
+    reader: &LocalPackage<'_>,
+    package_dir: &Path,
+    scope: &str,
+) -> Option<usize> {
+    let prefix = match scope {
+        "PACT" => "PACT-R",
+        "RUNE" => "RUNE-REQ-",
+        _ => return None,
+    };
+    let requirements = reader
+        .read_to_string(&package_dir.join("REQUIREMENTS.md"))
+        .ok()?;
+    let ids: BTreeSet<_> = table_column(&requirements, "ID")
+        .into_iter()
+        .filter(|id| {
+            id.strip_prefix(prefix).is_some_and(|suffix| {
+                !suffix.is_empty() && suffix.bytes().all(|b| b.is_ascii_digit())
+            })
+        })
+        .collect();
+    if ids.is_empty() {
+        return None;
+    }
+    let trace = reader
+        .read_to_string(&package_dir.join("TRACE.md"))
+        .unwrap_or_default();
+    let linked = table_column(&trace, "Requirement");
+    for id in ids.difference(&linked) {
+        report.add(
+            "error",
+            scope,
+            "vtrace",
+            format!("{id} has no Requirement row in TRACE.md"),
+        );
+    }
+    Some(ids.intersection(&linked).count())
+}
+
 pub(super) fn check(report: &mut Report, root: &Path, scope: &str) {
     let package_dir = root.join("docs/vtrace");
     if !package_dir.exists() {
@@ -45,7 +126,11 @@ pub(super) fn check(report: &mut Report, root: &Path, scope: &str) {
     let reader = LocalPackage(root);
     let summary = vtrace::package_summary_with_reader(&reader, root);
     let verification_map = vtrace::has_verification_map_profile(&reader, root);
+    let mut project_links = None;
     if summary.requirements == 0 && !verification_map {
+        project_links = project_requirement_links(report, &reader, &package_dir, scope);
+    }
+    if summary.requirements == 0 && !verification_map && project_links.is_none() {
         report.add(
             "warning",
             scope,
@@ -61,6 +146,7 @@ pub(super) fn check(report: &mut Report, root: &Path, scope: &str) {
             "full"
         },
         requirements: summary.requirements,
+        project_requirement_links: project_links,
         evidence_rows: summary.evidence_rows,
         open_work_packages: summary.open_work_packages,
     });
@@ -81,6 +167,29 @@ pub(super) fn check(report: &mut Report, root: &Path, scope: &str) {
                 finding.line,
                 finding.message
             ),
+        );
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::table_column;
+
+    #[test]
+    fn trace_links_use_exact_cells_in_the_requirement_column() {
+        let trace = "| Need | Requirement | Notes |
+| --- | --- | --- |
+| NEED-001 | `RUNE-REQ-010` | RUNE-REQ-001 |
+
+| Design | Notes |
+| --- | --- |
+| RUNE-REQ-002 | RUNE-REQ-003 |
+";
+        assert_eq!(
+            table_column(trace, "Requirement")
+                .into_iter()
+                .collect::<Vec<_>>(),
+            ["RUNE-REQ-010"]
         );
     }
 }
