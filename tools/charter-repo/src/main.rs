@@ -568,6 +568,9 @@ fn run() -> Result<u8, Box<dyn std::error::Error>> {
             println!("RUNE {}: {} ({status}).", check.scope, check.profile);
         }
         for check in &report.vtrace {
+            if let Some(links) = check.project_requirement_links {
+                println!("VTRACE {}: {links} project requirement links.", check.scope);
+            }
             if check.profile == vtrace::VERIFICATION_MAP_PROFILE {
                 println!("VTRACE {}: verification map profile.", check.scope);
                 continue;
