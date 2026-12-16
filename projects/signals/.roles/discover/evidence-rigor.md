@@ -1,5 +1,7 @@
 ---
 name: evidence-rigor
+slug: evidence-rigor
+tier: discover
 version: "1.0"
 archetype: investigator
 

@@ -55,6 +55,9 @@ If you cannot write a paragraph explaining why inertia loses, your feature does 
 
 ## The minimal workflow
 
+[Replay one decision from a Git checkout](decision-replay.md) to practice the
+status quo comparison and see what happens when evidence is missing.
+
 Five steps from idea to first read on readiness:
 
 ```

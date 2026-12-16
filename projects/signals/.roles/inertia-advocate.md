@@ -1,5 +1,7 @@
 ---
 name: inertia-advocate
+slug: inertia-advocate
+tier: workspace
 version: "1.0"
 archetype: challenger
 

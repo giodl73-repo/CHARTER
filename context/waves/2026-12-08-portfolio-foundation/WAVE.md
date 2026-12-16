@@ -256,3 +256,10 @@ At `9d8f391d`, the [FRAMES replay](../../../projects/acceptance/frames.md)
 verified Four-way stop and its unequal-authority boundary.
 The [PITFALL replay](../../../projects/acceptance/pitfall.md) checked the
 self-registry and reproduced the missing Pattern diagnostic and recovery.
+
+## SIGNALS checkout decision replay
+
+The [SIGNALS acceptance record](../../../projects/acceptance/signals.md)
+records a status quo comparison, an unavailable evidence path, and a
+successful retry from the documented checkout. The decision is scoped to a
+documentation pilot. The role checker passed with four fewer advisories.
