@@ -1,5 +1,7 @@
 ---
 name: dataverse
+slug: dataverse
+tier: pm
 version: "1.0"
 archetype: experiential
 

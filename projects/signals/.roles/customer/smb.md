@@ -1,5 +1,7 @@
 ---
 name: smb
+slug: smb
+tier: customer
 version: "1.0"
 archetype: adopter
 area: customer

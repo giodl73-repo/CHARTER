@@ -1,5 +1,7 @@
 ---
 name: commitment-clarity
+slug: commitment-clarity
+tier: specify
 version: "1.0"
 archetype: structural
 

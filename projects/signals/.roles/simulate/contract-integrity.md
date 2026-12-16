@@ -1,5 +1,7 @@
 ---
 name: contract-integrity
+slug: contract-integrity
+tier: simulate
 version: "1.0"
 archetype: structural
 

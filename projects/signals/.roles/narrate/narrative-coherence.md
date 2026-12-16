@@ -1,5 +1,7 @@
 ---
 name: narrative-coherence
+slug: narrative-coherence
+tier: narrate
 version: "1.0"
 archetype: craft
 

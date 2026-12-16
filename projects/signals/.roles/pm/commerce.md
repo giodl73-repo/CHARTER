@@ -1,5 +1,7 @@
 ---
 name: commerce
+slug: commerce
+tier: pm
 version: "1.0"
 archetype: experiential
 

@@ -1,5 +1,7 @@
 ---
 name: connectors
+slug: connectors
+tier: backend
 version: "1.0"
 archetype: craft
 

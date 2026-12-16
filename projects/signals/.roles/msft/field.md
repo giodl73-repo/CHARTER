@@ -1,5 +1,7 @@
 ---
 name: field
+slug: field
+tier: msft
 version: "1.0"
 archetype: internal
 area: msft

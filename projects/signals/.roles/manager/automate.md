@@ -1,5 +1,7 @@
 ---
 name: automate
+slug: automate
+tier: manager
 version: "1.0"
 archetype: structural
 

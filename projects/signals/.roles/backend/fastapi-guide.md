@@ -1,5 +1,7 @@
 ---
 name: fastapi-backend
+slug: fastapi-guide
+tier: backend
 version: "1.0"
 archetype: craft
 supplement_for: backend

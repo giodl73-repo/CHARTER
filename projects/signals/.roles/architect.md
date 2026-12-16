@@ -1,5 +1,7 @@
 ---
 name: architect
+slug: architect
+tier: workspace
 version: "1.0"
 archetype: technical
 
@@ -26,3 +28,4 @@ scope: workspace
 collaborates_with:
   - signal:pm
   - signal:strategy
+---

@@ -1,5 +1,7 @@
 ---
 name: craft
+slug: craft
+tier: backend
 version: "1.0"
 archetype: craft
 

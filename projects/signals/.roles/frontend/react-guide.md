@@ -1,5 +1,7 @@
 ---
 name: react-frontend
+slug: react-guide
+tier: frontend
 version: "1.0"
 archetype: craft
 supplement_for: frontend

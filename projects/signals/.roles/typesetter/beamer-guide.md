@@ -1,5 +1,7 @@
 ---
 name: beamer-typesetter
+slug: beamer-guide
+tier: typesetter
 version: "1.0"
 archetype: craft
 supplement_for: typesetter

@@ -1,5 +1,7 @@
 ---
 name: escalation-clarity
+slug: escalation-clarity
+tier: govern
 version: "1.0"
 archetype: craft
 

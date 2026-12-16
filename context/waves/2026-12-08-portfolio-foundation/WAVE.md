@@ -297,3 +297,13 @@ missing tracked path and the successful retry. The records now capture
 both decisions. The SIGNALS plugin execution and reader adoption checks
 remain open. The repository checker reported zero missing fields and zero
 errors.
+
+## SIGNALS role metadata
+
+At `850b2273`, the SIGNALS panel contained 168 role cards. The metadata
+pass uses their existing folder tiers and lowercase file stems. The
+workspace roles retain the workspace tier. The Architect, PM, and
+Inertia Advocate cards now close their YAML frontmatter. Evidence Rigor
+and the Integration Boundary Reviewer supplied the review criteria:
+preserve every role path, name, lens, and routing reference. The role
+validator passed and CHARTER cleared all 329 SIGNALS role advisories.

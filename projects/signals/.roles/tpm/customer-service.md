@@ -1,5 +1,7 @@
 ---
 name: customer-service
+slug: customer-service
+tier: tpm
 version: "1.0"
 archetype: structural
 

@@ -1,5 +1,7 @@
 ---
 name: reversibility
+slug: reversibility
+tier: specify
 version: "1.0"
 archetype: structural
 

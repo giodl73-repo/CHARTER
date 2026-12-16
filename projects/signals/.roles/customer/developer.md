@@ -1,5 +1,7 @@
 ---
 name: developer
+slug: developer
+tier: customer
 version: "1.0"
 archetype: adopter
 area: customer

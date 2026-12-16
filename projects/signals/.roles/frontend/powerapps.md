@@ -1,5 +1,7 @@
 ---
 name: powerapps
+slug: powerapps
+tier: frontend
 version: "1.0"
 archetype: craft
 

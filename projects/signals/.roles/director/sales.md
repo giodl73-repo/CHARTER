@@ -1,5 +1,7 @@
 ---
 name: sales
+slug: sales
+tier: director
 version: "1.0"
 archetype: structural
 

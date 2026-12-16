@@ -1,5 +1,7 @@
 ---
 name: discover:scope-guardian
+slug: scope-guardian
+tier: discover
 version: "1.0"
 archetype: boundary-enforcement
 

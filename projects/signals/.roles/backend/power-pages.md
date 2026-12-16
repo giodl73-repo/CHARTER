@@ -1,5 +1,7 @@
 ---
 name: backend:power-pages
+slug: power-pages
+tier: backend
 version: "1.0"
 archetype: craft
 parent: backend

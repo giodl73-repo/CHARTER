@@ -1,5 +1,7 @@
 ---
 name: vanilla-frontend
+slug: vanilla-guide
+tier: frontend
 version: "1.0"
 archetype: craft
 supplement_for: frontend

@@ -1,5 +1,7 @@
 ---
 name: commitment-gate
+slug: commitment-gate
+tier: narrate
 version: "1.0"
 archetype: craft
 

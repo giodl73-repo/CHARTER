@@ -1,5 +1,7 @@
 ---
 name: decision-hygiene
+slug: decision-hygiene
+tier: narrate
 version: "1.0"
 archetype: craft
 

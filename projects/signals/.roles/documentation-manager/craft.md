@@ -1,5 +1,7 @@
 ---
 name: craft
+slug: craft
+tier: documentation-manager
 version: "1.0"
 archetype: craft
 

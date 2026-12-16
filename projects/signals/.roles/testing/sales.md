@@ -1,5 +1,7 @@
 ---
 name: sales
+slug: sales
+tier: testing
 version: "1.0"
 archetype: craft
 

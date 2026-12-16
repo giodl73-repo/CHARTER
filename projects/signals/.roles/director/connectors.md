@@ -1,5 +1,7 @@
 ---
 name: connectors
+slug: connectors
+tier: director
 version: "1.0"
 archetype: structural
 

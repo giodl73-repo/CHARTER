@@ -1,5 +1,7 @@
 ---
 name: finance
+slug: finance
+tier: frontend
 version: "1.0"
 archetype: craft
 

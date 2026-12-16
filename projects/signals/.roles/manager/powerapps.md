@@ -1,5 +1,7 @@
 ---
 name: powerapps
+slug: powerapps
+tier: manager
 version: "1.0"
 archetype: structural
 

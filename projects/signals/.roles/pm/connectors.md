@@ -1,5 +1,7 @@
 ---
 name: connectors
+slug: connectors
+tier: pm
 version: "1.0"
 archetype: experiential
 

@@ -1,5 +1,7 @@
 ---
 name: finance
+slug: finance
+tier: tpm
 version: "1.0"
 archetype: structural
 

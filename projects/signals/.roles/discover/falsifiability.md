@@ -1,5 +1,7 @@
 ---
 name: falsifiability
+slug: falsifiability
+tier: discover
 version: "1.0"
 archetype: investigator
 

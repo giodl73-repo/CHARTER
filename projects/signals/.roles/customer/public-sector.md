@@ -1,5 +1,7 @@
 ---
 name: public-sector
+slug: public-sector
+tier: customer
 version: "1.0"
 archetype: adopter
 area: customer

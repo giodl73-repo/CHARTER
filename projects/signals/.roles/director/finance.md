@@ -1,5 +1,7 @@
 ---
 name: finance
+slug: finance
+tier: director
 version: "1.0"
 archetype: structural
 
