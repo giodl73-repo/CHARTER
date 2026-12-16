@@ -1,0 +1,361 @@
+use serde::{Deserialize, Serialize};
+use std::collections::{BTreeMap, BTreeSet};
+use std::error::Error;
+use std::fs;
+use std::io;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+#[derive(Clone, Copy, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord, Debug)]
+#[serde(rename_all = "lowercase")]
+enum Role {
+    Binary,
+    #[serde(alias = "impl")]
+    Implementation,
+    Contract,
+    Kit,
+}
+
+impl Role {
+    fn allows(self, dependency: Self) -> bool {
+        match self {
+            Self::Binary => dependency != Self::Binary,
+            Self::Implementation => matches!(dependency, Self::Contract | Self::Kit),
+            Self::Contract => dependency == Self::Kit,
+            Self::Kit => false,
+        }
+    }
+}
+
+#[derive(Deserialize)]
+struct Workspace {
+    workspace_root: PathBuf,
+    packages: Vec<Package>,
+}
+
+#[derive(Deserialize)]
+struct Package {
+    name: String,
+    manifest_path: PathBuf,
+    metadata: serde_json::Value,
+    targets: Vec<Target>,
+    dependencies: Vec<Dependency>,
+}
+
+#[derive(Deserialize)]
+struct Target {
+    kind: Vec<String>,
+    src_path: PathBuf,
+}
+
+#[derive(Deserialize)]
+struct Dependency {
+    kind: Option<String>,
+    path: Option<PathBuf>,
+}
+
+#[derive(Serialize)]
+struct Assignment {
+    package: String,
+    role: Role,
+    declared: bool,
+}
+
+#[derive(Serialize)]
+struct Finding {
+    code: &'static str,
+    package: String,
+    subject: String,
+    recommendation: &'static str,
+    blocking: bool,
+}
+
+#[derive(Serialize)]
+struct Report {
+    workspace: PathBuf,
+    assigned: Vec<Assignment>,
+    internal_normal_edges: usize,
+    rust_files_scanned: usize,
+    findings: Vec<Finding>,
+}
+
+fn inferred_role(package: &Package) -> Role {
+    if package.name.ends_with("-contract") || package.name.ends_with("-contracts") {
+        Role::Contract
+    } else if package.name.ends_with("-kit") {
+        Role::Kit
+    } else if package
+        .targets
+        .iter()
+        .any(|target| target.kind.iter().any(|kind| kind == "cdylib"))
+        || (package
+            .targets
+            .iter()
+            .any(|target| target.kind.iter().any(|kind| kind == "bin"))
+            && !package.targets.iter().any(|target| {
+                target
+                    .kind
+                    .iter()
+                    .any(|kind| matches!(kind.as_str(), "lib" | "rlib"))
+            }))
+    {
+        Role::Binary
+    } else {
+        Role::Implementation
+    }
+}
+
+fn source_files(directory: &Path, paths: &mut BTreeSet<PathBuf>) -> io::Result<()> {
+    for entry in fs::read_dir(directory)? {
+        let entry = entry?;
+        let kind = entry.file_type()?;
+        let path = entry.path();
+        if kind.is_dir() {
+            if path
+                .file_name()
+                .is_some_and(|name| name != "tests" && name != "test")
+            {
+                source_files(&path, paths)?;
+            }
+        } else if kind.is_file() && path.extension().is_some_and(|ext| ext == "rs") {
+            paths.insert(path);
+        }
+    }
+    Ok(())
+}
+
+fn candidates(items: &[syn::Item], names: &mut Vec<String>) {
+    for item in items {
+        match item {
+            syn::Item::Trait(item) if matches!(item.vis, syn::Visibility::Public(_)) => {
+                names.push(format!("trait {}", item.ident));
+            }
+            syn::Item::Struct(item) if matches!(item.vis, syn::Visibility::Public(_)) => {
+                if ["Request", "Response", "Command", "Event"]
+                    .iter()
+                    .any(|suffix| item.ident.to_string().ends_with(suffix))
+                {
+                    names.push(format!("struct {}", item.ident));
+                }
+            }
+            syn::Item::Mod(item) if matches!(item.vis, syn::Visibility::Public(_)) => {
+                if let Some((_, items)) = &item.content {
+                    candidates(items, names);
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
+    if workspace.packages.is_empty() {
+        return Err(io::Error::other("BICK found no Cargo workspace members").into());
+    }
+    let mut report = Report {
+        workspace: workspace.workspace_root,
+        assigned: Vec::new(),
+        internal_normal_edges: 0,
+        rust_files_scanned: 0,
+        findings: Vec::new(),
+    };
+    for package in &workspace.packages {
+        let configured = package.metadata.pointer("/bick/role");
+        let role = match configured {
+            Some(value) => serde_json::from_value(value.clone()).map_err(|_| {
+                io::Error::other(format!(
+                    "{}: package.metadata.bick.role must be binary, implementation, contract, or kit",
+                    package.name
+                ))
+            })?,
+            None => {
+                report.findings.push(Finding {
+                    code: "undeclared-role",
+                    package: package.name.clone(),
+                    subject: "Cargo.toml".into(),
+                    recommendation: "Review the inferred role and declare package.metadata.bick.role.",
+                    blocking: true,
+                });
+                inferred_role(package)
+            }
+        };
+        report.assigned.push(Assignment {
+            package: package.name.clone(),
+            role,
+            declared: configured.is_some(),
+        });
+    }
+    let by_dir: BTreeMap<_, _> = workspace
+        .packages
+        .iter()
+        .zip(&report.assigned)
+        .map(|(package, role)| {
+            Ok((
+                package.manifest_path.parent().unwrap().canonicalize()?,
+                role,
+            ))
+        })
+        .collect::<io::Result<_>>()?;
+    for (package, assignment) in workspace.packages.iter().zip(&report.assigned) {
+        let internal: BTreeSet<_> = package
+            .dependencies
+            .iter()
+            .filter(|dependency| dependency.kind.is_none())
+            .filter_map(|dependency| dependency.path.as_deref())
+            .filter_map(|path| path.canonicalize().ok())
+            .filter_map(|path| by_dir.get(&path).copied())
+            .map(|dependency| (&dependency.package, dependency.role, dependency.declared))
+            .collect();
+        report.internal_normal_edges += internal.len();
+        for (name, role, declared) in internal {
+            if !assignment.role.allows(role) {
+                let recommendation = match (assignment.role, role) {
+                    (_, Role::Binary) => "Extract reusable behavior into an implementation and keep entry-point wiring in the binary.",
+                    (Role::Implementation, Role::Implementation) => "Extract the shared interface and types into a contract crate. Wire both implementations in the binary.",
+                    (Role::Kit, _) => "Remove workspace dependencies from the kit, or classify it as an implementation if it owns behavior.",
+                    (Role::Contract, _) => "Move behavior to an implementation. Keep the contract focused on interfaces and shared types.",
+                    _ => "Review the role declarations and move cross-component wiring into the binary.",
+                };
+                report.findings.push(Finding {
+                    code: "disallowed-dependency",
+                    package: package.name.clone(),
+                    subject: format!("{:?} -> {name} ({role:?})", assignment.role),
+                    recommendation,
+                    blocking: assignment.declared && declared,
+                });
+            }
+        }
+        let mut paths = BTreeSet::new();
+        let src = package.manifest_path.parent().unwrap().join("src");
+        if src.is_dir() && !fs::symlink_metadata(&src)?.file_type().is_symlink() {
+            source_files(&src, &mut paths)?;
+        }
+        paths.extend(
+            package
+                .targets
+                .iter()
+                .filter(|target| {
+                    target
+                        .kind
+                        .iter()
+                        .any(|kind| matches!(kind.as_str(), "lib" | "rlib" | "cdylib" | "bin"))
+                })
+                .map(|target| target.src_path.clone()),
+        );
+        for path in paths {
+            let relative = path
+                .strip_prefix(&report.workspace)
+                .unwrap_or(&path)
+                .display();
+            let source = fs::read_to_string(&path)?;
+            let Ok(file) = syn::parse_file(&source) else {
+                report.findings.push(Finding {
+                    code: "source-not-parsed",
+                    package: package.name.clone(),
+                    subject: relative.to_string(),
+                    recommendation: "Review this source file manually for boundary declarations.",
+                    blocking: false,
+                });
+                continue;
+            };
+            report.rust_files_scanned += 1;
+            if assignment.role == Role::Contract {
+                continue;
+            }
+            let mut names = Vec::new();
+            candidates(&file.items, &mut names);
+            for name in names {
+                report.findings.push(Finding {
+                    code: "contract-candidate",
+                    package: package.name.clone(),
+                    subject: format!("{relative}: {name}"),
+                    recommendation: "If this crosses implementations or adapters, move it to a contract crate. Keep implementation-local interfaces with their owner.",
+                    blocking: false,
+                });
+            }
+        }
+    }
+    Ok(report)
+}
+
+pub(super) fn run(path: &Path, json: bool, enforce: bool) -> Result<u8, Box<dyn Error>> {
+    let path = std::path::absolute(path)?;
+    let path = if path.is_dir() {
+        path.join("Cargo.toml")
+    } else {
+        path
+    };
+    let output = Command::new("cargo")
+        .args([
+            "metadata",
+            "--no-deps",
+            "--format-version",
+            "1",
+            "--offline",
+            "--manifest-path",
+        ])
+        .arg(path)
+        .output()?;
+    if !output.status.success() {
+        return Err(io::Error::other(format!(
+            "cargo metadata failed: {}",
+            String::from_utf8_lossy(&output.stderr).trim()
+        ))
+        .into());
+    }
+    let report = analyze(serde_json::from_slice(&output.stdout)?)?;
+    if json {
+        println!("{}", serde_json::to_string_pretty(&report)?);
+    } else {
+        println!(
+            "BICK checked {} packages, {} declared internal normal edges, and {} Rust files.",
+            report.assigned.len(),
+            report.internal_normal_edges,
+            report.rust_files_scanned
+        );
+        for assignment in &report.assigned {
+            let basis = if assignment.declared {
+                "declared"
+            } else {
+                "inferred"
+            };
+            println!("{}: {:?} ({basis})", assignment.package, assignment.role);
+        }
+        for finding in &report.findings {
+            println!(
+                "[{}] {}: {}\n  {}",
+                finding.code, finding.package, finding.subject, finding.recommendation
+            );
+        }
+    }
+    Ok(u8::from(
+        enforce && report.findings.iter().any(|finding| finding.blocking),
+    ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn implementations_use_contracts_and_kits_but_do_not_wire_peer_implementations() {
+        assert!(Role::Implementation.allows(Role::Contract));
+        assert!(Role::Implementation.allows(Role::Kit));
+        assert!(!Role::Implementation.allows(Role::Implementation));
+        assert!(!Role::Contract.allows(Role::Implementation));
+        assert!(Role::Binary.allows(Role::Implementation));
+        assert!(!Role::Kit.allows(Role::Contract));
+    }
+
+    #[test]
+    fn contract_candidates_are_public_traits_and_named_boundary_types() {
+        let file = syn::parse_file(
+            "pub trait Store {} pub struct ReadRequest; pub struct State;
+             trait Private {} pub(crate) trait Internal {} mod helpers { pub trait Hidden {} }",
+        )
+        .unwrap();
+        let mut names = Vec::new();
+        candidates(&file.items, &mut names);
+        assert_eq!(names, ["trait Store", "struct ReadRequest"]);
+    }
+}

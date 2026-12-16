@@ -1,0 +1,67 @@
+# BICK Rust workspace architecture
+
+BICK defines four crate roles. Use the report to compare a workspace with
+the convention before adopting it as a CI gate.
+
+| Role | Responsibility | Allowed direct dependencies on workspace members |
+| --- | --- | --- |
+| Binary | Compose implementations and adapt a process or WASM entry point | Implementation, Contract, Kit |
+| Implementation | Own behavior and concrete adapters | Contract, Kit |
+| Contract | Own shared interfaces and data that cross component boundaries | Kit |
+| Kit | Provide workspace-independent helpers | None |
+
+An implementation that calls a peer through a shared interface can depend
+on the contract, while the entry point selects and connects both
+implementations. Use the roles for boundaries the workspace actually
+needs. A crate count alone gives little evidence about coupling.
+
+The role model and adoption approach draw on Bas Brekelmans's account of
+[shaping the Copilot Cowork workspace](https://commandline.microsoft.com/how-we-built-copilot-cowork-python-to-rust-migration/#lesson-5-shape-the-codebase-for-parallel-work).
+The reported maximum depth of three was a project-specific gate.
+
+## Run the review
+
+Install the CLI from the CHARTER root, then pass a workspace directory or
+a Cargo manifest. Run separately for each independent workspace.
+
+    cargo install --locked --path tools/charter-repo
+    charter-repo bick /path/to/workspace
+    charter-repo bick /path/to/Cargo.toml --json
+
+The report shows declared or inferred roles and counts the packages,
+internal normal dependency edges, and parsed Rust files. It identifies
+disallowed edges and suggests the design change appropriate to the edge.
+It also flags public traits and public structs with common boundary names
+such as Request, Response, Command, and Event when declared outside a
+contract. Review whether each declaration actually crosses a component
+boundary before moving it.
+
+Declare the reviewed role in each member's Cargo manifest:
+
+    [package.metadata.bick]
+    role = "contract"
+
+Valid values are binary, implementation (or impl), contract, and kit.
+Once a workspace has adopted BICK, run:
+
+    charter-repo bick /path/to/workspace --enforce
+
+Enforcement fails for missing declarations and disallowed edges between
+declared roles. Contract candidates remain advisory. The check uses
+declared normal dependencies between workspace members, including
+optional and target-specific declarations. Build and dev edges, external
+packages, macro-generated declarations, and effective public visibility
+require separate review. The scan covers Rust files under src and explicit
+runtime target roots. Source findings are recommendations, and tests
+still establish interface and behavior parity.
+
+## Bakeoff
+
+Compare the existing layout, a core with CLI and WASM adapters, and BICK
+on the same representative GAUGE changes. Use RPLAN as a smaller native
+control. For each variant, measure the longest internal dependency chain,
+the packages affected by a contract edit, and the number of packages
+touched by the same behavior change. Keep native and applicable WASM
+outputs equivalent on accepted and rejected fixtures before adopting a
+variant. Report results on pinned inputs and promote the enforcement gate
+after owner review.

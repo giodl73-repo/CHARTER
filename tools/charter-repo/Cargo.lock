@@ -27,6 +27,7 @@ dependencies = [
  "scenarium",
  "serde",
  "serde_json",
+ "syn",
  "vtrace",
 ]
 
