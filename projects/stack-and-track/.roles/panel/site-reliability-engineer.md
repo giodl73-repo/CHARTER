@@ -1,3 +1,9 @@
+---
+name: Site Reliability Engineer
+slug: site-reliability-engineer
+tier: panel
+---
+
 # Site Reliability Engineer
 
 Experience: 8 years.

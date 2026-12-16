@@ -1,3 +1,9 @@
+---
+name: ML Engineer
+slug: ml-engineer
+tier: panel
+---
+
 # ML Engineer
 
 Experience: 6 years.

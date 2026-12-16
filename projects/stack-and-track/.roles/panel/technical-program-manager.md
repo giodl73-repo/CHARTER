@@ -1,3 +1,9 @@
+---
+name: Technical Program Manager
+slug: technical-program-manager
+tier: panel
+---
+
 # Technical Program Manager
 
 Experience: 11 years.

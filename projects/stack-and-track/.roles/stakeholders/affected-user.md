@@ -1,3 +1,9 @@
+---
+name: Affected User
+slug: affected-user
+tier: stakeholders
+---
+
 # Affected User
 
 Test whether aggregate gains hide degraded cohorts, tail latency, inaccessible

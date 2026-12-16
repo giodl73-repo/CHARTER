@@ -1,3 +1,9 @@
+---
+name: Delivery Team
+slug: delivery-team
+tier: stakeholders
+---
+
 # Delivery Team
 
 Require estimates to expose assumptions, dependencies, and confidence. Protect

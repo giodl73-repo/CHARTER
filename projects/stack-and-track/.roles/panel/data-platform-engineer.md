@@ -1,3 +1,9 @@
+---
+name: Data Platform Engineer
+slug: data-platform-engineer
+tier: panel
+---
+
 # Data Platform Engineer
 
 Experience: 7 years.

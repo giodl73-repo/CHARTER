@@ -1,3 +1,9 @@
+---
+name: Scope Keeper
+slug: scope-keeper
+tier: editorial
+---
+
 # Scope Keeper
 
 Keep Stack & Track a portable outcome-management methodology. Reject claims

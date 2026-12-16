@@ -1,3 +1,9 @@
+---
+name: Principal Systems Engineer
+slug: principal-systems-engineer
+tier: panel
+---
+
 # Principal Systems Engineer
 
 Experience: 18 years.

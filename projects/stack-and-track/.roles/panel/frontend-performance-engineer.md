@@ -1,3 +1,9 @@
+---
+name: Frontend Performance Engineer
+slug: frontend-performance-engineer
+tier: panel
+---
+
 # Frontend Performance Engineer
 
 Experience: 5 years.

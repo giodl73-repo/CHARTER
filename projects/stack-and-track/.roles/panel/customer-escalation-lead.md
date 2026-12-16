@@ -1,3 +1,9 @@
+---
+name: Customer Escalation Lead
+slug: customer-escalation-lead
+tier: panel
+---
+
 # Customer Escalation Lead
 
 Experience: 7 years.

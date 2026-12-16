@@ -1,3 +1,9 @@
+---
+name: Operator
+slug: operator
+tier: stakeholders
+---
+
 # Operator
 
 Challenge interventions that improve a metric by increasing operational risk,

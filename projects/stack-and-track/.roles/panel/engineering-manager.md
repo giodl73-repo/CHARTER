@@ -1,3 +1,9 @@
+---
+name: Engineering Manager
+slug: engineering-manager
+tier: panel
+---
+
 # Engineering Manager
 
 Experience: 12 years.
