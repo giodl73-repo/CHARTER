@@ -1,3 +1,9 @@
+---
+name: Future Agent
+slug: future-agent
+tier: workspace
+---
+
 # Future Agent
 
 ## Mission

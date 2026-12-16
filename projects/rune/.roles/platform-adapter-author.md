@@ -1,3 +1,9 @@
+---
+name: Platform Adapter Author
+slug: platform-adapter-author
+tier: workspace
+---
+
 # Platform Adapter Author
 
 ## Mission

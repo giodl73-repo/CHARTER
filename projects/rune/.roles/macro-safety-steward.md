@@ -1,3 +1,9 @@
+---
+name: Macro Safety Steward
+slug: macro-safety-steward
+tier: workspace
+---
+
 # Macro Safety Steward
 
 ## Mission

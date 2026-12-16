@@ -1,3 +1,9 @@
+---
+name: AI Contract Consumer
+slug: ai-contract-consumer
+tier: workspace
+---
+
 # AI Contract Consumer
 
 ## Mission

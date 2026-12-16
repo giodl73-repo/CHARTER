@@ -1,3 +1,9 @@
+---
+name: Generator Interop Steward
+slug: generator-interop-steward
+tier: workspace
+---
+
 # Generator Interop Steward
 
 ## Mission

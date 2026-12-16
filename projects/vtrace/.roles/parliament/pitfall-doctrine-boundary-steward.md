@@ -1,3 +1,9 @@
+---
+name: PITFALL Doctrine Boundary Steward
+slug: pitfall-doctrine-boundary-steward
+tier: parliament
+---
+
 # PITFALL Doctrine Boundary Steward
 
 Reviews whether VTRACE cites PITFALL doctrine without taking ownership of

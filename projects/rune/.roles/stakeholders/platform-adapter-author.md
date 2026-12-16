@@ -1,7 +1,7 @@
 ---
 name: Platform Adapter Author
 slug: platform-adapter-author
-tier: stakeholder
+tier: stakeholders
 applies_to: [adapters, profiles, generators, downstream-systems]
 ---
 

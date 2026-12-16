@@ -338,3 +338,14 @@ column. Seven PACT and 74 RUNE links passed. Replacing `PACT-R1` with
 `PACT-R10` produced a missing-link error. The audit reports these links
 alongside the native VTRACE summary. The link check establishes document
 coverage. Each project retains its existing evidence and acceptance rules.
+
+## RUNE and VTRACE role metadata
+
+At `3b5720de`, RUNE's 12 advisories and VTRACE's four advisories were
+resolved using the existing headings, file slugs, and folder tiers.
+The role checks, locked native test suites, and CHARTER audit passed
+with zero findings. RUNE's reviewed tree differs from its prior release
+tree only in the 12 role cards. Pages builds that exact tree and
+verifies its source archive against the receipt. VTRACE qualifies the
+reviewed native tree and independently replays its archived browser
+source.

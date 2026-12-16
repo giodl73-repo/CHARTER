@@ -1,7 +1,7 @@
 ---
 name: Future Agent
 slug: future-agent
-tier: stakeholder
+tier: stakeholders
 applies_to: [traceability, evidence, wave-history, skills]
 ---
 
