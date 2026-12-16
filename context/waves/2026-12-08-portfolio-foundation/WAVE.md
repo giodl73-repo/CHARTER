@@ -270,3 +270,10 @@ the staged tree. The existing receipts each carry the owning CHARTER
 revision, pinned project link, Git tree, and SHA-256 for the ZIP, WASM,
 and JavaScript bindings. The local qualification passed against both live
 packages and rejected a changed license for each.
+
+## CHARTER live browser recovery
+
+The host acceptance records capture the VTRACE package repair, RUNE version
+refusal, and LEXICON declared-query recovery at mobile width. Each browser
+check reproduced its original native report bytes after restoring the
+published fixture.
