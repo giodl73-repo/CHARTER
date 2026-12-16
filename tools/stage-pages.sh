@@ -18,19 +18,21 @@ qualify_owned_vtrace=false
 qualify_owned_lexicon=false
 if [[ "$name" == vtrace && "$tree" != "$release_tree" ]]; then
     # The archived browser package has its own exact-source replay contract.
-    # Allow only the CHARTER validator tree already reviewed in #16 and #17.
-    reviewed_revision=8fa60345888783943fd1f5dec0468848f5ef0483
-    reviewed_tree="$(git rev-parse "$reviewed_revision:projects/vtrace")"
+    # Qualify the reviewed native validator and role metadata together.
+    reviewed_tree=e5edc9624843bebaef6054a911798c44806a3a4e
     if [[ "$tree" != "$reviewed_tree" ]]; then
         echo "Unqualified CHARTER VTRACE tree: $tree (reviewed: $reviewed_tree)" >&2
         exit 1
     fi
     qualify_owned_vtrace=true
-elif [[ "$name" == scenarium && "$tree" != "$release_tree" ]]; then
-    expected=$'tests/browser/launcher-readiness.spec.js\nweb/app.js'
-    test "$(git diff --name-only "$release_tree" "$tree")" = "$expected"
+elif [[ "$name" == scenarium && "$tree" != "$release_tree" ]] ||
+    [[ "$name" == rune && "$tree" == 8f5b0065a734fb4b39791bf2d0273e639f885ecc ]]; then
+    if [[ "$name" == scenarium ]]; then
+        expected=$'tests/browser/launcher-readiness.spec.js\nweb/app.js'
+        test "$(git diff --name-only "$release_tree" "$tree")" = "$expected"
+    fi
     date="$(git show -s --format=%cI "$owner")"
-    revision="$(printf 'SCENARIUM source from CHARTER revision %s\n' "$owner" |
+    revision="$(printf '%s source from CHARTER revision %s\n' "${name^^}" "$owner" |
         GIT_AUTHOR_NAME='CHARTER Pages' GIT_COMMITTER_NAME='CHARTER Pages' \
         GIT_AUTHOR_EMAIL='charter-pages@example.invalid' GIT_COMMITTER_EMAIL='charter-pages@example.invalid' \
         GIT_AUTHOR_DATE="$date" GIT_COMMITTER_DATE="$date" \
@@ -63,7 +65,7 @@ case "$name" in
     vtrace)
         if [[ "$qualify_owned_vtrace" == true ]]; then
             manifest="$root/projects/vtrace/Cargo.toml"
-            echo "Qualifying CHARTER's native VTRACE tree $tree at $reviewed_revision"
+            echo "Qualifying CHARTER's native VTRACE tree $tree at $owner"
             cargo fmt --manifest-path "$manifest" --check
             CARGO_TARGET_DIR="$RUNNER_TEMP/vtrace-owned-target" \
                 cargo test --manifest-path "$manifest" --locked

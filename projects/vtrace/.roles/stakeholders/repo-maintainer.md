@@ -1,7 +1,7 @@
 ---
 name: Repo Maintainer
 slug: repo-maintainer
-tier: stakeholder
+tier: stakeholders
 applies_to: [adoption, templates, review-gates]
 ---
 

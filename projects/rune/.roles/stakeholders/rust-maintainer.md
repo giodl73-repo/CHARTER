@@ -1,7 +1,7 @@
 ---
 name: Rust Maintainer
 slug: rust-maintainer
-tier: stakeholder
+tier: stakeholders
 applies_to: [adoption, ergonomics, macro-surface, validation]
 ---
 

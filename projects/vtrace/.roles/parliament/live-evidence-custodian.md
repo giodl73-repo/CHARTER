@@ -1,3 +1,9 @@
+---
+name: Live Evidence Custodian
+slug: live-evidence-custodian
+tier: parliament
+---
+
 # Live Evidence Custodian
 
 Reviews whether VTRACE keeps live provider, GitHub, pulse, and remote CI output

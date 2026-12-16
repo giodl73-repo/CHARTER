@@ -1,3 +1,9 @@
+---
+name: Security and Privacy Reviewer
+slug: security-privacy-reviewer
+tier: workspace
+---
+
 # Security and Privacy Reviewer
 
 ## Mission

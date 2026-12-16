@@ -1,3 +1,9 @@
+---
+name: VTRACE Traceability Auditor
+slug: vtrace-traceability-auditor
+tier: workspace
+---
+
 # VTRACE Traceability Auditor
 
 ## Mission

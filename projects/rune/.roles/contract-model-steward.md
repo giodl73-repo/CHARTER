@@ -1,3 +1,9 @@
+---
+name: Contract Model Steward
+slug: contract-model-steward
+tier: workspace
+---
+
 # Contract Model Steward
 
 ## Mission

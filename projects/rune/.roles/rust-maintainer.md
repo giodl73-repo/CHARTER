@@ -1,3 +1,9 @@
+---
+name: Rust Maintainer
+slug: rust-maintainer
+tier: workspace
+---
+
 # Rust Maintainer
 
 ## Mission
