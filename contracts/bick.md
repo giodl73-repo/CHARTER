@@ -65,3 +65,5 @@ touched by the same behavior change. Keep native and applicable WASM
 outputs equivalent on accepted and rejected fixtures before adopting a
 variant. Report results on pinned inputs and promote the enforcement gate
 after owner review.
+
+[RPLAN audit and I/O bakeoff](bick/rplan-io-boundary.md)

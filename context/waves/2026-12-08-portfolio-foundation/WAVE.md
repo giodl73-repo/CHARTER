@@ -386,3 +386,5 @@ peer implementation dependency and identified its public Reader trait.
 Moving Reader and the dependency into the contract passed enforcement.
 Nine locked CLI tests passed. Comparative rebuild and output-parity
 measurements remain open.
+
+The [RPLAN audit and I/O bakeoff](../../../contracts/bick/rplan-io-boundary.md) measured one dependency removal, a smaller native rebuild, and exact native and WASM fixture parity against GRAPH 8a76321.

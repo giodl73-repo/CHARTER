@@ -1,0 +1,54 @@
+diff --git a/crates/rplan-audit/Cargo.toml b/crates/rplan-audit/Cargo.toml
+--- a/crates/rplan-audit/Cargo.toml
++++ b/crates/rplan-audit/Cargo.toml
+@@ -11 +10,0 @@
+-rplan-io = { path = "../rplan-io" }
+@@ -15,0 +15,3 @@
++
++[dev-dependencies]
++rplan-io = { path = "../rplan-io" }
+diff --git a/crates/rplan-audit/src/profile.rs b/crates/rplan-audit/src/profile.rs
+--- a/crates/rplan-audit/src/profile.rs
++++ b/crates/rplan-audit/src/profile.rs
+@@ -4 +3,0 @@
+-use rplan_io::RplanDocument;
+@@ -18 +17,2 @@
+-    document: &RplanDocument,
++    jurisdiction: &str,
++    year: Option<u16>,
+@@ -28 +28 @@
+-    if profile.jurisdiction != "US" && profile.jurisdiction != document.metadata.jurisdiction {
++    if profile.jurisdiction != "US" && profile.jurisdiction != jurisdiction {
+@@ -31 +31 @@
+-            profile.jurisdiction, document.metadata.jurisdiction
++            profile.jurisdiction, jurisdiction
+@@ -34 +34 @@
+-    if let Some(plan_year) = document.plan.units.year {
++    if let Some(plan_year) = year {
+diff --git a/crates/rplan-cli/src/main.rs b/crates/rplan-cli/src/main.rs
+--- a/crates/rplan-cli/src/main.rs
++++ b/crates/rplan-cli/src/main.rs
+@@ -310 +310,6 @@
+-    rplan_audit::validate_profile_applicability(document, plan_chamber, profile)
++    rplan_audit::validate_profile_applicability(
++        &document.metadata.jurisdiction,
++        document.plan.units.year,
++        plan_chamber,
++        profile,
++    )
+diff --git a/browser/plan-workbench/src/lib.rs b/browser/plan-workbench/src/lib.rs
+--- a/browser/plan-workbench/src/lib.rs
++++ b/browser/plan-workbench/src/lib.rs
+@@ -246 +246,6 @@
+-        validate_profile_applicability(document, &chamber, &profile)
++        validate_profile_applicability(
++            &document.metadata.jurisdiction,
++            document.plan.units.year,
++            &chamber,
++            &profile,
++        )
+diff --git a/browser/plan-workbench/Cargo.lock b/browser/plan-workbench/Cargo.lock
+--- a/browser/plan-workbench/Cargo.lock
++++ b/browser/plan-workbench/Cargo.lock
+@@ -112 +111,0 @@
+- "rplan-io",
