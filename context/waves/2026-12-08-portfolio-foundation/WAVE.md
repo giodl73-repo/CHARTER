@@ -349,3 +349,11 @@ tree only in the 12 role cards. Pages builds that exact tree and
 verifies its source archive against the receipt. VTRACE qualifies the
 reviewed native tree and independently replays its archived browser
 source.
+
+## LEXIS project requirement links
+
+The trace audit recognizes LEXIS's four existing requirement ID families.
+It found all 16 links in ANNALS's exact requirement crosswalk. Replacing
+LEXIS-FR-001 with LEXIS-FR-0010 produced a missing-link error. The seven
+locked CLI tests and the ANNALS membership audit passed. The check
+establishes document linkage and preserves the project's evidence gates.
