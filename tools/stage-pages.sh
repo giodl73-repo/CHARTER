@@ -36,8 +36,8 @@ elif [[ "$name" == scenarium && "$tree" != "$release_tree" ]]; then
         GIT_AUTHOR_DATE="$date" GIT_COMMITTER_DATE="$date" \
         git commit-tree "$tree" -p "$revision")"
     test "$(git rev-parse "$revision^{tree}")" = "$tree"
-elif [[ "$name" == lexicon && "$tree" == a4afb4f667429eef4123fa3ac6ce881d2c21d4cd ]]; then
-    # Qualify the CHARTER sim-75 renderer separately from the published book and inspector.
+elif [[ "$name" == lexicon && "$tree" == 45b9509fe883c05a445a274a9e6248286176968d ]]; then
+    # Qualify CHARTER's sim-75 renderer and reviewed Environment link.
     qualify_owned_lexicon=true
 elif [[ "$tree" != "$release_tree" ]]; then
     echo "$name source tree $tree differs from release pin $release_tree" >&2
