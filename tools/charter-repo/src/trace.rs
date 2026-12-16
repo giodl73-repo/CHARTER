@@ -83,9 +83,10 @@ fn project_requirement_links(
     package_dir: &Path,
     scope: &str,
 ) -> Option<usize> {
-    let prefix = match scope {
-        "PACT" => "PACT-R",
-        "RUNE" => "RUNE-REQ-",
+    let prefixes: &[&str] = match scope {
+        "PACT" => &["PACT-R"],
+        "RUNE" => &["RUNE-REQ-"],
+        "LEXIS" => &["LEXIS-FR-", "LEXIS-EV-", "LEXIS-GR-", "LEXIS-OUT-"],
         _ => return None,
     };
     let requirements = reader
@@ -94,8 +95,10 @@ fn project_requirement_links(
     let ids: BTreeSet<_> = table_column(&requirements, "ID")
         .into_iter()
         .filter(|id| {
-            id.strip_prefix(prefix).is_some_and(|suffix| {
-                !suffix.is_empty() && suffix.bytes().all(|b| b.is_ascii_digit())
+            prefixes.iter().any(|prefix| {
+                id.strip_prefix(prefix).is_some_and(|suffix| {
+                    !suffix.is_empty() && suffix.bytes().all(|b| b.is_ascii_digit())
+                })
             })
         })
         .collect();
