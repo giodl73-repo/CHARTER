@@ -359,7 +359,23 @@ impl Report {
 
 fn pending(value: &str) -> bool {
     let value = value.trim();
-    value.is_empty() || value.eq_ignore_ascii_case("pending")
+    let marker = value.trim_end_matches('.');
+    value.is_empty()
+        || marker.eq_ignore_ascii_case("pending")
+        || marker.eq_ignore_ascii_case("pending replay")
+}
+
+#[cfg(test)]
+mod acceptance_tests {
+    use super::pending;
+
+    #[test]
+    fn recognizes_pending_placeholders_in_acceptance_records() {
+        for placeholder in ["", "Pending", " Pending. ", "Pending replay."] {
+            assert!(pending(placeholder), "{placeholder:?}");
+        }
+        assert!(!pending("Replay passed. First-time adoption is pending."));
+    }
 }
 
 #[derive(Deserialize)]
