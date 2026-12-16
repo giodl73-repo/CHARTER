@@ -87,6 +87,21 @@ fn project_requirement_links(
         "PACT" => &["PACT-R"],
         "RUNE" => &["RUNE-REQ-"],
         "OXIGEN" => &["OX-REQ-"],
+        "BASTION" => &[
+            "BASTION-REQ-ACQ-",
+            "BASTION-REQ-ALLY-",
+            "BASTION-REQ-DEL-",
+            "BASTION-REQ-DST-",
+            "BASTION-REQ-ECO-",
+            "BASTION-REQ-HND-",
+            "BASTION-REQ-LOG-",
+            "BASTION-REQ-RDY-",
+            "BASTION-REQ-REL-",
+            "BASTION-REQ-SCP-",
+            "BASTION-REQ-SRC-",
+            "BASTION-REQ-TST-",
+            "BASTION-REQ-VTR-",
+        ],
         "LEXIS" => &["LEXIS-FR-", "LEXIS-EV-", "LEXIS-GR-", "LEXIS-OUT-"],
         _ => return None,
     };
@@ -109,13 +124,17 @@ fn project_requirement_links(
     let trace = reader
         .read_to_string(&package_dir.join("TRACE.md"))
         .unwrap_or_default();
-    let linked = table_column(&trace, "Requirement");
+    let column = match scope {
+        "BASTION" => "Explicit parent requirements",
+        _ => "Requirement",
+    };
+    let linked = table_column(&trace, column);
     for id in ids.difference(&linked) {
         report.add(
             "error",
             scope,
             "vtrace",
-            format!("{id} has no Requirement row in TRACE.md"),
+            format!("{id} has no {column} row in TRACE.md"),
         );
     }
     Some(ids.intersection(&linked).count())

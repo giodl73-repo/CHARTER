@@ -361,3 +361,11 @@ establishes document linkage and preserves the project's evidence gates.
 ## OXIGEN requirement trace
 
 The CLI verifies exact OX-REQ IDs in RADIX's OXIGEN Requirement column. All seven CLI tests passed. The consumer audit linked nine IDs and rejected an OX-REQ-0090 near match. Merge after the RADIX trace matrix update.
+
+## BASTION requirement trace
+
+CHARTER recognizes the thirteen existing BASTION requirement ID families
+and verifies exact links in the Explicit parent requirements column.
+All 98 links passed against TAXLANE `067fb3e3`, and a near-match ID
+was rejected. All seven locked CLI tests passed. The check verifies
+document links and leaves verification evidence to the owning project.
