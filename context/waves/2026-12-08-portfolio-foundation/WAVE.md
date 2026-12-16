@@ -263,3 +263,10 @@ The [SIGNALS acceptance record](../../../projects/acceptance/signals.md)
 records a status quo comparison, an unavailable evidence path, and a
 successful retry from the documented checkout. The decision is scoped to a
 documentation pilot. The role checker passed with four fewer advisories.
+## SCENARIUM and RUNE build receipts
+
+CHARTER's Pages build verifies each source ZIP and public license against
+the staged tree. The existing receipts each carry the owning CHARTER
+revision, pinned project link, Git tree, and SHA-256 for the ZIP, WASM,
+and JavaScript bindings. The local qualification passed against both live
+packages and rejected a changed license for each.

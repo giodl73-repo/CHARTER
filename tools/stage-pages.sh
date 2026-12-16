@@ -12,6 +12,7 @@ case "$name" in
 esac
 
 tree="$(git rev-parse "HEAD:projects/$name")"
+owner="$(git rev-parse HEAD)"
 release_tree="$(git rev-parse "$revision^{tree}")"
 qualify_owned_vtrace=false
 qualify_owned_lexicon=false
@@ -28,7 +29,6 @@ if [[ "$name" == vtrace && "$tree" != "$release_tree" ]]; then
 elif [[ "$name" == scenarium && "$tree" != "$release_tree" ]]; then
     expected=$'tests/browser/launcher-readiness.spec.js\nweb/app.js'
     test "$(git diff --name-only "$release_tree" "$tree")" = "$expected"
-    owner="$(git rev-parse HEAD)"
     date="$(git show -s --format=%cI "$owner")"
     revision="$(printf 'SCENARIUM source from CHARTER revision %s\n' "$owner" |
         GIT_AUTHOR_NAME='CHARTER Pages' GIT_COMMITTER_NAME='CHARTER Pages' \
@@ -106,7 +106,7 @@ case "$name" in
         cargo clippy --locked --manifest-path web/adapter/Cargo.toml --all-features --all-targets -- -D warnings
         cargo clippy --locked --manifest-path web/adapter/Cargo.toml --lib --features wasm --target wasm32-unknown-unknown -- -D warnings
         python -B tools/build-pages.py
-        python -c "import json; assert not json.load(open('dist/SCENARIUM/provenance.json'))['dirty']"
+        python "$root/tools/qualify-pages-receipt.py" dist/SCENARIUM "$name" "$tree" "$revision" "$owner"
         npm run test:pages
         site=dist/SCENARIUM
         ;;
@@ -127,7 +127,7 @@ case "$name" in
         cargo clippy --locked --manifest-path web/adapter/Cargo.toml --all-features --all-targets -- -D warnings
         cargo clippy --locked --manifest-path web/adapter/Cargo.toml --lib --features wasm --target wasm32-unknown-unknown -- -D warnings
         python -B tools/build-pages.py
-        python -c "import json; assert not json.load(open('dist/RUNE/provenance.json'))['dirty']"
+        python "$root/tools/qualify-pages-receipt.py" dist/RUNE "$name" "$tree" "$revision" "$owner"
         npm run test:pages
         site=dist/RUNE
         ;;
