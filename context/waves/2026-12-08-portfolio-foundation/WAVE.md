@@ -357,3 +357,7 @@ It found all 16 links in ANNALS's exact requirement crosswalk. Replacing
 LEXIS-FR-001 with LEXIS-FR-0010 produced a missing-link error. The seven
 locked CLI tests and the ANNALS membership audit passed. The check
 establishes document linkage and preserves the project's evidence gates.
+
+## OXIGEN requirement trace
+
+The CLI verifies exact OX-REQ IDs in RADIX's OXIGEN Requirement column. All seven CLI tests passed. The consumer audit linked nine IDs and rejected an OX-REQ-0090 near match. Merge after the RADIX trace matrix update.
