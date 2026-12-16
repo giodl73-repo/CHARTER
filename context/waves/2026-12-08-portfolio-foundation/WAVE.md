@@ -317,3 +317,15 @@ different evidence states. The portable-model proof accepted the example
 and reported the expected errors for the invalid fixture. The 29 role
 cards now use the index names, file slugs, and existing folder tiers. The
 shared role validator passed and cleared all 29 project role advisories.
+
+## PACT and ROLES acceptance placeholders
+
+At `42e85097`, the repository checker missed the punctuated placeholders
+in the PACT and ROLES acceptance records. The regression check now
+recognizes both the field and replay placeholders. It exposed eight
+missing findings before the records were updated. The
+[PACT walkthrough](../../../projects/acceptance/pact.md) kept the
+synthetic promise open when challenged with an unsupported observation.
+The [ROLES proof](../../../projects/acceptance/roles.md) accepted the
+minimal panel, rejected the invalid slug, and accepted the minimal panel
+again. The updated records cleared all eight findings.
