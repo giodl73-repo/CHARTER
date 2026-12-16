@@ -277,3 +277,13 @@ The host acceptance records capture the VTRACE package repair, RUNE version
 refusal, and LEXICON declared-query recovery at mobile width. Each browser
 check reproduced its original native report bytes after restoring the
 published fixture.
+
+## VTRACE native and LEXICON reader replays
+
+The [VTRACE acceptance record](../../../projects/acceptance/vtrace.md)
+records 36 locked tests and a self-package check that failed only when
+the trace file was absent and passed again once it was restored. The
+[LEXICON acceptance record](../../../projects/acceptance/lexicon.md)
+records keyboard navigation between two existing senses and fragment
+recovery in a local Pandoc render. The reference change exposes the
+existing narrower deployment relationship in both directions.

@@ -5,12 +5,12 @@ retains the project's own review and verification responsibilities.
 
 | Requirement | Fixture and exact steps | Expected outcome | Observed outcome and evidence |
 |---|---|---|---|
-| One useful task | Validate the native VTRACE self-package using the documented command. | The package passes structural validation. | Pending replay. |
-| One failure and recovery | In a temporary copy omit TRACE.md and repeat the check. | The checker reports a missing trace and clears the finding once it is restored. | Pending replay. |
+| One useful task | From `projects/vtrace`, run `cargo run --locked -- .`. | The package passes structural validation. | Exit 0 with `VTRACE validation passed`. The locked suite passed all 36 tests. |
+| One failure and recovery | In an isolated checkout, move `docs/vtrace/TRACE.md` aside, run the same command, then restore the file and repeat. | The checker reports a missing trace and clears the finding once it is restored. | Exit 1 with one `missing required VTRACE artifact TRACE.md` finding at line 1. After restoration, exit 0 with no findings. |
 
-Tested revision: Pending.
-Reviewer and review date: Pending.
-Decision and open evidence: Initial membership record. Complete the pending checks before recording runtime acceptance.
+Tested revision: `cea1e39fadbbaf54d88509ed7074edbccd67ea93`.
+Reviewer and review date: CHARTER project acceptance replay, December 15, 2026.
+Decision and open evidence: The native self-package and missing-artifact recovery passed. The independent hosted inspector is qualified at its own published source revision.
 
 ## Public package inspector
 
@@ -25,4 +25,4 @@ report byte for byte.
 The [public build receipt](https://giodl73-repo.github.io/CHARTER/vtrace/build.json)
 identifies commit `c2917169cf14c231324735485122e41bdadd49ac`. Run TRACKER's
 `scripts/check-workbench-ux.cjs` with Playwright to reproduce this browser
-check. The native self-package replay above remains pending.
+check.
