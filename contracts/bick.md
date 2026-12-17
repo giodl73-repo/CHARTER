@@ -43,6 +43,9 @@ disallowed edges and includes the source manifest and the role basis for both
 endpoints. If an implementation only reads fields that the entry point already
 has, consider passing those values directly. Extract a contract when multiple
 implementations share an interface or boundary type. Check whether a public trait or function already exposes the dependency type. Inventory callers and preserve its API or record an explicit migration.
+Packages with both native executable and library targets receive an advisory
+to review the supported library API before choosing a role or splitting the
+entry point. A WASM library with multiple crate types alone does not trigger it.
 It also flags public traits and public structs with common boundary names
 such as Request, Response, Command, and Event when declared outside a
 contract. Review whether each declaration actually crosses a component
