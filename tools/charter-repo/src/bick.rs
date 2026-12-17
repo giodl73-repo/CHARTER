@@ -229,7 +229,7 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
             if !assignment.role.allows(role) {
                 let recommendation = match (assignment.role, role) {
                     (_, Role::Binary) => "Extract reusable behavior into an implementation and keep entry-point wiring in the binary.",
-                    (Role::Implementation, Role::Implementation) => "Inspect what the caller uses. If it only reads values already available at the entry point, pass those values directly. For shared behavior, define a contract and wire both implementations in the binary.",
+                    (Role::Implementation, Role::Implementation) => "Inspect what the caller uses. If it only reads values already available at the entry point, pass those values directly. Check public signatures and downstream callers before narrowing the input. For shared behavior, define a contract and wire both implementations in the binary.",
                     (Role::Kit, _) => "Remove workspace dependencies from the kit, or classify it as an implementation if it owns behavior.",
                     (Role::Contract, _) => "Move behavior to an implementation. Keep the contract focused on interfaces and shared types.",
                     _ => "Review the role declarations and move cross-component wiring into the binary.",

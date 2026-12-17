@@ -33,7 +33,7 @@ internal normal dependency edges, and parsed Rust files. It identifies
 disallowed edges and includes the source manifest and the role basis for both
 endpoints. If an implementation only reads fields that the entry point already
 has, consider passing those values directly. Extract a contract when multiple
-implementations share an interface or boundary type.
+implementations share an interface or boundary type. Check whether a public trait or function already exposes the dependency type. Inventory callers and preserve its API or record an explicit migration.
 It also flags public traits and public structs with common boundary names
 such as Request, Response, Command, and Event when declared outside a
 contract. Review whether each declaration actually crosses a component
