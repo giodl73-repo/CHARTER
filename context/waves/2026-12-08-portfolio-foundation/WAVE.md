@@ -423,3 +423,16 @@ RCOUNT replay verifies rcount-stats has zero internal dependencies and that
 the seven per-crate counts sum to the eleven existing workspace edges.
 Locked offline charter-repo tests passed. Edge and enforcement rules are
 unchanged.
+
+## BICK workspace chain depth
+
+On CHARTER base 21dc6fb4c02b7b93af7e28431c4c0527abd101e3 with the
+per-crate edge counts, BICK reports the longest normal dependency chain in
+packages. A cycle in the union of declarations yields an undefined metric.
+The result is advisory and does not change role or enforcement rules.
+
+Locked offline charter-repo tests and build passed. Replay measured RPLAN
+at four packages and five edges on the bakeoff baseline, and three packages
+and four edges after the GRAPH fix. The reviewed RCOUNT workspace measures
+four packages and eleven edges. NETWORK's current GAUGE workspace measures
+five packages and fourteen edges.

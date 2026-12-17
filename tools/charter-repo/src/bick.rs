@@ -89,6 +89,7 @@ struct Report {
     workspace: PathBuf,
     assigned: Vec<Assignment>,
     internal_normal_edges: usize,
+    longest_internal_normal_chain: Option<usize>,
     rust_files_scanned: usize,
     findings: Vec<Finding>,
 }
@@ -170,6 +171,7 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
         workspace: workspace.workspace_root,
         assigned: Vec::new(),
         internal_normal_edges: 0,
+        longest_internal_normal_chain: None,
         rust_files_scanned: 0,
         findings: Vec::new(),
     };
@@ -213,6 +215,7 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
             ))
         })
         .collect::<io::Result<_>>()?;
+    let mut graph = BTreeMap::new();
     for (package, assignment) in workspace.packages.iter().zip(&mut report.assigned) {
         let internal: BTreeSet<_> = package
             .dependencies
@@ -222,6 +225,10 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
             .filter_map(|path| path.canonicalize().ok())
             .filter_map(|path| by_dir.get(&path).copied())
             .collect();
+        graph.insert(
+            package.name.as_str(),
+            internal.iter().map(|edge| edge.0).collect(),
+        );
         assignment.internal_normal_dependencies = internal.len();
         report.internal_normal_edges += internal.len();
         let source_manifest = package
@@ -317,7 +324,42 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
             }
         }
     }
+    report.longest_internal_normal_chain = longest_chain(&graph);
     Ok(report)
+}
+
+fn longest_chain<'a>(graph: &BTreeMap<&'a str, Vec<&'a str>>) -> Option<usize> {
+    let mut dependents = BTreeMap::<_, Vec<_>>::new();
+    let mut remaining = BTreeMap::new();
+    let mut depth = BTreeMap::new();
+    let mut ready = Vec::new();
+    for (&name, dependencies) in graph {
+        remaining.insert(name, dependencies.len());
+        depth.insert(name, 1);
+        if dependencies.is_empty() {
+            ready.push(name);
+        }
+        for &dependency in dependencies {
+            dependents.entry(dependency).or_default().push(name);
+        }
+    }
+    let mut processed = 0;
+    let mut longest = 0;
+    while let Some(name) = ready.pop() {
+        processed += 1;
+        let length = depth[name];
+        longest = longest.max(length);
+        for &dependent in dependents.get(name).into_iter().flatten() {
+            let dependent_depth = depth.get_mut(dependent).expect("workspace package");
+            *dependent_depth = (*dependent_depth).max(length + 1);
+            let count = remaining.get_mut(dependent).expect("workspace package");
+            *count -= 1;
+            if *count == 0 {
+                ready.push(dependent);
+            }
+        }
+    }
+    (processed == graph.len()).then_some(longest)
 }
 
 pub(super) fn run(path: &Path, json: bool, enforce: bool) -> Result<u8, Box<dyn Error>> {
@@ -355,6 +397,10 @@ pub(super) fn run(path: &Path, json: bool, enforce: bool) -> Result<u8, Box<dyn 
             report.internal_normal_edges,
             report.rust_files_scanned
         );
+        match report.longest_internal_normal_chain {
+            Some(length) => println!("Longest internal normal dependency chain: {length} packages."),
+            None => println!("Longest internal normal dependency chain is undefined: the combined graph contains a cycle."),
+        }
         for assignment in &report.assigned {
             println!(
                 "{}: {:?} ({}), {} internal normal dependencies",
@@ -379,6 +425,19 @@ pub(super) fn run(path: &Path, json: bool, enforce: bool) -> Result<u8, Box<dyn 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn measures_longest_chain_and_rejects_cycles_in_the_combined_graph() {
+        let graph = BTreeMap::from([
+            ("app", vec!["adapter", "kit"]),
+            ("adapter", vec!["kit"]),
+            ("kit", vec![]),
+            ("isolated", vec![]),
+        ]);
+        assert_eq!(longest_chain(&graph), Some(3));
+        let cyclic = BTreeMap::from([("a", vec!["b"]), ("b", vec!["a"])]);
+        assert_eq!(longest_chain(&cyclic), None);
+    }
 
     #[test]
     fn implementations_use_contracts_and_kits_but_do_not_wire_peer_implementations() {

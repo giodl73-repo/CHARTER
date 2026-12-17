@@ -34,7 +34,11 @@ For example, a reusable verifier with no internal dependencies can be a kit
 even if its existing package name ends in `-core`. Review its responsibility
 before declaring the role. The per-crate internal normal dependency count makes
 that part of the kit review visible. The report also counts the packages,
-internal normal dependency edges, and parsed Rust files. It identifies
+internal normal dependency edges, and parsed Rust files. It measures the
+longest chain in packages across the combined normal dependency graph.
+A cycle in combined declarations can span incompatible targets or features.
+In that case the chain is undefined (JSON null). The metric is advisory,
+and a Cargo build trace provides evidence for a particular target and features. It identifies
 disallowed edges and includes the source manifest and the role basis for both
 endpoints. If an implementation only reads fields that the entry point already
 has, consider passing those values directly. Extract a contract when multiple
