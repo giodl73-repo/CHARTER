@@ -414,3 +414,12 @@ Locked offline charter-repo tests and build passed. Advisory replay on
 RLINE showed declared role evidence for rctx-core and rhist-core and
 implementation fallback evidence for rhist-io. Existing role inference
 and enforcement rules are preserved.
+
+## BICK per-crate dependency evidence
+
+On CHARTER base 21dc6fb4c02b7b93af7e28431c4c0527abd101e3, BICK reports
+the internal normal dependency count per crate in text and JSON.
+RCOUNT replay verifies rcount-stats has zero internal dependencies and that
+the seven per-crate counts sum to the eleven existing workspace edges.
+Locked offline charter-repo tests passed. Edge and enforcement rules are
+unchanged.
