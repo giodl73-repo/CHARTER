@@ -22,6 +22,9 @@ Setup preserves existing files. The [setup guide](contracts/repo-setup.md)
 shows how to choose a representative task, record a failure and recovery, and
 apply the project membership check to a catalog.
 
+Use the [BICK architecture review](contracts/bick.md) to inspect crate roles,
+flag dependency faults, and review shared contract candidates.
+
 ## See how a review keeps the whole result in view
 
 <a href="https://giodl73-repo.github.io/CHARTER/scenarium/"><img src="docs/images/scenarium-mixed-result.png" alt="SCENARIUM comparison showing completion rate improve from 0.61 to 0.83 and latency increase from 100 to 130 milliseconds, with a mixed metric outcome" width="880"></a>

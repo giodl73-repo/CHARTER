@@ -369,3 +369,22 @@ and verifies exact links in the Explicit parent requirements column.
 All 98 links passed against TAXLANE `067fb3e3`, and a near-match ID
 was rejected. All seven locked CLI tests passed. The check verifies
 document links and leaves verification evidence to the owning project.
+
+## BICK workspace architecture review
+
+At base `9177bd7a`, CHARTER added the [BICK convention](../../../contracts/bick.md)
+and `charter-repo bick` for Cargo workspaces. The command reports crate
+roles, disallowed workspace edges, and source declarations to review
+for extraction. Declared role and edge violations can gate CI with
+`--enforce`. Source suggestions remain advisory.
+
+The GAUGE replay at NETWORK `722a3169` inspected seven packages, 14
+declared internal normal edges, ten Rust files, and one contract
+candidate. The RPLAN replay at GRAPH `8a76321` inspected four packages,
+five edges, and five Rust files. A disposable workspace rejected a
+peer implementation dependency and identified its public Reader trait.
+Moving Reader and the dependency into the contract passed enforcement.
+Nine locked CLI tests passed. Comparative rebuild and output-parity
+measurements remain open.
+
+The [RPLAN audit and I/O bakeoff](../../../contracts/bick/rplan-io-boundary.md) measured one dependency removal, a smaller native rebuild, and exact native and WASM fixture parity against GRAPH 8a76321.

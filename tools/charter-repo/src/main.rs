@@ -1,5 +1,6 @@
 #![forbid(unsafe_code)]
 
+mod bick;
 mod guide;
 mod membership;
 mod pact;
@@ -19,7 +20,7 @@ use std::path::{Component, Path, PathBuf};
 use std::process::ExitCode;
 
 const USAGE: &str =
-    "Usage: charter-repo setup <directory>\n       charter-repo check <directory> [--json]";
+    "Usage: charter-repo setup <directory>\n       charter-repo check <directory> [--json]\n       charter-repo bick <workspace-or-manifest> [--json] [--enforce]";
 const TEMPLATES: &[(&str, &str)] = &[
     (
         "README.md",
@@ -511,6 +512,17 @@ fn check(root: &Path) -> Report {
 
 fn run() -> Result<u8, Box<dyn std::error::Error>> {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
+    if let [command, path, flags @ ..] = args.as_slice() {
+        if command == "bick" {
+            let json = flags.iter().filter(|flag| *flag == "--json").count();
+            let enforce = flags.iter().filter(|flag| *flag == "--enforce").count();
+            if json + enforce != flags.len() || json > 1 || enforce > 1 {
+                eprintln!("{USAGE}");
+                return Ok(2);
+            }
+            return bick::run(Path::new(path), json == 1, enforce == 1);
+        }
+    }
     match args.as_slice() {
         [flag] if flag == "--help" || flag == "-h" => {
             println!("{USAGE}");
