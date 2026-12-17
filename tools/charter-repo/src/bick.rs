@@ -59,6 +59,7 @@ struct Assignment {
     package: String,
     role: Role,
     declared: bool,
+    role_basis: &'static str,
 }
 
 #[derive(Serialize)]
@@ -91,11 +92,11 @@ struct Report {
     findings: Vec<Finding>,
 }
 
-fn inferred_role(package: &Package) -> Role {
+fn inferred_role(package: &Package) -> (Role, &'static str) {
     if package.name.ends_with("-contract") || package.name.ends_with("-contracts") {
-        Role::Contract
+        (Role::Contract, "inferred from contract name suffix")
     } else if package.name.ends_with("-kit") {
-        Role::Kit
+        (Role::Kit, "inferred from kit name suffix")
     } else if package
         .targets
         .iter()
@@ -111,9 +112,9 @@ fn inferred_role(package: &Package) -> Role {
                     .any(|kind| matches!(kind.as_str(), "lib" | "rlib"))
             }))
     {
-        Role::Binary
+        (Role::Binary, "inferred from Cargo target kinds")
     } else {
-        Role::Implementation
+        (Role::Implementation, "fallback for an unclassified package")
     }
 }
 
@@ -173,13 +174,13 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
     };
     for package in &workspace.packages {
         let configured = package.metadata.pointer("/bick/role");
-        let role = match configured {
-            Some(value) => serde_json::from_value(value.clone()).map_err(|_| {
+        let (role, role_basis) = match configured {
+            Some(value) => (serde_json::from_value(value.clone()).map_err(|_| {
                 io::Error::other(format!(
                     "{}: package.metadata.bick.role must be binary, implementation, contract, or kit",
                     package.name
                 ))
-            })?,
+            })?, "declared in package.metadata.bick.role"),
             None => {
                 report.findings.push(Finding {
                     code: "undeclared-role",
@@ -196,6 +197,7 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
             package: package.name.clone(),
             role,
             declared: configured.is_some(),
+            role_basis,
         });
     }
     let by_dir: BTreeMap<_, _> = workspace
@@ -352,12 +354,10 @@ pub(super) fn run(path: &Path, json: bool, enforce: bool) -> Result<u8, Box<dyn 
             report.rust_files_scanned
         );
         for assignment in &report.assigned {
-            let basis = if assignment.declared {
-                "declared"
-            } else {
-                "inferred"
-            };
-            println!("{}: {:?} ({basis})", assignment.package, assignment.role);
+            println!(
+                "{}: {:?} ({})",
+                assignment.package, assignment.role, assignment.role_basis
+            );
         }
         for finding in &report.findings {
             println!(
