@@ -401,3 +401,16 @@ bakeoff baseline confirms the rplan-audit to rplan-io diagnostic names the
 manifest and identifies both roles as inferred. The GRAPH candidate has four
 normal internal edges, down from five, and the specific diagnostic disappears.
 There is no change to the enforcement gate.
+
+## BICK role assignment evidence
+
+On CHARTER base c9d95e011e511db25c69523e0f9978a7088dc614, the text and
+JSON reports explain the role declaration, package-name inference,
+target-kind inference, or implementation fallback. RLINE demonstrated
+why the fallback needs to be visible: rctx-core has a generic core name
+but supplies reusable verifier primitives with no workspace dependencies.
+
+Locked offline charter-repo tests and build passed. Advisory replay on
+RLINE showed declared role evidence for rctx-core and rhist-core and
+implementation fallback evidence for rhist-io. Existing role inference
+and enforcement rules are preserved.
