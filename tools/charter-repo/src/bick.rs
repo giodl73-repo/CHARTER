@@ -50,6 +50,7 @@ struct Target {
 
 #[derive(Deserialize)]
 struct Dependency {
+    name: String,
     kind: Option<String>,
     path: Option<PathBuf>,
 }
@@ -237,14 +238,29 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
         .collect::<io::Result<_>>()?;
     let mut graph = BTreeMap::new();
     for (package, assignment) in workspace.packages.iter().zip(&mut report.assigned) {
-        let internal: BTreeSet<_> = package
-            .dependencies
-            .iter()
-            .filter(|dependency| dependency.kind.is_none())
-            .filter_map(|dependency| dependency.path.as_deref())
-            .filter_map(|path| path.canonicalize().ok())
-            .filter_map(|path| by_dir.get(&path).copied())
-            .collect();
+        let mut internal = BTreeSet::new();
+        let mut external_paths = BTreeSet::new();
+        for dependency in package.dependencies.iter().filter(|dep| dep.kind.is_none()) {
+            let Some(path) = &dependency.path else {
+                continue;
+            };
+            let path = path.canonicalize().unwrap_or_else(|_| path.clone());
+            if let Some(member) = by_dir.get(&path) {
+                internal.insert(*member);
+            } else {
+                external_paths.insert((&dependency.name, path));
+            }
+        }
+        for (name, _) in external_paths {
+            report.findings.push(Finding {
+                code: "external-path-dependency",
+                package: package.name.clone(),
+                subject: name.clone(),
+                recommendation: "Review the dependency in its owning workspace. This production path edge is outside the current workspace's role checks and chain depth.",
+                blocking: false,
+                dependency: None,
+            });
+        }
         graph.insert(
             package.name.as_str(),
             internal.iter().map(|edge| edge.0).collect(),
