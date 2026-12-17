@@ -388,3 +388,16 @@ Nine locked CLI tests passed. Comparative rebuild and output-parity
 measurements remain open.
 
 The [RPLAN audit and I/O bakeoff](../../../contracts/bick/rplan-io-boundary.md) measured one dependency removal, a smaller native rebuild, and exact native and WASM fixture parity against GRAPH 8a76321.
+
+## BICK dependency evidence
+
+On CHARTER base dc22646024ccfa7d1809167a3cfcfb317ac219e9, BICK
+reports the source manifest and both endpoints' role basis in text and JSON.
+The RPLAN bakeoff showed that forwarding two values can remove a dependency
+without adding an interface, so the recommendation now includes this case.
+
+Locked offline charter-repo tests passed. Replaying JSON against the RPLAN
+bakeoff baseline confirms the rplan-audit to rplan-io diagnostic names the
+manifest and identifies both roles as inferred. The GRAPH candidate has four
+normal internal edges, down from five, and the specific diagnostic disappears.
+There is no change to the enforcement gate.

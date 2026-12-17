@@ -68,6 +68,18 @@ struct Finding {
     subject: String,
     recommendation: &'static str,
     blocking: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    dependency: Option<DependencyEvidence>,
+}
+
+#[derive(Serialize)]
+struct DependencyEvidence {
+    source_manifest: String,
+    source_role: Role,
+    source_role_declared: bool,
+    target_package: String,
+    target_role: Role,
+    target_role_declared: bool,
 }
 
 #[derive(Serialize)]
@@ -175,6 +187,7 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
                     subject: "Cargo.toml".into(),
                     recommendation: "Review the inferred role and declare package.metadata.bick.role.",
                     blocking: true,
+                    dependency: None,
                 });
                 inferred_role(package)
             }
@@ -207,11 +220,16 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
             .map(|dependency| (&dependency.package, dependency.role, dependency.declared))
             .collect();
         report.internal_normal_edges += internal.len();
+        let source_manifest = package
+            .manifest_path
+            .strip_prefix(&report.workspace)
+            .unwrap_or(&package.manifest_path)
+            .to_string_lossy();
         for (name, role, declared) in internal {
             if !assignment.role.allows(role) {
                 let recommendation = match (assignment.role, role) {
                     (_, Role::Binary) => "Extract reusable behavior into an implementation and keep entry-point wiring in the binary.",
-                    (Role::Implementation, Role::Implementation) => "Extract the shared interface and types into a contract crate. Wire both implementations in the binary.",
+                    (Role::Implementation, Role::Implementation) => "Inspect what the caller uses. If it only reads values already available at the entry point, pass those values directly. For shared behavior, define a contract and wire both implementations in the binary.",
                     (Role::Kit, _) => "Remove workspace dependencies from the kit, or classify it as an implementation if it owns behavior.",
                     (Role::Contract, _) => "Move behavior to an implementation. Keep the contract focused on interfaces and shared types.",
                     _ => "Review the role declarations and move cross-component wiring into the binary.",
@@ -219,9 +237,27 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
                 report.findings.push(Finding {
                     code: "disallowed-dependency",
                     package: package.name.clone(),
-                    subject: format!("{:?} -> {name} ({role:?})", assignment.role),
+                    subject: format!(
+                        "{}: {:?} ({}) -> {name} ({role:?}, {})",
+                        source_manifest,
+                        assignment.role,
+                        if assignment.declared {
+                            "declared"
+                        } else {
+                            "inferred"
+                        },
+                        if declared { "declared" } else { "inferred" },
+                    ),
                     recommendation,
                     blocking: assignment.declared && declared,
+                    dependency: Some(DependencyEvidence {
+                        source_manifest: source_manifest.to_string(),
+                        source_role: assignment.role,
+                        source_role_declared: assignment.declared,
+                        target_package: name.to_string(),
+                        target_role: role,
+                        target_role_declared: declared,
+                    }),
                 });
             }
         }
@@ -255,6 +291,7 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
                     subject: relative.to_string(),
                     recommendation: "Review this source file manually for boundary declarations.",
                     blocking: false,
+                    dependency: None,
                 });
                 continue;
             };
@@ -271,6 +308,7 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
                     subject: format!("{relative}: {name}"),
                     recommendation: "If this crosses implementations or adapters, move it to a contract crate. Keep implementation-local interfaces with their owner.",
                     blocking: false,
+                    dependency: None,
                 });
             }
         }

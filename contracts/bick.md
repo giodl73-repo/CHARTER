@@ -30,7 +30,10 @@ a Cargo manifest. Run separately for each independent workspace.
 
 The report shows declared or inferred roles and counts the packages,
 internal normal dependency edges, and parsed Rust files. It identifies
-disallowed edges and suggests the design change appropriate to the edge.
+disallowed edges and includes the source manifest and the role basis for both
+endpoints. If an implementation only reads fields that the entry point already
+has, consider passing those values directly. Extract a contract when multiple
+implementations share an interface or boundary type.
 It also flags public traits and public structs with common boundary names
 such as Request, Response, Command, and Event when declared outside a
 contract. Review whether each declaration actually crosses a component
