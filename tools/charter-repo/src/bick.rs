@@ -196,6 +196,26 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
                 inferred_role(package)
             }
         };
+        let has_target = |kinds: &[&str]| {
+            package.targets.iter().any(|target| {
+                target
+                    .kind
+                    .iter()
+                    .any(|kind| kinds.contains(&kind.as_str()))
+            })
+        };
+        if has_target(&["bin"])
+            && has_target(&["lib", "rlib", "dylib", "staticlib", "cdylib", "proc-macro"])
+        {
+            report.findings.push(Finding {
+                code: "mixed-native-targets",
+                package: package.name.clone(),
+                subject: "Cargo package declares both native binary and library targets".into(),
+                recommendation: "Inspect the library's public API and callers before changing the crate role. If the library owns reusable behavior, keep it in a library crate and compose it from a binary crate.",
+                blocking: false,
+                dependency: None,
+            });
+        }
         report.assigned.push(Assignment {
             package: package.name.clone(),
             role,
