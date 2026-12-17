@@ -32,7 +32,8 @@ The report explains each role assignment in text and in the JSON
 `role_basis` field. Treat an implementation fallback as a starting point.
 For example, a reusable verifier with no internal dependencies can be a kit
 even if its existing package name ends in `-core`. Review its responsibility
-before declaring the role. The report also counts the packages,
+before declaring the role. The per-crate internal normal dependency count makes
+that part of the kit review visible. The report also counts the packages,
 internal normal dependency edges, and parsed Rust files. It identifies
 disallowed edges and includes the source manifest and the role basis for both
 endpoints. If an implementation only reads fields that the entry point already

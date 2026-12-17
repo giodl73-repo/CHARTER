@@ -60,6 +60,7 @@ struct Assignment {
     role: Role,
     declared: bool,
     role_basis: &'static str,
+    internal_normal_dependencies: usize,
 }
 
 #[derive(Serialize)]
@@ -198,6 +199,7 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
             role,
             declared: configured.is_some(),
             role_basis,
+            internal_normal_dependencies: 0,
         });
     }
     let by_dir: BTreeMap<_, _> = workspace
@@ -207,11 +209,11 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
         .map(|(package, role)| {
             Ok((
                 package.manifest_path.parent().unwrap().canonicalize()?,
-                role,
+                (package.name.as_str(), role.role, role.declared),
             ))
         })
         .collect::<io::Result<_>>()?;
-    for (package, assignment) in workspace.packages.iter().zip(&report.assigned) {
+    for (package, assignment) in workspace.packages.iter().zip(&mut report.assigned) {
         let internal: BTreeSet<_> = package
             .dependencies
             .iter()
@@ -219,8 +221,8 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
             .filter_map(|dependency| dependency.path.as_deref())
             .filter_map(|path| path.canonicalize().ok())
             .filter_map(|path| by_dir.get(&path).copied())
-            .map(|dependency| (&dependency.package, dependency.role, dependency.declared))
             .collect();
+        assignment.internal_normal_dependencies = internal.len();
         report.internal_normal_edges += internal.len();
         let source_manifest = package
             .manifest_path
@@ -355,8 +357,11 @@ pub(super) fn run(path: &Path, json: bool, enforce: bool) -> Result<u8, Box<dyn 
         );
         for assignment in &report.assigned {
             println!(
-                "{}: {:?} ({})",
-                assignment.package, assignment.role, assignment.role_basis
+                "{}: {:?} ({}), {} internal normal dependencies",
+                assignment.package,
+                assignment.role,
+                assignment.role_basis,
+                assignment.internal_normal_dependencies
             );
         }
         for finding in &report.findings {
