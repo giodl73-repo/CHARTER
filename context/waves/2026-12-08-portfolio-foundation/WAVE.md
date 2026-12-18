@@ -607,3 +607,15 @@ All 15 locked offline CLI tests passed. A standalone Cargo fixture verified
 agreement with package metadata and rejection of conflicting roles, stale
 members, and invalid schemas. The three MISER adapter roots passed enforcement
 using only role file declarations.
+
+### BICK source reference evidence
+
+BICK now lists possible source references on blocked dependency edges using
+the crate names declared in Cargo. The source scan provides advisory evidence
+and leaves the enforcement result tied to the declared dependency graph.
+
+All 16 locked offline tests passed. REEL pull request 506 still reported two
+blocking edges, with 29 matching files for reel-assets and seven for
+reel-music. The IceLines review branch still reported eight blocking edges,
+and the scan identified the icelines-data facade and both icelines-web
+references to icelines-query.
