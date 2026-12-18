@@ -44,7 +44,11 @@ struct Package {
 
 #[derive(Deserialize)]
 struct Target {
+    name: String,
     kind: Vec<String>,
+    crate_types: Vec<String>,
+    #[serde(default, rename = "required-features")]
+    required_features: Vec<String>,
     src_path: PathBuf,
 }
 
@@ -415,18 +419,7 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
         }
     }
     for package in &workspace.packages {
-        let has_target = |kinds: &[&str]| {
-            package.targets.iter().any(|target| {
-                target
-                    .kind
-                    .iter()
-                    .any(|kind| kinds.contains(&kind.as_str()))
-            })
-        };
-        if has_target(&["bin"])
-            && has_target(&["lib", "rlib", "dylib", "staticlib", "cdylib", "proc-macro"])
-        {
-            let (subject, recommendation) = mixed_target_evidence(&package.name, &graph);
+        if let Some((subject, recommendation)) = mixed_target_evidence(package, &graph) {
             report.findings.push(Finding {
                 code: "mixed-native-targets",
                 package: package.name.clone(),
@@ -442,29 +435,62 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
 }
 
 fn mixed_target_evidence(
-    package: &str,
+    package: &Package,
     graph: &BTreeMap<&str, Vec<&str>>,
-) -> (String, &'static str) {
+) -> Option<(String, &'static str)> {
+    let mut binaries = BTreeSet::new();
+    let mut libraries = BTreeSet::new();
+    for target in &package.targets {
+        if target.kind.iter().any(|kind| kind == "bin") {
+            let label = if target.required_features.is_empty() {
+                target.name.clone()
+            } else {
+                format!(
+                    "{} (requires {})",
+                    target.name,
+                    target.required_features.join(", ")
+                )
+            };
+            binaries.insert(label);
+        } else if target.kind.iter().any(|kind| {
+            matches!(
+                kind.as_str(),
+                "lib" | "rlib" | "dylib" | "staticlib" | "cdylib" | "proc-macro"
+            )
+        }) {
+            libraries.insert(format!(
+                "{} ({})",
+                target.name,
+                target.crate_types.join(", ")
+            ));
+        }
+    }
+    if binaries.is_empty() || libraries.is_empty() {
+        return None;
+    }
+
+    let package = package.name.as_str();
     let consumers: Vec<_> = graph
         .iter()
         .filter(|(source, targets)| **source != package && targets.contains(&package))
         .map(|(&source, _)| source)
         .collect();
-    let targets = "Cargo package declares both native binary and library targets";
-    if consumers.is_empty() {
+    let targets = format!(
+        "Cargo binaries: {}; libraries: {}",
+        binaries.into_iter().collect::<Vec<_>>().join(", "),
+        libraries.into_iter().collect::<Vec<_>>().join(", ")
+    );
+    Some(if consumers.is_empty() {
         (
             format!("{targets}; no workspace production package declares a dependency on it"),
             "Review published and cross-workspace callers. If the library only supports its colocated entry point and tests, keep the wiring local.",
         )
     } else {
         (
-            format!(
-                "{targets}; workspace production dependents: {}",
-                consumers.join(", ")
-            ),
+            format!("{targets}; workspace production dependents: {}", consumers.join(", ")),
             "Inspect the named callers. Give reusable APIs a library owner and compose that library from the entry point.",
         )
-    }
+    })
 }
 
 fn longest_chain<'a>(graph: &BTreeMap<&'a str, Vec<&'a str>>) -> Option<usize> {
@@ -630,13 +656,34 @@ mod tests {
             ("terminal", vec!["cli"]),
             ("web", vec!["cli"]),
         ]);
-        let (subject, recommendation) = mixed_target_evidence("cli", &graph);
+        let mut package: Package = serde_json::from_value(serde_json::json!({
+            "name": "cli",
+            "manifest_path": "Cargo.toml",
+            "metadata": {},
+            "dependencies": [],
+            "targets": [
+                { "name": "validate", "kind": ["bin"], "crate_types": ["bin"],
+                  "required-features": ["validator"], "src_path": "src/bin/validate.rs" },
+                { "name": "cli_lib", "kind": ["rlib", "cdylib"], "crate_types": ["rlib", "cdylib"],
+                  "src_path": "src/lib.rs" },
+                { "name": "control", "kind": ["example"], "crate_types": ["bin"],
+                  "src_path": "examples/control.rs" }
+            ],
+        }))
+        .unwrap();
+        let (subject, recommendation) = mixed_target_evidence(&package, &graph).unwrap();
+        assert!(subject.contains("Cargo binaries: validate (requires validator)"));
+        assert!(subject.contains("libraries: cli_lib (rlib, cdylib)"));
+        assert!(!subject.contains("control"));
         assert!(subject.ends_with("workspace production dependents: terminal, web"));
         assert!(recommendation.contains("named callers"));
 
-        let (subject, recommendation) = mixed_target_evidence("isolated", &graph);
+        package.name = "isolated".into();
+        let (subject, recommendation) = mixed_target_evidence(&package, &graph).unwrap();
         assert!(subject.contains("no workspace production package"));
         assert!(recommendation.contains("cross-workspace callers"));
+        package.targets.remove(0);
+        assert!(mixed_target_evidence(&package, &graph).is_none());
     }
 
     #[test]

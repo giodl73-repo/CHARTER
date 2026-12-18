@@ -47,8 +47,9 @@ unused declarations and move test- or example-only dependencies to
 dev-dependencies. If an implementation only reads fields that the entry point already
 has, consider passing those values directly. Extract a contract when multiple
 implementations share an interface or boundary type. Check whether a public trait or function already exposes the dependency type. Inventory callers and preserve its API or record an explicit migration.
-Packages with both native executable and library targets receive an advisory
-that names workspace packages declaring a normal dependency on them. Review
+Packages with both Cargo binary and library targets receive an advisory. It
+lists target names, required binary features, library crate types, and workspace
+packages declaring a normal dependency on them. Review
 those callers and check published or cross-workspace usage before deciding
 where the library API belongs. A WASM library with multiple crate types alone does not trigger it.
 It also flags public traits and public structs with common boundary names

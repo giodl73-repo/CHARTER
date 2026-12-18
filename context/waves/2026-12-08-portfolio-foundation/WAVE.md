@@ -506,3 +506,16 @@ Locked offline charter-repo tests and build passed. A Cargo control
 reported one blocking edge for an optional alias declared under both
 Unix and Windows, with both selectors visible in text and JSON. A
 DRAIN replay reported the unconditional drain-corpus declaration.
+
+## BICK target evidence for mixed packages
+
+On CHARTER base 6173ff1a, the advisory identifies Cargo binary and library
+targets by name, reports required binary features and library crate types,
+and retains workspace production consumers. Example targets do not count
+as binaries.
+
+Locked offline charter-repo tests and build passed. TAXLANE identifies
+validate-baseline separately from its WASM library, ICELINES identifies its
+native command and same-package Rust library, and METIS identifies its
+parity command alongside the browser library. The advisory remains
+non-blocking in all three replays.
