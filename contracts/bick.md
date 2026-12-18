@@ -151,3 +151,9 @@ matches a Cargo dependency name or alias. JSON lists these under
 `dependency.possible_public_reexports`. Review the matched source and downstream
 callers before removing an import path. The scan uses Rust syntax and Cargo
 names, so confirm name resolution and feature activation during review.
+
+The per-file `dependency.possible_reexport_only_references` list identifies
+files where every detected production reference to the edge comes from a
+public re-export. Explicitly test-gated uses can coexist in those files.
+This list is advisory. Check other matching files and downstream consumers
+before moving the re-export or removing the dependency.
