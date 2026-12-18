@@ -63,10 +63,10 @@ def main():
      archive.write(path,name)
  else:run('git','archive','--format=zip','--output='+str(output/'source.zip'),'HEAD')
  with zipfile.ZipFile(output/'source.zip') as archive:
-  for name in ('web/adapter/src/lib.rs','crates/rune-core/src/lib.rs','crates/rune-adapters/src/lib.rs','web/adapter/Cargo.lock','Cargo.lock','BUILD.md'):
+  for name in ('web/adapter/src/lib.rs','crates/rune-core/src/lib.rs','crates/rune-adapters/src/lib.rs','crates/rune-adapters/src/replay.rs','web/adapter/Cargo.lock','Cargo.lock','BUILD.md'):
    expected=(ROOT/name).read_bytes() if dirty else subprocess.check_output(['git','show',commit+':'+name],cwd=ROOT)
    if archive.read(name)!=expected:raise ValueError('Source ZIP differs from build source: '+name)
- for name in ('web/adapter/src/lib.rs','crates/rune-core/src/lib.rs','crates/rune-adapters/src/lib.rs','web/adapter/Cargo.lock','Cargo.lock'):
+ for name in ('web/adapter/src/lib.rs','crates/rune-core/src/lib.rs','crates/rune-adapters/src/lib.rs','crates/rune-adapters/src/replay.rs','web/adapter/Cargo.lock','Cargo.lock'):
   dest=output/'source'/name;dest.parent.mkdir(parents=True,exist_ok=True)
   dest.write_bytes((ROOT/name).read_bytes() if dirty else subprocess.check_output(['git','show',commit+':'+name],cwd=ROOT))
  provenance={'schema':'rune.pages-build.v1','commit':commit,'dirty':dirty,'source':'https://github.com/giodl73-repo/RUNE',

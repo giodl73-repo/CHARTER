@@ -13,11 +13,8 @@ path = "src/main.rs"
 [features]
 wasm = ["dep:wasm-bindgen"]
 [dependencies]
-rune-core = { path = "../../crates/rune-core" }
 rune-adapters = { path = "../../crates/rune-adapters" }
-serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["arbitrary_precision"] }
-serde_ignored = "0.1"
 wasm-bindgen = { version = "=0.2.127", optional = true }
 
 [package.metadata.bick]

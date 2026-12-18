@@ -7,7 +7,7 @@ license = "MIT"
 
 [dependencies]
 scenarium = { path = "../../projects/scenarium" }
-rune-web = { path = "../../projects/rune/web/adapter" }
+rune-adapters = { path = "../../projects/rune/crates/rune-adapters" }
 vtrace = { path = "../../projects/vtrace" }
 pitfall-core = { path = "../../projects/pitfall/crates/pitfall-core" }
 serde = { version = "1", features = ["derive"] }
