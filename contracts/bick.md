@@ -19,6 +19,22 @@ The role model and adoption approach draw on Bas Brekelmans's account of
 [shaping the Copilot Cowork workspace](https://commandline.microsoft.com/how-we-built-copilot-cowork-python-to-rust-migration/#lesson-5-shape-the-codebase-for-parallel-work).
 The reported maximum depth of three was a project-specific gate.
 
+## Roles for frozen workspace members
+
+Prefer declaring roles in the package manifest. When an imported or frozen
+member manifest has to remain byte-identical, declare its role by Cargo
+package name in the owning workspace manifest.
+
+```toml
+[workspace.metadata.bick.roles]
+frozen-kernel = "kit"
+```
+
+BICK reports the workspace declaration as the role source and applies the
+same dependency rules. Names must resolve to workspace members. If the
+member also declares a role, both declarations must agree. Separate Cargo
+workspaces need their own declarations.
+
 ## Run the review
 
 Install the CLI from the CHARTER root, then pass a workspace directory or
