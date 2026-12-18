@@ -630,3 +630,17 @@ All 17 locked offline CLI tests passed. A local Cargo fixture verified that
 an aliased dependency is reported as test-only when every detected reference
 is gated, and that a production use clears the classification while the
 declared edge continues to fail enforcement.
+
+### BICK re-export-only source evidence
+
+On CHARTER base d99ded39, BICK now distinguishes files whose detected
+production references to a blocked edge consist of public re-exports.
+This provides evidence for reviewing compatibility import paths and retains
+the existing enforcement result.
+
+All 18 CLI tests passed with locked offline Cargo. A local Cargo fixture
+confirmed that a renamed dependency with public re-exports and test-only
+uses receives the classification, while direct runtime use, restricted
+visibility, and test-only files do not. A replay on IceLines 700db682
+identified icelines-data/src/lib.rs and retained six blocking findings.
+Hosted checks are pending.
