@@ -493,3 +493,16 @@ for rcount-io. At de7e5cd2 it showed one normal dependency and rcount-core
 as a dev dependency. A two-crate Cargo control reported dev and build
 declarations without a blocking finding. Adding the same edge as a
 normal dependency failed enforcement.
+
+## BICK dependency declaration evidence
+
+On CHARTER base e68f53cc, each disallowed workspace dependency lists
+its Cargo manifest keys, target selectors, and optionality. The
+combined graph still counts each dependent and dependency pair once.
+The recommendation asks reviewers to verify usage before moving code,
+as the NETWORK graph cleanups found unused declarations.
+
+Locked offline charter-repo tests and build passed. A Cargo control
+reported one blocking edge for an optional alias declared under both
+Unix and Windows, with both selectors visible in text and JSON. A
+DRAIN replay reported the unconditional drain-corpus declaration.

@@ -54,6 +54,10 @@ struct Dependency {
     kind: Option<String>,
     path: Option<PathBuf>,
     source: Option<String>,
+    rename: Option<String>,
+    target: Option<String>,
+    #[serde(default)]
+    optional: bool,
 }
 
 #[derive(Serialize)]
@@ -86,6 +90,14 @@ struct DependencyEvidence {
     target_package: String,
     target_role: Role,
     target_role_declared: bool,
+    declarations: BTreeSet<DependencyDeclaration>,
+}
+
+#[derive(Serialize, PartialEq, Eq, PartialOrd, Ord)]
+struct DependencyDeclaration {
+    manifest_key: String,
+    target: Option<String>,
+    optional: bool,
 }
 
 #[derive(Serialize)]
@@ -223,7 +235,7 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
         .collect::<io::Result<_>>()?;
     let mut graph = BTreeMap::new();
     for (package, assignment) in workspace.packages.iter().zip(&mut report.assigned) {
-        let mut internal = BTreeSet::new();
+        let mut internal = BTreeMap::<_, BTreeSet<_>>::new();
         let mut external_paths = BTreeSet::new();
         let mut external_git = BTreeSet::new();
         for dependency in &package.dependencies {
@@ -243,7 +255,18 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
             if let Some(member) = by_dir.get(&path) {
                 match kind {
                     None => {
-                        internal.insert(*member);
+                        internal
+                            .entry(*member)
+                            .or_default()
+                            .insert(DependencyDeclaration {
+                                manifest_key: dependency
+                                    .rename
+                                    .as_ref()
+                                    .unwrap_or(&dependency.name)
+                                    .clone(),
+                                target: dependency.target.clone(),
+                                optional: dependency.optional,
+                            });
                     }
                     Some("dev") => {
                         assignment
@@ -283,7 +306,7 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
         }
         graph.insert(
             package.name.as_str(),
-            internal.iter().map(|edge| edge.0).collect(),
+            internal.keys().map(|edge| edge.0).collect(),
         );
         assignment.internal_normal_dependencies = internal.len();
         report.internal_normal_edges += internal.len();
@@ -292,14 +315,14 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
             .strip_prefix(&report.workspace)
             .unwrap_or(&package.manifest_path)
             .to_string_lossy();
-        for (name, role, declared) in internal {
+        for ((name, role, declared), declarations) in internal {
             if !assignment.role.allows(role) {
                 let recommendation = match (assignment.role, role) {
                     (_, Role::Binary) => {
                         "Extract reusable behavior into an implementation and keep entry-point wiring in the binary."
                     }
                     (Role::Implementation, Role::Implementation) => {
-                        "Inspect what the caller uses. If it only reads values already available at the entry point, pass those values directly. Check public signatures before narrowing the input. For shared data types, consider moving ownership to their shared crate and re-exporting them from the original API. For shared behavior, define a contract and wire both implementations in the binary."
+                        "Check source, enabled features, and targets before refactoring. Remove an unused declaration or move test- and example-only use to dev-dependencies. If the caller only reads values already available at the entry point, pass those values directly. Check public signatures before narrowing the input. For shared data types, consider moving ownership to their shared crate and re-exporting them from the original API. For shared behavior, define a contract and wire both implementations in the binary."
                     }
                     (Role::Kit, _) => {
                         "Remove workspace dependencies from the kit, or classify it as an implementation if it owns behavior."
@@ -334,6 +357,7 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
                         target_package: name.to_string(),
                         target_role: role,
                         target_role_declared: declared,
+                        declarations,
                     }),
                 });
             }
@@ -540,9 +564,24 @@ pub(super) fn run(path: &Path, json: bool, enforce: bool) -> Result<u8, Box<dyn 
         }
         for finding in &report.findings {
             println!(
-                "[{}] {}: {}\n  {}",
-                finding.code, finding.package, finding.subject, finding.recommendation
+                "[{}] {}: {}",
+                finding.code, finding.package, finding.subject
             );
+            if let Some(dependency) = &finding.dependency {
+                for declaration in &dependency.declarations {
+                    println!(
+                        "  Declaration: {} ({}, {})",
+                        declaration.manifest_key,
+                        declaration.target.as_deref().unwrap_or("all targets"),
+                        if declaration.optional {
+                            "optional"
+                        } else {
+                            "required"
+                        },
+                    );
+                }
+            }
+            println!("  {}", finding.recommendation);
         }
     }
     Ok(u8::from(

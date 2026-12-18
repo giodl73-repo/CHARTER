@@ -40,7 +40,11 @@ A cycle in combined declarations can span incompatible targets or features.
 In that case the chain is undefined (JSON null). The metric is advisory,
 and a Cargo build trace provides evidence for a particular target and features. It identifies
 disallowed edges and includes the source manifest and the role basis for both
-endpoints. If an implementation only reads fields that the entry point already
+endpoints. Each disallowed pair also lists its normal declarations, including
+manifest keys for renamed dependencies, target conditions and optionality.
+Check whether any supported target or feature uses the dependency. Remove
+unused declarations and move test- or example-only dependencies to
+dev-dependencies. If an implementation only reads fields that the entry point already
 has, consider passing those values directly. Extract a contract when multiple
 implementations share an interface or boundary type. Check whether a public trait or function already exposes the dependency type. Inventory callers and preserve its API or record an explicit migration.
 Packages with both native executable and library targets receive an advisory
