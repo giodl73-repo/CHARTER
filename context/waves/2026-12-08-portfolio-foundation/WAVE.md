@@ -748,3 +748,17 @@ event detection to public enums. The locked offline charter-repo suite
 passed 20 tests. A scan of REEL 5a7c4aa reported the public QuietEvent
 enum in reel-assets, and a scan of REEL 5ddb3ab no longer reported it
 after the type moved into reel-job-contract. Hosted checks are pending.
+
+### BICK production re-export evidence
+
+From CHARTER e09c0f38, use the test-aware Rust visitor for both reference
+and public re-export evidence. The JSON report identifies files with
+other production uses directly. The 20 locked offline charter-repo
+tests passed, including coverage for grouped uses, inline modules,
+public extern declarations, and explicitly test-gated exports.
+
+On IceLines 75243d3f, the fetch-to-sources edge has 10 files with only
+detected production re-exports and 20 with other possible production
+uses. On REEL f850f994, the asset edge has 24 files with other possible
+production uses and three classified as test-only. The classifications
+report syntactic evidence. Dependency enforcement is unchanged.

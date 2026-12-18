@@ -111,6 +111,8 @@ struct DependencyEvidence {
     possible_test_only_references: BTreeSet<String>,
     #[serde(skip_serializing_if = "BTreeSet::is_empty")]
     possible_reexport_only_references: BTreeSet<String>,
+    #[serde(skip_serializing_if = "BTreeSet::is_empty")]
+    possible_other_production_references: BTreeSet<String>,
 }
 
 #[derive(Serialize, PartialEq, Eq, PartialOrd, Ord)]
@@ -260,27 +262,12 @@ fn use_tree_roots(tree: &syn::UseTree, roots: &mut BTreeSet<String>) {
     }
 }
 
-fn public_use_roots(items: &[syn::Item], roots: &mut BTreeSet<String>) {
-    for item in items {
-        match item {
-            syn::Item::Use(item) if matches!(item.vis, syn::Visibility::Public(_)) => {
-                use_tree_roots(&item.tree, roots);
-            }
-            syn::Item::Mod(module) => {
-                if let Some((_, items)) = &module.content {
-                    public_use_roots(items, roots);
-                }
-            }
-            _ => {}
-        }
-    }
-}
-
 #[derive(Default)]
 struct SourceReferences {
     all: BTreeSet<String>,
     production_candidates: BTreeSet<String>,
     other_production_candidates: BTreeSet<String>,
+    production_reexports: BTreeSet<String>,
     in_test: bool,
 }
 
@@ -299,7 +286,9 @@ impl SourceReferences {
 
     fn record(&mut self, name: String, public_reexport: bool) {
         if !self.in_test {
-            if !public_reexport {
+            if public_reexport {
+                self.production_reexports.insert(name.clone());
+            } else {
                 self.other_production_candidates.insert(name.clone());
             }
             self.production_candidates.insert(name.clone());
@@ -771,6 +760,7 @@ fn analyze(
                         possible_binary_root_references: BTreeSet::new(),
                         possible_test_only_references: BTreeSet::new(),
                         possible_reexport_only_references: BTreeSet::new(),
+                        possible_other_production_references: BTreeSet::new(),
                     }),
                 });
             }
@@ -812,8 +802,6 @@ fn analyze(
             };
             report.rust_files_scanned += 1;
             if edge_findings_start != edge_findings_end {
-                let mut roots = BTreeSet::new();
-                public_use_roots(&file.items, &mut roots);
                 let mut references = SourceReferences::default();
                 syn::visit::Visit::visit_file(&mut references, &file);
                 let is_binary_root = package.targets.iter().any(|target| {
@@ -828,16 +816,19 @@ fn analyze(
                             .iter()
                             .map(|declaration| declaration.manifest_key.replace('-', "_"))
                     };
-                    if aliases().any(|name| roots.contains(&name)) {
+                    if aliases().any(|name| references.production_reexports.contains(&name)) {
                         edge.possible_public_reexports.insert(relative.to_string());
                     }
                     if aliases().any(|name| references.all.contains(&name)) {
                         if !aliases().any(|name| references.production_candidates.contains(&name)) {
                             edge.possible_test_only_references
                                 .insert(relative.to_string());
-                        } else if !aliases()
+                        } else if aliases()
                             .any(|name| references.other_production_candidates.contains(&name))
                         {
+                            edge.possible_other_production_references
+                                .insert(relative.to_string());
+                        } else {
                             edge.possible_reexport_only_references
                                 .insert(relative.to_string());
                         }
@@ -1408,7 +1399,7 @@ fn print_report(report: &Report) {
                         "      Possible re-export-only production reference: {path}{target_note}"
                     );
                 } else {
-                    println!("      Possible source reference: {path}{target_note}");
+                    println!("      Possible production reference beyond re-exports: {path}{target_note}");
                 }
             }
             if !dependency.possible_public_reexports.is_empty() {
@@ -1428,15 +1419,25 @@ mod tests {
     #[test]
     fn collects_public_import_roots_in_groups_and_inline_modules() {
         let file = syn::parse_file(
-            "pub use {renamed::Thing, other::{Thing, Item}};              mod nested { pub use ::third::Kind as Alias; }              pub(crate) use restricted::Type; use private::Type;",
+            r#"
+            pub use {renamed::Thing, other::{Thing, Item}};
+            mod nested { pub use ::third::Kind as Alias; }
+            pub(crate) use restricted::Type;
+            use private::Type;
+            pub extern crate exposed as compatibility;
+            #[cfg(test)] pub use fixture::OnlyForTests;
+            #[cfg(test)] mod fixtures { pub use nested_fixture::OnlyForTests; }
+            "#,
         )
         .unwrap();
-        let mut roots = BTreeSet::new();
-        public_use_roots(&file.items, &mut roots);
+        let mut references = SourceReferences::default();
+        syn::visit::Visit::visit_file(&mut references, &file);
         assert_eq!(
-            roots,
-            BTreeSet::from(["other".into(), "renamed".into(), "third".into()])
+            references.production_reexports,
+            BTreeSet::from(["exposed".into(), "other".into(), "renamed".into(), "third".into()])
         );
+        assert!(references.all.contains("fixture"));
+        assert!(references.all.contains("nested_fixture"));
     }
 
     use super::*;
