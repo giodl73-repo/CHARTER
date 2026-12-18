@@ -726,3 +726,17 @@ the release pin. The Pages guard now selects exact candidate tree
 3d0c9c80 for the existing full qualification and replay path. The
 website links to the relocated replay source, and the source preview
 and archive checks verify that file alongside the existing downloads.
+
+### BICK binary target root evidence
+
+Possible production references in Cargo binary target roots now carry
+their own evidence. Exact root paths come from Cargo metadata. Source
+modules, tests, and re-export evidence retain their existing labels.
+
+All 19 locked offline tests passed. A fixture with a custom binary root,
+a renamed dependency, a test-only reference, and a library re-export
+confirmed that the root evidence includes only the production binary
+reference. On REEL 70a75572, the music edge includes src/main.rs, while
+the asset edge points to ordinary source files. On TIG c0c87488, five
+binary roots reference model and eight reference store. Those edges
+also have references outside binary roots.

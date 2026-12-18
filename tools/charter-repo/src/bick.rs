@@ -104,6 +104,8 @@ struct DependencyEvidence {
     #[serde(skip_serializing_if = "BTreeSet::is_empty")]
     possible_source_references: BTreeSet<String>,
     #[serde(skip_serializing_if = "BTreeSet::is_empty")]
+    possible_binary_root_references: BTreeSet<String>,
+    #[serde(skip_serializing_if = "BTreeSet::is_empty")]
     possible_test_only_references: BTreeSet<String>,
     #[serde(skip_serializing_if = "BTreeSet::is_empty")]
     possible_reexport_only_references: BTreeSet<String>,
@@ -700,6 +702,7 @@ fn analyze(
                         target_internal_normal_dependencies: Vec::new(),
                         possible_public_reexports: BTreeSet::new(),
                         possible_source_references: BTreeSet::new(),
+                        possible_binary_root_references: BTreeSet::new(),
                         possible_test_only_references: BTreeSet::new(),
                         possible_reexport_only_references: BTreeSet::new(),
                     }),
@@ -747,6 +750,9 @@ fn analyze(
                 public_use_roots(&file.items, &mut roots);
                 let mut references = SourceReferences::default();
                 syn::visit::Visit::visit_file(&mut references, &file);
+                let is_binary_root = package.targets.iter().any(|target| {
+                    target.src_path == path && target.kind.iter().any(|kind| kind == "bin")
+                });
                 for finding in &mut report.findings[edge_findings_start..edge_findings_end] {
                     let Some(edge) = &mut finding.dependency else {
                         continue;
@@ -767,6 +773,13 @@ fn analyze(
                             .any(|name| references.other_production_candidates.contains(&name))
                         {
                             edge.possible_reexport_only_references
+                                .insert(relative.to_string());
+                        }
+                        if is_binary_root
+                            && aliases()
+                                .any(|name| references.production_candidates.contains(&name))
+                        {
+                            edge.possible_binary_root_references
                                 .insert(relative.to_string());
                         }
                         edge.possible_source_references.insert(relative.to_string());
@@ -1295,12 +1308,19 @@ fn print_report(report: &Report) {
                 );
             }
             for path in &dependency.possible_source_references {
+                let target_note = if dependency.possible_binary_root_references.contains(path) {
+                    " (Cargo binary entry point)"
+                } else {
+                    ""
+                };
                 if dependency.possible_test_only_references.contains(path) {
                     println!("      Possible test-only source reference: {path}");
                 } else if dependency.possible_reexport_only_references.contains(path) {
-                    println!("      Possible re-export-only production reference: {path}");
+                    println!(
+                        "      Possible re-export-only production reference: {path}{target_note}"
+                    );
                 } else {
-                    println!("      Possible source reference: {path}");
+                    println!("      Possible source reference: {path}{target_note}");
                 }
             }
             if !dependency.possible_public_reexports.is_empty() {
