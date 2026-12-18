@@ -619,3 +619,14 @@ blocking edges, with 29 matching files for reel-assets and seven for
 reel-music. The IceLines review branch still reported eight blocking edges,
 and the scan identified the icelines-data facade and both icelines-web
 references to icelines-query.
+
+### BICK test-only source evidence
+
+BICK now calls out files where its only detected references to a blocked
+crate are in explicit cfg(test) scopes. The existing full reference list and
+enforcement behavior retain their meaning.
+
+All 17 locked offline CLI tests passed. A local Cargo fixture verified that
+an aliased dependency is reported as test-only when every detected reference
+is gated, and that a production use clears the classification while the
+declared edge continues to fail enforcement.

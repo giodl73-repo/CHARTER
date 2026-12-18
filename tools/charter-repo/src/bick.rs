@@ -101,6 +101,8 @@ struct DependencyEvidence {
     possible_public_reexports: BTreeSet<String>,
     #[serde(skip_serializing_if = "BTreeSet::is_empty")]
     possible_source_references: BTreeSet<String>,
+    #[serde(skip_serializing_if = "BTreeSet::is_empty")]
+    possible_test_only_references: BTreeSet<String>,
 }
 
 #[derive(Serialize, PartialEq, Eq, PartialOrd, Ord)]
@@ -210,20 +212,71 @@ fn public_use_roots(items: &[syn::Item], roots: &mut BTreeSet<String>) {
 }
 
 #[derive(Default)]
-struct SourceReferences(BTreeSet<String>);
+struct SourceReferences {
+    all: BTreeSet<String>,
+    production_candidates: BTreeSet<String>,
+    in_test: bool,
+}
+
+impl SourceReferences {
+    fn with_test_scope(&mut self, attrs: &[syn::Attribute], visit: impl FnOnce(&mut Self)) {
+        let previous = self.in_test;
+        self.in_test |= attrs.iter().any(|attr| {
+            attr.path().is_ident("cfg")
+                && attr
+                    .parse_args::<syn::Ident>()
+                    .is_ok_and(|flag| flag == "test")
+        });
+        visit(self);
+        self.in_test = previous;
+    }
+
+    fn record(&mut self, name: String) {
+        if !self.in_test {
+            self.production_candidates.insert(name.clone());
+        }
+        self.all.insert(name);
+    }
+}
 
 impl<'ast> syn::visit::Visit<'ast> for SourceReferences {
+    fn visit_file(&mut self, file: &'ast syn::File) {
+        self.with_test_scope(&file.attrs, |references| {
+            syn::visit::visit_file(references, file)
+        });
+    }
+
+    fn visit_item_mod(&mut self, item: &'ast syn::ItemMod) {
+        self.with_test_scope(&item.attrs, |references| {
+            syn::visit::visit_item_mod(references, item)
+        });
+    }
+
+    fn visit_item_fn(&mut self, item: &'ast syn::ItemFn) {
+        self.with_test_scope(&item.attrs, |references| {
+            syn::visit::visit_item_fn(references, item)
+        });
+    }
+
     fn visit_item_use(&mut self, item: &'ast syn::ItemUse) {
-        use_tree_roots(&item.tree, &mut self.0);
+        self.with_test_scope(&item.attrs, |references| {
+            let mut names = BTreeSet::new();
+            use_tree_roots(&item.tree, &mut names);
+            for name in names {
+                references.record(name);
+            }
+        });
     }
 
     fn visit_item_extern_crate(&mut self, item: &'ast syn::ItemExternCrate) {
-        self.0.insert(item.ident.to_string());
+        self.with_test_scope(&item.attrs, |references| {
+            references.record(item.ident.to_string())
+        });
     }
 
     fn visit_path(&mut self, path: &'ast syn::Path) {
         if path.segments.len() > 1 {
-            self.0.insert(path.segments[0].ident.to_string());
+            self.record(path.segments[0].ident.to_string());
         }
         syn::visit::visit_path(self, path);
     }
@@ -553,6 +606,7 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
                         declarations,
                         possible_public_reexports: BTreeSet::new(),
                         possible_source_references: BTreeSet::new(),
+                        possible_test_only_references: BTreeSet::new(),
                     }),
                 });
             }
@@ -602,14 +656,20 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
                     let Some(edge) = &mut finding.dependency else {
                         continue;
                     };
-                    for declaration in &edge.declarations {
-                        let crate_name = declaration.manifest_key.replace('-', "_");
-                        if roots.contains(&crate_name) {
-                            edge.possible_public_reexports.insert(relative.to_string());
+                    let aliases = || {
+                        edge.declarations
+                            .iter()
+                            .map(|declaration| declaration.manifest_key.replace('-', "_"))
+                    };
+                    if aliases().any(|name| roots.contains(&name)) {
+                        edge.possible_public_reexports.insert(relative.to_string());
+                    }
+                    if aliases().any(|name| references.all.contains(&name)) {
+                        if !aliases().any(|name| references.production_candidates.contains(&name)) {
+                            edge.possible_test_only_references
+                                .insert(relative.to_string());
                         }
-                        if references.0.contains(&crate_name) {
-                            edge.possible_source_references.insert(relative.to_string());
-                        }
+                        edge.possible_source_references.insert(relative.to_string());
                     }
                 }
             }
@@ -854,7 +914,11 @@ pub(super) fn run(path: &Path, json: bool, enforce: bool) -> Result<u8, Box<dyn 
             }
             if let Some(dependency) = &finding.dependency {
                 for path in &dependency.possible_source_references {
-                    println!("      Possible source reference: {path}");
+                    if dependency.possible_test_only_references.contains(path) {
+                        println!("      Possible test-only source reference: {path}");
+                    } else {
+                        println!("      Possible source reference: {path}");
+                    }
                 }
                 if !dependency.possible_public_reexports.is_empty() {
                     for path in &dependency.possible_public_reexports {
@@ -954,9 +1018,33 @@ mod tests {
             "called_peer",
             "generic_peer",
         ] {
-            assert!(references.0.contains(name), "{name}");
+            assert!(references.all.contains(name), "{name}");
         }
-        assert!(!references.0.contains("bare_peer"));
+        assert!(!references.all.contains("bare_peer"));
+    }
+
+    #[test]
+    fn separates_explicit_test_scopes_from_other_source_matches() {
+        let file = syn::parse_file(
+            r#"#[cfg(test)] mod tests {
+                 use test_import::Item;
+                 fn check() { test_call::run(); mixed::run(); }
+             }
+             #[cfg(test)] fn outside_module() { isolated::run(); }
+             #[cfg(test)] use test_alias::Value;
+             #[cfg(any(test, feature = "tools"))] use optional_tool::Value;
+             fn run() { mixed::run(); }"#,
+        )
+        .unwrap();
+        let mut references = SourceReferences::default();
+        syn::visit::Visit::visit_file(&mut references, &file);
+        for name in ["test_import", "test_call", "isolated", "test_alias"] {
+            assert!(references.all.contains(name), "{name}");
+            assert!(!references.production_candidates.contains(name), "{name}");
+        }
+        for name in ["mixed", "optional_tool"] {
+            assert!(references.production_candidates.contains(name), "{name}");
+        }
     }
 
     #[test]
