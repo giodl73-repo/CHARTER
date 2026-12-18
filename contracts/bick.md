@@ -245,3 +245,8 @@ before moving the re-export or removing the dependency.
 The `dependency.possible_other_production_references` list identifies files
 with a detected production use beyond the public re-exports. This includes
 files with both a compatibility import and a runtime call.
+
+Test-only evidence includes references inside ordinary `#[test]` functions
+and items with a `cfg` predicate that requires `test` in every enabled
+configuration. For example, `all(test, windows)` qualifies, while
+`any(test, feature = "tools")` can also enable production references.
