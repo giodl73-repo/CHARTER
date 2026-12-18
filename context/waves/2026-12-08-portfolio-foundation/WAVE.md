@@ -548,3 +548,15 @@ does not add that package to the workspace dependency graph.
 
 The locked offline build and all five BICK tests passed. A JSON replay
 against the MDKIT CLI reported projects/proof/Cargo.toml as the destination.
+
+## BICK binary role and runtime targets
+
+On CHARTER base 3c1ce558, a declared binary role now receives an advisory
+if Cargo reports neither a binary nor a cdylib. The report names the
+manifest and asks reviewers to identify how the package enters at runtime.
+The finding does not change enforcement.
+
+The locked offline build and five BICK tests passed. A library with an
+example produced one advisory, and adding a feature-gated binary removed
+it. MDKIT CLI and the RCOUNT browser workspace passed enforcement without
+the advisory.

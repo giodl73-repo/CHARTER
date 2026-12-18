@@ -54,6 +54,10 @@ lists target names, required binary features, library crate types, and workspace
 packages declaring a normal dependency on them. Review
 those callers and check published or cross-workspace usage before deciding
 where the library API belongs. A WASM library with multiple crate types alone does not trigger it.
+A binary role without a Cargo binary or cdylib target receives an advisory.
+Review the entry point, including whether a host supplies it. Cargo examples
+do not count as runtime entry points.
+
 It also flags public traits and public structs with common boundary names
 such as Request, Response, Command, and Event when declared outside a
 contract. Review whether each declaration actually crosses a component
