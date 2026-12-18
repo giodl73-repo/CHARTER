@@ -538,3 +538,13 @@ Both depth and path remain undefined when the combined graph has a cycle.
 The locked offline build and all five BICK tests passed. On ICELINES
 617ea522 the report showed six packages from CLI through the source
 contract. Cargo metadata confirmed all five adjacent normal dependencies.
+
+## BICK external path manifest evidence
+
+On base 9005f064, the external path advisory for MDKIT named PROOF
+without locating its independently audited workspace. The advisory now
+includes the manifest path reported by Cargo. It remains advisory and
+does not add that package to the workspace dependency graph.
+
+The locked offline build and all five BICK tests passed. A JSON replay
+against the MDKIT CLI reported projects/proof/Cargo.toml as the destination.

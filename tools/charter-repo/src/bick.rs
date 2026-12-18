@@ -262,8 +262,8 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
                 }
                 continue;
             };
-            let path = path.canonicalize().unwrap_or_else(|_| path.clone());
-            if let Some(member) = by_dir.get(&path) {
+            let canonical_path = path.canonicalize().unwrap_or_else(|_| path.clone());
+            if let Some(member) = by_dir.get(&canonical_path) {
                 match kind {
                     None => {
                         internal
@@ -295,11 +295,13 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
                 external_paths.insert((&dependency.name, path));
             }
         }
-        for (name, _) in external_paths {
+        for (name, path) in external_paths {
+            let manifest = path.join("Cargo.toml");
+            let manifest = manifest.strip_prefix(&report.workspace).unwrap_or(&manifest);
             report.findings.push(Finding {
                 code: "external-path-dependency",
                 package: package.name.clone(),
-                subject: name.clone(),
+                subject: format!("{name} at {}", manifest.display()),
                 recommendation: "Review the dependency in its owning workspace. This production path edge is outside the current workspace's role checks and chain depth.",
                 blocking: false,
                 dependency: None,
