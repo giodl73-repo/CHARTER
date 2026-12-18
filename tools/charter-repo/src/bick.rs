@@ -53,6 +53,7 @@ struct Dependency {
     name: String,
     kind: Option<String>,
     path: Option<PathBuf>,
+    source: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -220,8 +221,16 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
     for (package, assignment) in workspace.packages.iter().zip(&mut report.assigned) {
         let mut internal = BTreeSet::new();
         let mut external_paths = BTreeSet::new();
+        let mut external_git = BTreeSet::new();
         for dependency in package.dependencies.iter().filter(|dep| dep.kind.is_none()) {
             let Some(path) = &dependency.path else {
+                if dependency
+                    .source
+                    .as_deref()
+                    .is_some_and(|source| source.starts_with("git+"))
+                {
+                    external_git.insert(&dependency.name);
+                }
                 continue;
             };
             let path = path.canonicalize().unwrap_or_else(|_| path.clone());
@@ -237,6 +246,16 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
                 package: package.name.clone(),
                 subject: name.clone(),
                 recommendation: "Review the dependency in its owning workspace. This production path edge is outside the current workspace's role checks and chain depth.",
+                blocking: false,
+                dependency: None,
+            });
+        }
+        for name in external_git {
+            report.findings.push(Finding {
+                code: "external-git-dependency",
+                package: package.name.clone(),
+                subject: name.clone(),
+                recommendation: "Review the revision selected by Cargo.lock in the dependency's owning workspace. Git dependencies are outside this workspace's role checks and chain depth.",
                 blocking: false,
                 dependency: None,
             });
@@ -504,6 +523,35 @@ pub(super) fn run(path: &Path, json: bool, enforce: bool) -> Result<u8, Box<dyn 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reports_normal_git_dependencies_without_exposing_source_urls() {
+        let root = std::env::temp_dir();
+        let package = serde_json::json!({
+            "name": "consumer",
+            "manifest_path": root.join("Cargo.toml"),
+            "metadata": { "bick": { "role": "contract" } },
+            "targets": [],
+            "dependencies": [
+                { "name": "graph-kit", "source": "git+https://user@example.invalid/repo?rev=abc" },
+                { "name": "graph-kit", "source": "git+https://example.invalid/repo?rev=abc" },
+                { "name": "test-helper", "source": "git+https://example.invalid/test", "kind": "dev" },
+                { "name": "serde", "source": "registry+https://example.invalid/index" }
+            ]
+        });
+        let report = analyze(Workspace {
+            workspace_root: root,
+            packages: vec![serde_json::from_value(package).unwrap()],
+        })
+        .unwrap();
+
+        assert_eq!(report.internal_normal_edges, 0);
+        assert_eq!(report.findings.len(), 1);
+        let finding = &report.findings[0];
+        assert_eq!(finding.code, "external-git-dependency");
+        assert_eq!(finding.subject, "graph-kit");
+        assert!(!finding.blocking);
+    }
 
     #[test]
     fn mixed_targets_name_workspace_production_dependents() {
