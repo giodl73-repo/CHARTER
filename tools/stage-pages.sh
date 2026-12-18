@@ -26,7 +26,7 @@ if [[ "$name" == vtrace && "$tree" != "$release_tree" ]]; then
     fi
     qualify_owned_vtrace=true
 elif [[ "$name" == scenarium && "$tree" != "$release_tree" ]] ||
-    [[ "$name" == rune && "$tree" == 8f5b0065a734fb4b39791bf2d0273e639f885ecc ]]; then
+    [[ "$name" == rune && ( "$tree" == 8f5b0065a734fb4b39791bf2d0273e639f885ecc || "$tree" == 73176ea29d70e43c48cfbdf260b3d6b5aa7327a1 ) ]]; then
     if [[ "$name" == scenarium ]]; then
         expected=$'Cargo.toml\ntests/browser/launcher-readiness.spec.js\nweb/adapter/Cargo.toml\nweb/app.js'
         test "$(git diff --name-only "$release_tree" "$tree")" = "$expected"
