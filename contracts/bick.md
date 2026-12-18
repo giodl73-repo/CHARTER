@@ -71,6 +71,17 @@ directory or the single-workspace form when reviewing only one delivery
 surface. Untracked build artifacts and uninitialized submodule contents
 are outside this scan.
 
+Use repeatable `--exclude <relative-path>` options to omit named
+manifests or directory trees from discovery. For example:
+
+    charter-repo bick /path/to/checkout --discover --enforce --exclude vendor/example
+
+An exclusion acts on the tracked manifest list. Cargo still resolves all
+members of an included workspace. BICK lists omitted manifests in text
+output and in the JSON `excluded_manifests` field. Invalid or unmatched
+paths, and exclusions that remove every manifest, return exit code 2.
+Record the excluded paths when publishing an enforcement result.
+
 Discovery JSON contains `workspaces` and `errors`. An unresolved manifest or
 failed workspace audit returns exit code 2 while retaining reports from the
 other workspaces. Completed discovery returns exit code 1 with

@@ -659,3 +659,16 @@ enforcement, and partial results when a tracked manifest is invalid.
 Discovery passed the six GRAPH and eight MDKIT workspaces. It surfaced
 the pinned DUCHY native manifest, six separate TAXLANE project roots,
 and BISECT's separately tracked vendor workspace. Hosted checks are pending.
+
+### BICK discovery scope exclusions
+
+On CHARTER base ad755a21, discovery accepts repeatable literal relative
+paths for retained manifests outside the audit scope. The report lists
+every omitted manifest. Unmatched paths, parent traversals, and attempts
+to exclude all manifests fail validation. Workspace membership still
+comes from Cargo.
+
+All 18 locked offline CLI tests passed. RADIX passed all five maintained
+workspaces with five retained MISER build receipts explicitly listed as
+excluded. BISECT passed its main workspace with the separately tracked
+METIS vendor manifest explicitly excluded. Hosted checks are pending.
