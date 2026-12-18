@@ -672,3 +672,14 @@ All 18 locked offline CLI tests passed. RADIX passed all five maintained
 workspaces with five retained MISER build receipts explicitly listed as
 excluded. BISECT passed its main workspace with the separately tracked
 METIS vendor manifest explicitly excluded. Hosted checks are pending.
+
+### BICK kit prerequisites
+
+At IceLines 4ee3c74c, the diagnostic for fetch to sources now lists the
+four declared workspace dependencies of sources. Turning the parser
+crate into a kit would require removing those outgoing edges. The rule
+matrix and four existing IceLines blockers stayed the same.
+
+The locked offline CLI test command passed all 19 tests. The locked
+offline CLI build passed. The IceLines JSON enforcement run reported
+the four expected parser dependencies and returned exit code 1.

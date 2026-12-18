@@ -103,6 +103,13 @@ and a Cargo build trace provides evidence for a particular target and features. 
 disallowed edges and includes the source manifest and the role basis for both
 endpoints. Each disallowed pair also lists its normal declarations, including
 manifest keys for renamed dependencies, target conditions and optionality.
+For an implementation-to-implementation violation, the report lists the
+target's internal production dependencies when it has any. JSON records
+them in `target_internal_normal_dependencies`. Each of those edges would
+violate the kit role if the target were reclassified. The list uses the
+same declared normal edges as enforcement, including optional and
+target-specific dependencies.
+
 The optional JSON field `possible_source_references` lists scanned Rust files
 with imports, extern crate declarations, or qualified paths that start with a
 matching manifest key. These syntactic matches can include local names or
