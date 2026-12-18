@@ -436,3 +436,13 @@ at four packages and five edges on the bakeoff baseline, and three packages
 and four edges after the GRAPH fix. The reviewed RCOUNT workspace measures
 four packages and eleven edges. NETWORK's current GAUGE workspace measures
 five packages and fourteen edges.
+
+## RUNE crate role review
+
+On CHARTER base 1a766fd9, rune-core owns the neutral descriptor contract.
+The dependency-free derive crate is a kit. Its generated code refers to the
+contract through the adopting package, so the adopter tests also qualify
+that relationship. Registry adapters and examples are implementations.
+The CLI and browser workbench are entry points. Both workspaces passed BICK
+enforcement and their locked offline test suites, including the derive
+compile-fail controls and seven workbench tests.

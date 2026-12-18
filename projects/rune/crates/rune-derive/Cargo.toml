@@ -15,3 +15,6 @@ syn.workspace = true
 rune-core.workspace = true
 serde_json.workspace = true
 trybuild.workspace = true
+
+[package.metadata.bick]
+role = "kit"

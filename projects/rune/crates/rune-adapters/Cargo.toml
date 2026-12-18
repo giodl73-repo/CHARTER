@@ -6,3 +6,6 @@ edition = "2024"
 [dependencies]
 rune-core.workspace = true
 serde.workspace = true
+
+[package.metadata.bick]
+role = "implementation"
