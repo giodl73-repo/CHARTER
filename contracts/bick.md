@@ -140,6 +140,12 @@ violate the kit role if the target were reclassified. The list uses the
 same declared normal edges as enforcement, including optional and
 target-specific dependencies.
 
+Possible production references in Cargo binary target roots are
+marked in text and listed in the optional JSON field
+`possible_binary_root_references`. This records exact Cargo target
+paths. Files reached through a module, feature, or generated source
+still need manual target review.
+
 The optional JSON field `possible_source_references` lists scanned Rust files
 with imports, extern crate declarations, or qualified paths that start with a
 matching manifest key. These syntactic matches can include local names or
