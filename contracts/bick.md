@@ -212,6 +212,10 @@ the library. This observation does not change dependency enforcement. Source
 findings are recommendations, and tests
 still establish interface and behavior parity.
 
+BICK flags public traits and public structs or enums named like requests,
+responses, commands, or events as candidates for contract review. Confirm
+that the type crosses a crate boundary before moving it.
+
 ## Bakeoff
 
 Compare the existing layout, a core with CLI and WASM adapters, and BICK
