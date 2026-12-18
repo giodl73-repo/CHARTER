@@ -99,6 +99,8 @@ struct DependencyEvidence {
     declarations: BTreeSet<DependencyDeclaration>,
     #[serde(skip_serializing_if = "BTreeSet::is_empty")]
     possible_public_reexports: BTreeSet<String>,
+    #[serde(skip_serializing_if = "BTreeSet::is_empty")]
+    possible_source_references: BTreeSet<String>,
 }
 
 #[derive(Serialize, PartialEq, Eq, PartialOrd, Ord)]
@@ -171,25 +173,31 @@ fn is_reexport_only(items: &[syn::Item]) -> bool {
         })
 }
 
-fn public_use_roots(items: &[syn::Item], roots: &mut BTreeSet<String>) {
-    fn collect(tree: &syn::UseTree, roots: &mut BTreeSet<String>) {
-        match tree {
-            syn::UseTree::Path(path) => {
-                roots.insert(path.ident.to_string());
-            }
-            syn::UseTree::Group(group) => {
-                for item in &group.items {
-                    collect(item, roots);
-                }
-            }
-            _ => {}
+fn use_tree_roots(tree: &syn::UseTree, roots: &mut BTreeSet<String>) {
+    match tree {
+        syn::UseTree::Path(path) => {
+            roots.insert(path.ident.to_string());
         }
+        syn::UseTree::Rename(rename) => {
+            roots.insert(rename.ident.to_string());
+        }
+        syn::UseTree::Name(name) => {
+            roots.insert(name.ident.to_string());
+        }
+        syn::UseTree::Group(group) => {
+            for item in &group.items {
+                use_tree_roots(item, roots);
+            }
+        }
+        _ => {}
     }
+}
 
+fn public_use_roots(items: &[syn::Item], roots: &mut BTreeSet<String>) {
     for item in items {
         match item {
             syn::Item::Use(item) if matches!(item.vis, syn::Visibility::Public(_)) => {
-                collect(&item.tree, roots);
+                use_tree_roots(&item.tree, roots);
             }
             syn::Item::Mod(module) => {
                 if let Some((_, items)) = &module.content {
@@ -198,6 +206,26 @@ fn public_use_roots(items: &[syn::Item], roots: &mut BTreeSet<String>) {
             }
             _ => {}
         }
+    }
+}
+
+#[derive(Default)]
+struct SourceReferences(BTreeSet<String>);
+
+impl<'ast> syn::visit::Visit<'ast> for SourceReferences {
+    fn visit_item_use(&mut self, item: &'ast syn::ItemUse) {
+        use_tree_roots(&item.tree, &mut self.0);
+    }
+
+    fn visit_item_extern_crate(&mut self, item: &'ast syn::ItemExternCrate) {
+        self.0.insert(item.ident.to_string());
+    }
+
+    fn visit_path(&mut self, path: &'ast syn::Path) {
+        if path.segments.len() > 1 {
+            self.0.insert(path.segments[0].ident.to_string());
+        }
+        syn::visit::visit_path(self, path);
     }
 }
 
@@ -524,6 +552,7 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
                         target_role_declared: declared,
                         declarations,
                         possible_public_reexports: BTreeSet::new(),
+                        possible_source_references: BTreeSet::new(),
                     }),
                 });
             }
@@ -567,14 +596,20 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
             if edge_findings_start != edge_findings_end {
                 let mut roots = BTreeSet::new();
                 public_use_roots(&file.items, &mut roots);
+                let mut references = SourceReferences::default();
+                syn::visit::Visit::visit_file(&mut references, &file);
                 for finding in &mut report.findings[edge_findings_start..edge_findings_end] {
                     let Some(edge) = &mut finding.dependency else {
                         continue;
                     };
-                    if edge.declarations.iter().any(|declaration| {
-                        roots.contains(&declaration.manifest_key.replace('-', "_"))
-                    }) {
-                        edge.possible_public_reexports.insert(relative.to_string());
+                    for declaration in &edge.declarations {
+                        let crate_name = declaration.manifest_key.replace('-', "_");
+                        if roots.contains(&crate_name) {
+                            edge.possible_public_reexports.insert(relative.to_string());
+                        }
+                        if references.0.contains(&crate_name) {
+                            edge.possible_source_references.insert(relative.to_string());
+                        }
                     }
                 }
             }
@@ -818,6 +853,9 @@ pub(super) fn run(path: &Path, json: bool, enforce: bool) -> Result<u8, Box<dyn 
                 }
             }
             if let Some(dependency) = &finding.dependency {
+                for path in &dependency.possible_source_references {
+                    println!("      Possible source reference: {path}");
+                }
                 if !dependency.possible_public_reexports.is_empty() {
                     for path in &dependency.possible_public_reexports {
                         println!("  Possible public re-export: {path}");
@@ -894,6 +932,31 @@ mod tests {
                 .to_string()
                 .contains("workspace.metadata.bick.roles")
         );
+    }
+
+    #[test]
+    fn collects_imports_and_qualified_paths_without_counting_bare_names() {
+        let file = syn::parse_file(
+            "use { private_peer::{Item, other}, std::fmt };
+             use ::aliased_peer as peer;
+             extern crate legacy_peer as legacy;
+             fn run(_: typed_peer::Input) { called_peer::run::<generic_peer::Item>(); }
+             fn bare_peer() {}",
+        )
+        .unwrap();
+        let mut references = SourceReferences::default();
+        syn::visit::Visit::visit_file(&mut references, &file);
+        for name in [
+            "private_peer",
+            "aliased_peer",
+            "legacy_peer",
+            "typed_peer",
+            "called_peer",
+            "generic_peer",
+        ] {
+            assert!(references.0.contains(name), "{name}");
+        }
+        assert!(!references.0.contains("bare_peer"));
     }
 
     #[test]

@@ -75,6 +75,11 @@ and a Cargo build trace provides evidence for a particular target and features. 
 disallowed edges and includes the source manifest and the role basis for both
 endpoints. Each disallowed pair also lists its normal declarations, including
 manifest keys for renamed dependencies, target conditions and optionality.
+The optional JSON field `possible_source_references` lists scanned Rust files
+with imports, extern crate declarations, or qualified paths that start with a
+matching manifest key. These syntactic matches can include local names or
+feature-gated code. Macro expansion and Rust name resolution are outside this
+scan. Use the paths to find call sites and validate the affected targets.
 Check whether any supported target or feature uses the dependency. Remove
 unused declarations and move test- or example-only dependencies to
 dev-dependencies. If an implementation only reads fields that the entry point already
