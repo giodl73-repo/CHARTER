@@ -262,6 +262,26 @@ fn use_tree_roots(tree: &syn::UseTree, roots: &mut BTreeSet<String>) {
     }
 }
 
+// Only classify a predicate when every enabled configuration requires tests.
+fn cfg_requires_test(meta: &syn::Meta) -> bool {
+    match meta {
+        syn::Meta::Path(path) => path.is_ident("test"),
+        syn::Meta::List(list) if list.path.is_ident("all") || list.path.is_ident("any") => {
+            let Ok(predicates) = list.parse_args_with(
+                syn::punctuated::Punctuated::<syn::Meta, syn::Token![,]>::parse_terminated,
+            ) else {
+                return false;
+            };
+            if list.path.is_ident("all") {
+                predicates.iter().any(cfg_requires_test)
+            } else {
+                !predicates.is_empty() && predicates.iter().all(cfg_requires_test)
+            }
+        }
+        _ => false,
+    }
+}
+
 #[derive(Default)]
 struct SourceReferences {
     all: BTreeSet<String>,
@@ -275,10 +295,9 @@ impl SourceReferences {
     fn with_test_scope(&mut self, attrs: &[syn::Attribute], visit: impl FnOnce(&mut Self)) {
         let previous = self.in_test;
         self.in_test |= attrs.iter().any(|attr| {
-            attr.path().is_ident("cfg")
-                && attr
-                    .parse_args::<syn::Ident>()
-                    .is_ok_and(|flag| flag == "test")
+            attr.path().is_ident("test")
+                || (attr.path().is_ident("cfg")
+                    && attr.parse_args::<syn::Meta>().is_ok_and(|meta| cfg_requires_test(&meta)))
         });
         visit(self);
         self.in_test = previous;
@@ -304,35 +323,41 @@ impl<'ast> syn::visit::Visit<'ast> for SourceReferences {
         });
     }
 
-    fn visit_item_mod(&mut self, item: &'ast syn::ItemMod) {
-        self.with_test_scope(&item.attrs, |references| {
-            syn::visit::visit_item_mod(references, item)
-        });
-    }
-
-    fn visit_item_fn(&mut self, item: &'ast syn::ItemFn) {
-        self.with_test_scope(&item.attrs, |references| {
-            syn::visit::visit_item_fn(references, item)
-        });
+    fn visit_item(&mut self, item: &'ast syn::Item) {
+        let attrs = match item {
+            syn::Item::Const(item) => &item.attrs,
+            syn::Item::Enum(item) => &item.attrs,
+            syn::Item::ExternCrate(item) => &item.attrs,
+            syn::Item::Fn(item) => &item.attrs,
+            syn::Item::ForeignMod(item) => &item.attrs,
+            syn::Item::Impl(item) => &item.attrs,
+            syn::Item::Macro(item) => &item.attrs,
+            syn::Item::Mod(item) => &item.attrs,
+            syn::Item::Static(item) => &item.attrs,
+            syn::Item::Struct(item) => &item.attrs,
+            syn::Item::Trait(item) => &item.attrs,
+            syn::Item::TraitAlias(item) => &item.attrs,
+            syn::Item::Type(item) => &item.attrs,
+            syn::Item::Union(item) => &item.attrs,
+            syn::Item::Use(item) => &item.attrs,
+            _ => return syn::visit::visit_item(self, item),
+        };
+        self.with_test_scope(attrs, |references| syn::visit::visit_item(references, item));
     }
 
     fn visit_item_use(&mut self, item: &'ast syn::ItemUse) {
-        self.with_test_scope(&item.attrs, |references| {
-            let mut names = BTreeSet::new();
-            use_tree_roots(&item.tree, &mut names);
-            for name in names {
-                references.record(name, matches!(item.vis, syn::Visibility::Public(_)));
-            }
-        });
+        let mut names = BTreeSet::new();
+        use_tree_roots(&item.tree, &mut names);
+        for name in names {
+            self.record(name, matches!(item.vis, syn::Visibility::Public(_)));
+        }
     }
 
     fn visit_item_extern_crate(&mut self, item: &'ast syn::ItemExternCrate) {
-        self.with_test_scope(&item.attrs, |references| {
-            references.record(
-                item.ident.to_string(),
-                matches!(item.vis, syn::Visibility::Public(_)),
-            )
-        });
+        self.record(
+            item.ident.to_string(),
+            matches!(item.vis, syn::Visibility::Public(_)),
+        );
     }
 
     fn visit_path(&mut self, path: &'ast syn::Path) {
@@ -1625,13 +1650,18 @@ mod tests {
              }
              #[cfg(test)] fn outside_module() { isolated::run(); }
              #[cfg(test)] use test_alias::Value;
-             #[cfg(any(test, feature = "tools"))] use optional_tool::Value;
+             #[test] fn independent() { harness::run(); }
+             #[cfg(all(windows, test))] type Fixture = test_type::Row;
+             #[cfg(any(all(test, unix), all(test, windows)))] struct Portable(test_field::Row);
+             #[cfg(any(test, all(windows, feature = "tools")))] use optional_tool::Value;
              fn run() { mixed::run(); }"#,
         )
         .unwrap();
         let mut references = SourceReferences::default();
         syn::visit::Visit::visit_file(&mut references, &file);
-        for name in ["test_import", "test_call", "isolated", "test_alias"] {
+        for name in [
+            "test_import", "test_call", "isolated", "test_alias", "harness", "test_type", "test_field",
+        ] {
             assert!(references.all.contains(name), "{name}");
             assert!(!references.production_candidates.contains(name), "{name}");
         }

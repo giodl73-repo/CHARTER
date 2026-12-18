@@ -762,3 +762,12 @@ detected production re-exports and 20 with other possible production
 uses. On REEL f850f994, the asset edge has 24 files with other possible
 production uses and three classified as test-only. The classifications
 report syntactic evidence. Dependency enforcement is unchanged.
+
+### BICK test scope evidence
+
+From CHARTER f632cbfd, recognize ordinary test functions and conditional
+Rust items whose configuration requires the test build. All 20 locked
+offline CLI tests passed. The fixture checks compound test predicates,
+conditional type definitions, and a feature branch that also allows a
+production build. IceLines 2234cb38 and REEL 4439337 retained their
+existing dependency findings and per-edge evidence counts.
