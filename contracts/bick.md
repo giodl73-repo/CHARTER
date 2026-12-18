@@ -87,6 +87,26 @@ failed workspace audit returns exit code 2 while retaining reports from the
 other workspaces. Completed discovery returns exit code 1 with
 `--enforce` when any workspace has a blocking finding.
 
+For discovered workspaces with frozen source trees, put
+`bick-discovery-roles.json` at the Git checkout root:
+
+```json
+{
+  "schema": "charter.bick.discovery-roles.v1",
+  "workspaces": {
+    "projects/example/Cargo.toml": {
+      "example-core": "implementation"
+    }
+  }
+}
+```
+
+Keys are repository-relative workspace root manifests. A discovery
+role must agree with any existing Cargo or workspace sidecar declaration.
+Discovery reports stale manifest keys and unknown package names as errors.
+Explicitly excluded workspace roots need no validation. A single-workspace
+audit still uses the declarations local to that workspace.
+
 When both ends of a normal path dependency are in the discovered
 workspaces, the report also compares their roles. It matches the target's
 canonical Cargo manifest and package name. Text reports label these
