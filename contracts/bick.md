@@ -229,8 +229,9 @@ after owner review.
 
 [RPLAN audit and I/O bakeoff](bick/rplan-io-boundary.md)
 
-For a disallowed edge, BICK can report files with public imports whose root
-matches a Cargo dependency name or alias. JSON lists these under
+For a disallowed edge, BICK can report files with public imports and public
+extern-crate declarations whose root matches a Cargo dependency name or alias.
+The scan excludes explicitly test-gated re-exports. JSON lists these under
 `dependency.possible_public_reexports`. Review the matched source and downstream
 callers before removing an import path. The scan uses Rust syntax and Cargo
 names, so confirm name resolution and feature activation during review.
@@ -240,3 +241,7 @@ files where every detected production reference to the edge comes from a
 public re-export. Explicitly test-gated uses can coexist in those files.
 This list is advisory. Check other matching files and downstream consumers
 before moving the re-export or removing the dependency.
+
+The `dependency.possible_other_production_references` list identifies files
+with a detected production use beyond the public re-exports. This includes
+files with both a compatibility import and a runtime call.
