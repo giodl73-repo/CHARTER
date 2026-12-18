@@ -584,3 +584,14 @@ distinguishes workspace metadata from package metadata.
 On base 110e2a9d, 14 locked tests passed. An actual Cargo workspace with an
 undeclared member manifest passed enforcement using the workspace role table.
 Hosted validation is pending.
+
+### BICK public re-export evidence on dependency findings
+
+BISECT main at cc596ac17108b06290ae5a337fbd1e93f7a4218b retains the old sampler
+imports in bisect-runner. On CHARTER base 69d090975303c20c4da90729c74c5b61b32359f8,
+this patch surfaces matching public import paths on the affected edge.
+
+`cargo test --locked --offline --manifest-path tools/charter-repo/Cargo.toml`
+passed 15 tests. A `bick --json --enforce` replay against BISECT identified
+`crates/bisect-runner/src/bisection_runner/smc.rs` for the bisect-smc dependency
+and still exited 1 with seven blocking findings. Hosted checks are pending.

@@ -119,3 +119,9 @@ variant. Report results on pinned inputs and promote the enforcement gate
 after owner review.
 
 [RPLAN audit and I/O bakeoff](bick/rplan-io-boundary.md)
+
+For a disallowed edge, BICK can report files with public imports whose root
+matches a Cargo dependency name or alias. JSON lists these under
+`dependency.possible_public_reexports`. Review the matched source and downstream
+callers before removing an import path. The scan uses Rust syntax and Cargo
+names, so confirm name resolution and feature activation during review.
