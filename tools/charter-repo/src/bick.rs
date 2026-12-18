@@ -223,6 +223,28 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
                 inferred_role(package)
             }
         };
+        if role == Role::Binary
+            && !package.targets.iter().any(|target| {
+                target
+                    .kind
+                    .iter()
+                    .any(|kind| matches!(kind.as_str(), "bin" | "cdylib"))
+            })
+        {
+            report.findings.push(Finding {
+                code: "binary-without-runtime-target",
+                package: package.name.clone(),
+                subject: package
+                    .manifest_path
+                    .strip_prefix(&report.workspace)
+                    .unwrap_or(&package.manifest_path)
+                    .display()
+                    .to_string(),
+                recommendation: "Confirm where this package is entered at runtime. If it only provides a Rust library API, review an implementation, contract, or kit role. If a host supplies the entry point, record which host composes it.",
+                blocking: false,
+                dependency: None,
+            });
+        }
         report.assigned.push(Assignment {
             package: package.name.clone(),
             role,
