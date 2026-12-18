@@ -197,26 +197,6 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
                 inferred_role(package)
             }
         };
-        let has_target = |kinds: &[&str]| {
-            package.targets.iter().any(|target| {
-                target
-                    .kind
-                    .iter()
-                    .any(|kind| kinds.contains(&kind.as_str()))
-            })
-        };
-        if has_target(&["bin"])
-            && has_target(&["lib", "rlib", "dylib", "staticlib", "cdylib", "proc-macro"])
-        {
-            report.findings.push(Finding {
-                code: "mixed-native-targets",
-                package: package.name.clone(),
-                subject: "Cargo package declares both native binary and library targets".into(),
-                recommendation: "Inspect the library's public API and callers before changing the crate role. If the library owns reusable behavior, keep it in a library crate and compose it from a binary crate.",
-                blocking: false,
-                dependency: None,
-            });
-        }
         report.assigned.push(Assignment {
             package: package.name.clone(),
             role,
@@ -275,11 +255,21 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
         for (name, role, declared) in internal {
             if !assignment.role.allows(role) {
                 let recommendation = match (assignment.role, role) {
-                    (_, Role::Binary) => "Extract reusable behavior into an implementation and keep entry-point wiring in the binary.",
-                    (Role::Implementation, Role::Implementation) => "Inspect what the caller uses. If it only reads values already available at the entry point, pass those values directly. Check public signatures before narrowing the input. For shared data types, consider moving ownership to their shared crate and re-exporting them from the original API. For shared behavior, define a contract and wire both implementations in the binary.",
-                    (Role::Kit, _) => "Remove workspace dependencies from the kit, or classify it as an implementation if it owns behavior.",
-                    (Role::Contract, _) => "Move behavior to an implementation. Keep the contract focused on interfaces and shared types.",
-                    _ => "Review the role declarations and move cross-component wiring into the binary.",
+                    (_, Role::Binary) => {
+                        "Extract reusable behavior into an implementation and keep entry-point wiring in the binary."
+                    }
+                    (Role::Implementation, Role::Implementation) => {
+                        "Inspect what the caller uses. If it only reads values already available at the entry point, pass those values directly. Check public signatures before narrowing the input. For shared data types, consider moving ownership to their shared crate and re-exporting them from the original API. For shared behavior, define a contract and wire both implementations in the binary."
+                    }
+                    (Role::Kit, _) => {
+                        "Remove workspace dependencies from the kit, or classify it as an implementation if it owns behavior."
+                    }
+                    (Role::Contract, _) => {
+                        "Move behavior to an implementation. Keep the contract focused on interfaces and shared types."
+                    }
+                    _ => {
+                        "Review the role declarations and move cross-component wiring into the binary."
+                    }
                 };
                 report.findings.push(Finding {
                     code: "disallowed-dependency",
@@ -360,8 +350,57 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
             }
         }
     }
+    for package in &workspace.packages {
+        let has_target = |kinds: &[&str]| {
+            package.targets.iter().any(|target| {
+                target
+                    .kind
+                    .iter()
+                    .any(|kind| kinds.contains(&kind.as_str()))
+            })
+        };
+        if has_target(&["bin"])
+            && has_target(&["lib", "rlib", "dylib", "staticlib", "cdylib", "proc-macro"])
+        {
+            let (subject, recommendation) = mixed_target_evidence(&package.name, &graph);
+            report.findings.push(Finding {
+                code: "mixed-native-targets",
+                package: package.name.clone(),
+                subject,
+                recommendation,
+                blocking: false,
+                dependency: None,
+            });
+        }
+    }
     report.longest_internal_normal_chain = longest_chain(&graph);
     Ok(report)
+}
+
+fn mixed_target_evidence(
+    package: &str,
+    graph: &BTreeMap<&str, Vec<&str>>,
+) -> (String, &'static str) {
+    let consumers: Vec<_> = graph
+        .iter()
+        .filter(|(source, targets)| **source != package && targets.contains(&package))
+        .map(|(&source, _)| source)
+        .collect();
+    let targets = "Cargo package declares both native binary and library targets";
+    if consumers.is_empty() {
+        (
+            format!("{targets}; no workspace production package declares a dependency on it"),
+            "Review published and cross-workspace callers. If the library only supports its colocated entry point and tests, keep the wiring local.",
+        )
+    } else {
+        (
+            format!(
+                "{targets}; workspace production dependents: {}",
+                consumers.join(", ")
+            ),
+            "Inspect the named callers. Give reusable APIs a library owner and compose that library from the entry point.",
+        )
+    }
 }
 
 fn longest_chain<'a>(graph: &BTreeMap<&'a str, Vec<&'a str>>) -> Option<usize> {
@@ -434,8 +473,12 @@ pub(super) fn run(path: &Path, json: bool, enforce: bool) -> Result<u8, Box<dyn 
             report.rust_files_scanned
         );
         match report.longest_internal_normal_chain {
-            Some(length) => println!("Longest internal normal dependency chain: {length} packages."),
-            None => println!("Longest internal normal dependency chain is undefined: the combined graph contains a cycle."),
+            Some(length) => {
+                println!("Longest internal normal dependency chain: {length} packages.")
+            }
+            None => println!(
+                "Longest internal normal dependency chain is undefined: the combined graph contains a cycle."
+            ),
         }
         for assignment in &report.assigned {
             println!(
@@ -461,6 +504,23 @@ pub(super) fn run(path: &Path, json: bool, enforce: bool) -> Result<u8, Box<dyn 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn mixed_targets_name_workspace_production_dependents() {
+        let graph = BTreeMap::from([
+            ("cli", vec!["cli"]),
+            ("isolated", vec![]),
+            ("terminal", vec!["cli"]),
+            ("web", vec!["cli"]),
+        ]);
+        let (subject, recommendation) = mixed_target_evidence("cli", &graph);
+        assert!(subject.ends_with("workspace production dependents: terminal, web"));
+        assert!(recommendation.contains("named callers"));
+
+        let (subject, recommendation) = mixed_target_evidence("isolated", &graph);
+        assert!(subject.contains("no workspace production package"));
+        assert!(recommendation.contains("cross-workspace callers"));
+    }
 
     #[test]
     fn measures_longest_chain_and_rejects_cycles_in_the_combined_graph() {
