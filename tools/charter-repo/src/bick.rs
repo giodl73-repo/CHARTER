@@ -319,7 +319,9 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
         }
         for (name, path) in external_paths {
             let manifest = path.join("Cargo.toml");
-            let manifest = manifest.strip_prefix(&report.workspace).unwrap_or(&manifest);
+            let manifest = manifest
+                .strip_prefix(&report.workspace)
+                .unwrap_or(&manifest);
             report.findings.push(Finding {
                 code: "external-path-dependency",
                 package: package.name.clone(),
@@ -358,6 +360,9 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
                     }
                     (Role::Implementation, Role::Implementation) => {
                         "Check source, enabled features, and targets before refactoring. Remove an unused declaration or move test- and example-only use to dev-dependencies. If the caller only reads values already available at the entry point, pass those values directly. Check public signatures before narrowing the input. For shared data types, consider moving ownership to their shared crate and re-exporting them from the original API. For shared behavior, define a contract and wire both implementations in the binary."
+                    }
+                    (Role::Kit, Role::Kit) => {
+                        "Check which kernel owns the behavior. If it directly uses the target kit's primitives and fits its scope, move it there and have callers use that kit directly. Keep the old public path through a re-export from its original implementation when needed. If the behavior combines distinct kits, compose them in an implementation."
                     }
                     (Role::Kit, _) => {
                         "Remove workspace dependencies from the kit, or classify it as an implementation if it owns behavior."
