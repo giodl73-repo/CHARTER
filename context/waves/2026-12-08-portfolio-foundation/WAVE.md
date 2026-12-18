@@ -560,3 +560,9 @@ The locked offline build and five BICK tests passed. A library with an
 example produced one advisory, and adding a feature-gated binary removed
 it. MDKIT CLI and the RCOUNT browser workspace passed enforcement without
 the advisory.
+
+### BICK kit dependency guidance
+
+BISECT #96 exposed a kit-to-kit dependency during an initial extraction. BICK now recommends checking whether the target kit owns the kernel or whether an implementation should compose independent kits. The dependency rule and enforcement severity are unchanged.
+
+Validation on base 0a8cef1346aad9a7f2f387c99fccc6facf07bf4e with this patch. The charter-repo Cargo test suite passed 12 tests. A two-kit workspace exercised the new message and returned exit code 1 under BICK enforcement. Hosted checks are pending.
