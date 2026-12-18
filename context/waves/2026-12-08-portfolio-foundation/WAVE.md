@@ -566,3 +566,9 @@ the advisory.
 BISECT #96 exposed a kit-to-kit dependency during an initial extraction. BICK now recommends checking whether the target kit owns the kernel or whether an implementation should compose independent kits. The dependency rule and enforcement severity are unchanged.
 
 Validation on base 0a8cef1346aad9a7f2f387c99fccc6facf07bf4e with this patch. The charter-repo Cargo test suite passed 12 tests. A two-kit workspace exercised the new message and returned exit code 1 under BICK enforcement. Hosted checks are pending.
+
+### BICK re-export-only library evidence
+
+IceLines retains icelines-data as a library of public re-exports for existing callers. BICK now identifies this source shape and recommends checking caller compatibility before removing it. The underlying dependency findings and enforcement rules retain their existing behavior.
+
+On base ce0f32e8, the locked charter-repo test run passed 13 tests. Auditing the IceLines workspace on c5a89cdf produced the new advisory for icelines-data/src/lib.rs alongside its dependency finding. Hosted validation is pending.
