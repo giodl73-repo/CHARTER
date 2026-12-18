@@ -455,3 +455,15 @@ that relationship. Registry adapters and examples are implementations.
 The CLI and browser workbench are entry points. Both workspaces passed BICK
 enforcement and their locked offline test suites, including the derive
 compile-fail controls and seven workbench tests.
+
+## BICK mixed native targets and production dependents
+
+On CHARTER base c93d2192, BICK names the workspace normal dependents of
+packages with both native executable and library targets. With zero such
+edges it directs review to published or cross-workspace callers. This
+remains advisory.
+
+Locked offline tests and build for tools/charter-repo passed. BISECT
+replay at 32bb7598 named bisect-tui and bisect-web as production dependents
+of bisect-cli. At 325bdc8a neither appears in that list because the terminal
+uses the data crate and the web parser check uses a development dependency.
