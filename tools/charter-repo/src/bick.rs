@@ -110,6 +110,7 @@ struct Report {
     assigned: Vec<Assignment>,
     internal_normal_edges: usize,
     longest_internal_normal_chain: Option<usize>,
+    longest_internal_normal_chain_packages: Option<Vec<String>>,
     rust_files_scanned: usize,
     findings: Vec<Finding>,
 }
@@ -192,6 +193,7 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
         assigned: Vec::new(),
         internal_normal_edges: 0,
         longest_internal_normal_chain: None,
+        longest_internal_normal_chain_packages: None,
         rust_files_scanned: 0,
         findings: Vec::new(),
     };
@@ -435,7 +437,11 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
             });
         }
     }
-    report.longest_internal_normal_chain = longest_chain(&graph);
+    if let Some(chain) = longest_chain(&graph) {
+        report.longest_internal_normal_chain = Some(chain.len());
+        report.longest_internal_normal_chain_packages =
+            Some(chain.into_iter().map(str::to_owned).collect());
+    }
     Ok(report)
 }
 
@@ -498,10 +504,11 @@ fn mixed_target_evidence(
     })
 }
 
-fn longest_chain<'a>(graph: &BTreeMap<&'a str, Vec<&'a str>>) -> Option<usize> {
+fn longest_chain<'a>(graph: &BTreeMap<&'a str, Vec<&'a str>>) -> Option<Vec<&'a str>> {
     let mut dependents = BTreeMap::<_, Vec<_>>::new();
     let mut remaining = BTreeMap::new();
     let mut depth = BTreeMap::new();
+    let mut next_dependency = BTreeMap::new();
     let mut ready = Vec::new();
     for (&name, dependencies) in graph {
         remaining.insert(name, dependencies.len());
@@ -514,14 +521,19 @@ fn longest_chain<'a>(graph: &BTreeMap<&'a str, Vec<&'a str>>) -> Option<usize> {
         }
     }
     let mut processed = 0;
-    let mut longest = 0;
+    let mut longest = None;
     while let Some(name) = ready.pop() {
         processed += 1;
         let length = depth[name];
-        longest = longest.max(length);
+        if longest.is_none_or(|best| length > depth[best]) {
+            longest = Some(name);
+        }
         for &dependent in dependents.get(name).into_iter().flatten() {
             let dependent_depth = depth.get_mut(dependent).expect("workspace package");
-            *dependent_depth = (*dependent_depth).max(length + 1);
+            if length + 1 > *dependent_depth {
+                *dependent_depth = length + 1;
+                next_dependency.insert(dependent, name);
+            }
             let count = remaining.get_mut(dependent).expect("workspace package");
             *count -= 1;
             if *count == 0 {
@@ -529,7 +541,10 @@ fn longest_chain<'a>(graph: &BTreeMap<&'a str, Vec<&'a str>>) -> Option<usize> {
             }
         }
     }
-    (processed == graph.len()).then_some(longest)
+    if processed != graph.len() {
+        return None;
+    }
+    Some(std::iter::successors(longest, |name| next_dependency.get(name).copied()).collect())
 }
 
 pub(super) fn run(path: &Path, json: bool, enforce: bool) -> Result<u8, Box<dyn Error>> {
@@ -569,7 +584,10 @@ pub(super) fn run(path: &Path, json: bool, enforce: bool) -> Result<u8, Box<dyn 
         );
         match report.longest_internal_normal_chain {
             Some(length) => {
-                println!("Longest internal normal dependency chain: {length} packages.")
+                println!("Longest internal normal dependency chain: {length} packages.");
+                if let Some(chain) = &report.longest_internal_normal_chain_packages {
+                    println!("  {}", chain.join(" -> "));
+                }
             }
             None => println!(
                 "Longest internal normal dependency chain is undefined: the combined graph contains a cycle."
@@ -699,7 +717,7 @@ mod tests {
             ("kit", vec![]),
             ("isolated", vec![]),
         ]);
-        assert_eq!(longest_chain(&graph), Some(3));
+        assert_eq!(longest_chain(&graph), Some(vec!["app", "adapter", "kit"]));
         let cyclic = BTreeMap::from([("a", vec!["b"]), ("b", vec!["a"])]);
         assert_eq!(longest_chain(&cyclic), None);
     }
