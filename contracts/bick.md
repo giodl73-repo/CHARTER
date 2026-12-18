@@ -133,6 +133,11 @@ and a Cargo build trace provides evidence for a particular target and features. 
 disallowed edges and includes the source manifest and the role basis for both
 endpoints. Each disallowed pair also lists its normal declarations, including
 manifest keys for renamed dependencies, target conditions and optionality.
+Optional declarations list features that directly activate the dependency
+under `direct_activation_features` in JSON and in the text report. This uses
+the manifest key, including aliases, and counts `dep:key` and `key/feature`
+entries. Weak `key?/feature` entries and transitive feature paths are outside
+this field. Enforcement still includes all declared normal edges.
 For an implementation-to-implementation violation, the report lists the
 target's internal production dependencies when it has any. JSON records
 them in `target_internal_normal_dependencies`. Each of those edges would

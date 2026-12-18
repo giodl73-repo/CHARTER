@@ -42,6 +42,8 @@ struct Package {
     metadata: serde_json::Value,
     targets: Vec<Target>,
     dependencies: Vec<Dependency>,
+    #[serde(default)]
+    features: BTreeMap<String, Vec<String>>,
 }
 
 #[derive(Deserialize)]
@@ -116,6 +118,22 @@ struct DependencyDeclaration {
     manifest_key: String,
     target: Option<String>,
     optional: bool,
+    #[serde(skip_serializing_if = "BTreeSet::is_empty")]
+    direct_activation_features: BTreeSet<String>,
+}
+
+fn direct_activation_features(package: &Package, key: &str) -> BTreeSet<String> {
+    let explicit = format!("dep:{key}");
+    package
+        .features
+        .iter()
+        .filter(|(_, values)| {
+            values.iter().any(|value| {
+                value == &explicit || value.split_once('/').is_some_and(|(name, _)| name == key)
+            })
+        })
+        .map(|(name, _)| name.clone())
+        .collect()
 }
 
 #[derive(Serialize)]
@@ -581,17 +599,19 @@ fn analyze(
             if let Some(member) = by_dir.get(&canonical_path) {
                 match kind {
                     None => {
+                        let key = dependency.rename.as_ref().unwrap_or(&dependency.name);
                         internal
                             .entry(*member)
                             .or_default()
                             .insert(DependencyDeclaration {
-                                manifest_key: dependency
-                                    .rename
-                                    .as_ref()
-                                    .unwrap_or(&dependency.name)
-                                    .clone(),
+                                manifest_key: key.clone(),
                                 target: dependency.target.clone(),
                                 optional: dependency.optional,
+                                direct_activation_features: if dependency.optional {
+                                    direct_activation_features(package, key)
+                                } else {
+                                    BTreeSet::new()
+                                },
                             });
                     }
                     Some("dev") => {
@@ -1297,6 +1317,17 @@ fn print_report(report: &Report) {
                         "required"
                     },
                 );
+                if !declaration.direct_activation_features.is_empty() {
+                    println!(
+                        "    Direct activation features: {}",
+                        declaration
+                            .direct_activation_features
+                            .iter()
+                            .cloned()
+                            .collect::<Vec<_>>()
+                            .join(", ")
+                    );
+                }
             }
         }
         if let Some(dependency) = &finding.dependency {
@@ -1597,6 +1628,29 @@ mod tests {
         assert_eq!(finding.code, "external-git-dependency");
         assert_eq!(finding.subject, "graph-kit");
         assert!(!finding.blocking);
+    }
+
+    #[test]
+    fn distinguishes_direct_optional_dependency_activation_from_weak_and_indirect_features() {
+        let package: Package = serde_json::from_value(serde_json::json!({
+            "name": "cli",
+            "manifest_path": "Cargo.toml",
+            "metadata": {},
+            "targets": [],
+            "dependencies": [],
+            "features": {
+                "explicit": ["dep:alias"],
+                "strong": ["alias/serde"],
+                "weak": ["alias?/serde"],
+                "default": ["explicit"],
+                "other": ["dep:original", "alias-extra/serde"]
+            }
+        }))
+        .unwrap();
+        assert_eq!(
+            direct_activation_features(&package, "alias"),
+            BTreeSet::from(["explicit".into(), "strong".into()])
+        );
     }
 
     #[test]
