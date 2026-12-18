@@ -896,6 +896,8 @@ struct DiscoveryIssue {
 struct DiscoveryReport {
     workspaces: Vec<Report>,
     errors: Vec<DiscoveryIssue>,
+    #[serde(skip_serializing_if = "BTreeSet::is_empty")]
+    excluded_manifests: BTreeSet<PathBuf>,
 }
 
 fn locate_workspace(manifest: &Path) -> Result<PathBuf, Box<dyn Error>> {
@@ -914,7 +916,12 @@ fn locate_workspace(manifest: &Path) -> Result<PathBuf, Box<dyn Error>> {
     Ok(located.root.canonicalize()?)
 }
 
-pub(super) fn discover(root: &Path, json: bool, enforce: bool) -> Result<u8, Box<dyn Error>> {
+pub(super) fn discover(
+    root: &Path,
+    json: bool,
+    enforce: bool,
+    exclusions: &[&Path],
+) -> Result<u8, Box<dyn Error>> {
     let root = root.canonicalize()?;
     let files = Command::new("git")
         .arg("-C")
@@ -942,23 +949,60 @@ pub(super) fn discover(root: &Path, json: bool, enforce: bool) -> Result<u8, Box
         );
     }
 
-    let mut result = DiscoveryReport {
-        workspaces: Vec::new(),
-        errors: Vec::new(),
-    };
+    let manifests: BTreeSet<_> = manifests
+        .split_terminator('\0')
+        .map(PathBuf::from)
+        .collect();
+    let mut excluded_manifests = BTreeSet::new();
+    for exclusion in exclusions {
+        if exclusion.components().next().is_none()
+            || !exclusion
+                .components()
+                .all(|part| matches!(part, std::path::Component::Normal(_)))
+        {
+            eprintln!(
+                "discovery exclusion must be a relative path within the checkout: {}",
+                exclusion.display()
+            );
+            return Ok(2);
+        }
+        let mut matches = manifests
+            .iter()
+            .filter(|path| path.starts_with(exclusion))
+            .peekable();
+        if matches.peek().is_none() {
+            eprintln!(
+                "discovery exclusion matched no tracked manifests: {}",
+                exclusion.display()
+            );
+            return Ok(2);
+        }
+        excluded_manifests.extend(matches.cloned());
+    }
+
     let mut roots = BTreeSet::new();
-    for relative in manifests.split_terminator('\0').collect::<BTreeSet<_>>() {
+    let mut errors = Vec::new();
+    for relative in manifests.difference(&excluded_manifests) {
         let manifest = root.join(relative);
         match locate_workspace(&manifest) {
             Ok(workspace) => {
                 roots.insert(workspace);
             }
-            Err(error) => result.errors.push(DiscoveryIssue {
+            Err(error) => errors.push(DiscoveryIssue {
                 manifest,
                 error: error.to_string(),
             }),
         }
     }
+    if roots.is_empty() && errors.is_empty() {
+        eprintln!("discovery exclusions removed every tracked Cargo manifest");
+        return Ok(2);
+    }
+    let mut result = DiscoveryReport {
+        workspaces: Vec::new(),
+        errors,
+        excluded_manifests,
+    };
     for manifest in roots {
         match report_for(&manifest) {
             Ok(report) => result.workspaces.push(report),
@@ -974,6 +1018,9 @@ pub(super) fn discover(root: &Path, json: bool, enforce: bool) -> Result<u8, Box
         for report in &result.workspaces {
             println!("Workspace: {}", report.workspace.display());
             print_report(report);
+        }
+        for path in &result.excluded_manifests {
+            println!("Excluded manifest: {}", path.display());
         }
         for issue in &result.errors {
             eprintln!("{}: {}", issue.manifest.display(), issue.error);

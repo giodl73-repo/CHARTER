@@ -20,7 +20,7 @@ use std::path::{Component, Path, PathBuf};
 use std::process::ExitCode;
 
 const USAGE: &str =
-    "Usage: charter-repo setup <directory>\n       charter-repo check <directory> [--json]\n       charter-repo bick <workspace-or-manifest> [--json] [--enforce] [--discover]";
+    "Usage: charter-repo setup <directory>\n       charter-repo check <directory> [--json]\n       charter-repo bick <workspace-or-manifest> [--json] [--enforce] [--discover [--exclude <relative-path>]...]";
 const TEMPLATES: &[(&str, &str)] = &[
     (
         "README.md",
@@ -514,17 +514,37 @@ fn run() -> Result<u8, Box<dyn std::error::Error>> {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
     if let [command, path, flags @ ..] = args.as_slice() {
         if command == "bick" {
-            let json = flags.iter().filter(|flag| *flag == "--json").count();
-            let enforce = flags.iter().filter(|flag| *flag == "--enforce").count();
-            let discover = flags.iter().filter(|flag| *flag == "--discover").count();
-            if json + enforce + discover != flags.len() || json > 1 || enforce > 1 || discover > 1 {
+            let mut json = false;
+            let mut enforce = false;
+            let mut discover = false;
+            let mut exclusions = Vec::new();
+            let mut flags = flags.iter();
+            while let Some(flag) = flags.next() {
+                if flag == "--json" && !json {
+                    json = true;
+                } else if flag == "--enforce" && !enforce {
+                    enforce = true;
+                } else if flag == "--discover" && !discover {
+                    discover = true;
+                } else if flag == "--exclude" {
+                    let Some(path) = flags.next() else {
+                        eprintln!("{USAGE}");
+                        return Ok(2);
+                    };
+                    exclusions.push(Path::new(path));
+                } else {
+                    eprintln!("{USAGE}");
+                    return Ok(2);
+                }
+            }
+            if discover {
+                return bick::discover(Path::new(path), json, enforce, &exclusions);
+            }
+            if !exclusions.is_empty() {
                 eprintln!("{USAGE}");
                 return Ok(2);
             }
-            if discover == 1 {
-                return bick::discover(Path::new(path), json == 1, enforce == 1);
-            }
-            return bick::run(Path::new(path), json == 1, enforce == 1);
+            return bick::run(Path::new(path), json, enforce);
         }
     }
     match args.as_slice() {
