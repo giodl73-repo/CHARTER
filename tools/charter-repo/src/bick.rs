@@ -354,19 +354,30 @@ impl<'ast> syn::visit::Visit<'ast> for SourceReferences {
     }
 }
 
+fn contract_candidate_name(name: &syn::Ident) -> bool {
+    let name = name.to_string();
+    ["Request", "Response", "Command", "Event"]
+        .iter()
+        .any(|suffix| name.ends_with(suffix))
+}
+
 fn candidates(items: &[syn::Item], names: &mut Vec<String>) {
     for item in items {
         match item {
             syn::Item::Trait(item) if matches!(item.vis, syn::Visibility::Public(_)) => {
                 names.push(format!("trait {}", item.ident));
             }
-            syn::Item::Struct(item) if matches!(item.vis, syn::Visibility::Public(_)) => {
-                if ["Request", "Response", "Command", "Event"]
-                    .iter()
-                    .any(|suffix| item.ident.to_string().ends_with(suffix))
-                {
-                    names.push(format!("struct {}", item.ident));
-                }
+            syn::Item::Struct(item)
+                if matches!(item.vis, syn::Visibility::Public(_))
+                    && contract_candidate_name(&item.ident) =>
+            {
+                names.push(format!("struct {}", item.ident));
+            }
+            syn::Item::Enum(item)
+                if matches!(item.vis, syn::Visibility::Public(_))
+                    && contract_candidate_name(&item.ident) =>
+            {
+                names.push(format!("enum {}", item.ident));
             }
             syn::Item::Mod(item) if matches!(item.vis, syn::Visibility::Public(_)) => {
                 if let Some((_, items)) = &item.content {
@@ -1768,11 +1779,13 @@ mod tests {
     fn contract_candidates_are_public_traits_and_named_boundary_types() {
         let file = syn::parse_file(
             "pub trait Store {} pub struct ReadRequest; pub struct State;
+             pub enum QuietEvent { BeforeStart, Reaped }
+             pub enum Status { Ready } enum InternalEvent { Ready }
              trait Private {} pub(crate) trait Internal {} mod helpers { pub trait Hidden {} }",
         )
         .unwrap();
         let mut names = Vec::new();
         candidates(&file.items, &mut names);
-        assert_eq!(names, ["trait Store", "struct ReadRequest"]);
+        assert_eq!(names, ["trait Store", "struct ReadRequest", "enum QuietEvent"]);
     }
 }

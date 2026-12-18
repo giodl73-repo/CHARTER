@@ -740,3 +740,11 @@ reference. On REEL 70a75572, the music edge includes src/main.rs, while
 the asset edge points to ordinary source files. On TIG c0c87488, five
 binary roots reference model and eight reference store. Those edges
 also have references outside binary roots.
+
+### BICK enum contract candidates
+
+From CHARTER b80640be, extend advisory request, response, command, and
+event detection to public enums. The locked offline charter-repo suite
+passed 20 tests. A scan of REEL 5a7c4aa reported the public QuietEvent
+enum in reel-assets, and a scan of REEL 5ddb3ab no longer reported it
+after the type moved into reel-job-contract. Hosted checks are pending.
