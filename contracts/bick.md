@@ -136,8 +136,11 @@ manifest keys for renamed dependencies, target conditions and optionality.
 Optional declarations list features that directly activate the dependency
 under `direct_activation_features` in JSON and in the text report. This uses
 the manifest key, including aliases, and counts `dep:key` and `key/feature`
-entries. Weak `key?/feature` entries and transitive feature paths are outside
-this field. Enforcement still includes all declared normal edges.
+entries. The optional `indirect_activation_features` field lists local
+features that activate the dependency by enabling another local feature.
+The text report displays the same set, including `default` when it reaches
+a direct activator. Weak `key?/feature` entries alone cannot activate the
+dependency. Enforcement still includes all declared normal edges.
 For an implementation-to-implementation violation, the report lists the
 target's internal production dependencies when it has any. JSON records
 them in `target_internal_normal_dependencies`. Each of those edges would

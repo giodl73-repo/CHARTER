@@ -120,6 +120,8 @@ struct DependencyDeclaration {
     optional: bool,
     #[serde(skip_serializing_if = "BTreeSet::is_empty")]
     direct_activation_features: BTreeSet<String>,
+    #[serde(skip_serializing_if = "BTreeSet::is_empty")]
+    indirect_activation_features: BTreeSet<String>,
 }
 
 fn direct_activation_features(package: &Package, key: &str) -> BTreeSet<String> {
@@ -134,6 +136,35 @@ fn direct_activation_features(package: &Package, key: &str) -> BTreeSet<String> 
         })
         .map(|(name, _)| name.clone())
         .collect()
+}
+
+fn indirect_activation_features(package: &Package, direct: &BTreeSet<String>) -> BTreeSet<String> {
+    if direct.is_empty() {
+        return BTreeSet::new();
+    }
+    let mut dependents: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
+    for (feature, entries) in &package.features {
+        for entry in entries
+            .iter()
+            .filter(|entry| package.features.contains_key(*entry))
+        {
+            dependents.entry(entry).or_default().push(feature);
+        }
+    }
+    let mut seen: BTreeSet<&str> = direct.iter().map(String::as_str).collect();
+    let mut pending: Vec<_> = seen.iter().copied().collect();
+    let mut indirect = BTreeSet::new();
+    while let Some(feature) = pending.pop() {
+        if let Some(parents) = dependents.get(feature) {
+            for &parent in parents {
+                if seen.insert(parent) {
+                    pending.push(parent);
+                    indirect.insert(parent.to_owned());
+                }
+            }
+        }
+    }
+    indirect
 }
 
 #[derive(Serialize)]
@@ -600,6 +631,11 @@ fn analyze(
                 match kind {
                     None => {
                         let key = dependency.rename.as_ref().unwrap_or(&dependency.name);
+                        let direct = if dependency.optional {
+                            direct_activation_features(package, key)
+                        } else {
+                            BTreeSet::new()
+                        };
                         internal
                             .entry(*member)
                             .or_default()
@@ -607,11 +643,10 @@ fn analyze(
                                 manifest_key: key.clone(),
                                 target: dependency.target.clone(),
                                 optional: dependency.optional,
-                                direct_activation_features: if dependency.optional {
-                                    direct_activation_features(package, key)
-                                } else {
-                                    BTreeSet::new()
-                                },
+                                indirect_activation_features: indirect_activation_features(
+                                    package, &direct,
+                                ),
+                                direct_activation_features: direct,
                             });
                     }
                     Some("dev") => {
@@ -1328,6 +1363,17 @@ fn print_report(report: &Report) {
                             .join(", ")
                     );
                 }
+                if !declaration.indirect_activation_features.is_empty() {
+                    println!(
+                        "    Indirect activation features: {}",
+                        declaration
+                            .indirect_activation_features
+                            .iter()
+                            .cloned()
+                            .collect::<Vec<_>>()
+                            .join(", ")
+                    );
+                }
             }
         }
         if let Some(dependency) = &finding.dependency {
@@ -1631,7 +1677,7 @@ mod tests {
     }
 
     #[test]
-    fn distinguishes_direct_optional_dependency_activation_from_weak_and_indirect_features() {
+    fn optional_dependency_activation_follows_feature_aliases_and_ignores_weak_forwarding() {
         let package: Package = serde_json::from_value(serde_json::json!({
             "name": "cli",
             "manifest_path": "Cargo.toml",
@@ -1639,17 +1685,21 @@ mod tests {
             "targets": [],
             "dependencies": [],
             "features": {
-                "explicit": ["dep:alias"],
+                "explicit": ["dep:alias", "alias_chain"],
                 "strong": ["alias/serde"],
                 "weak": ["alias?/serde"],
-                "default": ["explicit"],
+                "default": ["alias_chain"],
+                "alias_chain": ["explicit"],
+                "weak_alias": ["weak"],
                 "other": ["dep:original", "alias-extra/serde"]
             }
         }))
         .unwrap();
+        let direct = direct_activation_features(&package, "alias");
+        assert_eq!(direct, BTreeSet::from(["explicit".into(), "strong".into()]));
         assert_eq!(
-            direct_activation_features(&package, "alias"),
-            BTreeSet::from(["explicit".into(), "strong".into()])
+            indirect_activation_features(&package, &direct),
+            BTreeSet::from(["alias_chain".into(), "default".into()])
         );
     }
 
