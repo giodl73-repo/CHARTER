@@ -436,3 +436,12 @@ at four packages and five edges on the bakeoff baseline, and three packages
 and four edges after the GRAPH fix. The reviewed RCOUNT workspace measures
 four packages and eleven edges. NETWORK's current GAUGE workspace measures
 five packages and fourteen edges.
+
+## SCENARIUM BICK role evidence
+
+The comparison library declares the implementation role and the browser
+adapter declares the binary role. BICK enforcement passed in both
+workspaces. The adapter retains the library target used by the browser
+build and its production path dependency on the comparison library.
+BICK reports both as advisories. Both workspaces passed locked offline
+all-feature tests. The Pages source check includes both edited manifests.
