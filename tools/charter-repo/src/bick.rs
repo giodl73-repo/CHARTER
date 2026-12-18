@@ -328,6 +328,7 @@ fn candidates(items: &[syn::Item], names: &mut Vec<String>) {
 }
 
 const ROLE_FILE: &str = "bick-roles.json";
+const DISCOVERY_ROLE_FILE: &str = "bick-discovery-roles.json";
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -354,7 +355,48 @@ fn read_role_file(root: &Path) -> io::Result<BTreeMap<String, Role>> {
     Ok(file.roles)
 }
 
-fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct DiscoveryRoleFile {
+    schema: String,
+    workspaces: BTreeMap<PathBuf, BTreeMap<String, Role>>,
+}
+
+fn read_discovery_roles(root: &Path) -> io::Result<BTreeMap<PathBuf, BTreeMap<String, Role>>> {
+    let path = root.join(DISCOVERY_ROLE_FILE);
+    let bytes = match fs::read(&path) {
+        Ok(bytes) => bytes,
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(BTreeMap::new()),
+        Err(error) => return Err(error),
+    };
+    let file: DiscoveryRoleFile = serde_json::from_slice(&bytes)
+        .map_err(|error| io::Error::other(format!("{}: {error}", path.display())))?;
+    if file.schema != "charter.bick.discovery-roles.v1" {
+        return Err(io::Error::other(format!(
+            "{}: expected schema charter.bick.discovery-roles.v1",
+            path.display()
+        )));
+    }
+    for manifest in file.workspaces.keys() {
+        if !manifest
+            .components()
+            .all(|part| matches!(part, std::path::Component::Normal(_)))
+            || manifest.file_name().and_then(|name| name.to_str()) != Some("Cargo.toml")
+        {
+            return Err(io::Error::other(format!(
+                "{}: expected a relative workspace Cargo.toml path, got {}",
+                path.display(),
+                manifest.display()
+            )));
+        }
+    }
+    Ok(file.workspaces)
+}
+
+fn analyze(
+    workspace: Workspace,
+    discovery_roles: &BTreeMap<String, Role>,
+) -> Result<Report, Box<dyn Error>> {
     if workspace.packages.is_empty() {
         return Err(io::Error::other("BICK found no Cargo workspace members").into());
     }
@@ -369,6 +411,7 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
     for (origin, roles) in [
         ("workspace.metadata.bick.roles", &workspace_roles),
         (ROLE_FILE, &file_roles),
+        (DISCOVERY_ROLE_FILE, discovery_roles),
     ] {
         for name in roles.keys() {
             if !workspace
@@ -427,12 +470,24 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
                 .into());
             }
         }
-        let configured = manifest_role.or(file_role);
-        let (role, role_basis) = match (package_role, workspace_role, file_role) {
-            (Some(role), _, _) => (role, "declared in package.metadata.bick.role"),
-            (None, Some(role), _) => (role, "declared in workspace.metadata.bick.roles"),
-            (None, None, Some(role)) => (role, "declared in bick-roles.json"),
-            (None, None, None) => {
+        let local_role = manifest_role.or(file_role);
+        let discovery_role = discovery_roles.get(&package.name).copied();
+        if let (Some(local_role), Some(discovery_role)) = (local_role, discovery_role) {
+            if local_role != discovery_role {
+                return Err(io::Error::other(format!(
+                    "{}: local BICK role declaration conflicts with {DISCOVERY_ROLE_FILE}",
+                    package.name
+                ))
+                .into());
+            }
+        }
+        let configured = local_role.or(discovery_role);
+        let (role, role_basis) = match (package_role, workspace_role, file_role, discovery_role) {
+            (Some(role), _, _, _) => (role, "declared in package.metadata.bick.role"),
+            (None, Some(role), _, _) => (role, "declared in workspace.metadata.bick.roles"),
+            (None, None, Some(role), _) => (role, "declared in bick-roles.json"),
+            (None, None, None, Some(role)) => (role, "declared in bick-discovery-roles.json"),
+            (None, None, None, None) => {
                 report.findings.push(Finding {
                     code: "undeclared-role",
                     package: package.name.clone(),
@@ -889,7 +944,10 @@ fn longest_chain<'a>(graph: &BTreeMap<&'a str, Vec<&'a str>>) -> Option<Vec<&'a 
     Some(std::iter::successors(longest, |name| next_dependency.get(name).copied()).collect())
 }
 
-fn report_for(path: &Path) -> Result<Report, Box<dyn Error>> {
+fn report_for(
+    path: &Path,
+    discovery_roles: &BTreeMap<String, Role>,
+) -> Result<Report, Box<dyn Error>> {
     let path = std::path::absolute(path)?;
     let path = if path.is_dir() {
         path.join("Cargo.toml")
@@ -914,11 +972,11 @@ fn report_for(path: &Path) -> Result<Report, Box<dyn Error>> {
         ))
         .into());
     }
-    analyze(serde_json::from_slice(&output.stdout)?)
+    analyze(serde_json::from_slice(&output.stdout)?, discovery_roles)
 }
 
 pub(super) fn run(path: &Path, json: bool, enforce: bool) -> Result<u8, Box<dyn Error>> {
-    let report = report_for(path)?;
+    let report = report_for(path, &BTreeMap::new())?;
     if json {
         println!("{}", serde_json::to_string_pretty(&report)?);
     } else {
@@ -1098,14 +1156,31 @@ pub(super) fn discover(
         errors,
         excluded_manifests,
     };
+    let mut discovery_roles = read_discovery_roles(&root)?;
+    for excluded in &result.excluded_manifests {
+        if !roots.contains(&root.join(excluded)) {
+            discovery_roles.remove(excluded);
+        }
+    }
     for manifest in roots {
-        match report_for(&manifest) {
+        let roles = manifest
+            .strip_prefix(&root)
+            .ok()
+            .and_then(|relative| discovery_roles.remove(relative))
+            .unwrap_or_default();
+        match report_for(&manifest, &roles) {
             Ok(report) => result.workspaces.push(report),
             Err(error) => result.errors.push(DiscoveryIssue {
                 manifest,
                 error: error.to_string(),
             }),
         }
+    }
+    for manifest in discovery_roles.into_keys() {
+        result.errors.push(DiscoveryIssue {
+            manifest: root.join(&manifest),
+            error: format!("{DISCOVERY_ROLE_FILE} entry did not match a discovered workspace root"),
+        });
     }
     result.cross_workspace_edges = cross_workspace_edges(&result.workspaces);
     if json {
@@ -1258,6 +1333,10 @@ mod tests {
 
     use super::*;
 
+    fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
+        super::analyze(workspace, &BTreeMap::new())
+    }
+
     #[test]
     fn validates_workspace_member_role_declarations() {
         let root = std::env::temp_dir();
@@ -1281,6 +1360,21 @@ mod tests {
             "declared in workspace.metadata.bick.roles"
         );
         assert!(report.findings.is_empty());
+
+        let mut undeclared = workspace("frozen", serde_json::Value::Null, "kit");
+        undeclared.metadata = serde_json::Value::Null;
+        let roles = BTreeMap::from([("frozen".to_owned(), Role::Contract)]);
+        let report = super::analyze(undeclared, &roles).unwrap();
+        assert_eq!(report.assigned[0].role, Role::Contract);
+        assert_eq!(
+            report.assigned[0].role_basis,
+            "declared in bick-discovery-roles.json"
+        );
+        let conflicting = workspace("frozen", serde_json::Value::Null, "kit");
+        let error = super::analyze(conflicting, &roles).err().unwrap();
+        assert!(error
+            .to_string()
+            .contains("conflicts with bick-discovery-roles.json"));
 
         let local = serde_json::json!({"bick": {"role": "implementation"}});
         assert!(analyze(workspace("frozen", local, "kit"))

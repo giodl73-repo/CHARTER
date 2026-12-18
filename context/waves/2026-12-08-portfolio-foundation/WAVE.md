@@ -696,3 +696,14 @@ duplicate package names, allowed and disallowed roles, and exclusions.
 STEWARD's review desk to core edge is allowed. REEL's scoped scan
 found 12 cross-workspace edges, of which six need role-boundary review.
 Its two existing internal blockers still control enforcement.
+
+### BICK roles for frozen workspace trees
+
+The repository-root discovery sidecar matched all 18 RULEYARD workspace
+manifests needing declarations. On RULEYARD 91d58e7, all 23 workspaces
+passed discovery enforcement, and the 16 matched cross-workspace paths
+were allowed. Imported project and crate trees match the RULEYARD base.
+
+All 19 locked offline CLI tests passed. A tracked-workspace fixture
+verified role assignment, exclusions, stale manifest keys and conflicts
+with local declarations.
