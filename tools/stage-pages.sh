@@ -16,6 +16,8 @@ owner="$(git rev-parse HEAD)"
 release_tree="$(git rev-parse "$revision^{tree}")"
 qualify_owned_vtrace=false
 qualify_owned_lexicon=false
+# Exact RUNE source tree with the shared replay implementation and source preview.
+reviewed_rune_replay_tree=3d0c9c80e06b41262478183a23fdab2b1d504dcd
 if [[ "$name" == vtrace && "$tree" != "$release_tree" ]]; then
     # The archived browser package has its own exact-source replay contract.
     # Qualify the reviewed native validator and role metadata together.
@@ -26,7 +28,11 @@ if [[ "$name" == vtrace && "$tree" != "$release_tree" ]]; then
     fi
     qualify_owned_vtrace=true
 elif [[ "$name" == scenarium && "$tree" != "$release_tree" ]] ||
-    [[ "$name" == rune && ( "$tree" == 8f5b0065a734fb4b39791bf2d0273e639f885ecc || "$tree" == 73176ea29d70e43c48cfbdf260b3d6b5aa7327a1 ) ]]; then
+    [[ "$name" == rune && (
+        "$tree" == 8f5b0065a734fb4b39791bf2d0273e639f885ecc ||
+        "$tree" == 73176ea29d70e43c48cfbdf260b3d6b5aa7327a1 ||
+        "$tree" == "$reviewed_rune_replay_tree"
+    ) ]]; then
     if [[ "$name" == scenarium ]]; then
         expected=$'Cargo.toml\ntests/browser/launcher-readiness.spec.js\nweb/adapter/Cargo.toml\nweb/app.js'
         test "$(git diff --name-only "$release_tree" "$tree")" = "$expected"

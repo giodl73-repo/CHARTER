@@ -720,3 +720,9 @@ All 12 discovered workspaces pass enforcement without exclusions.
 All nine cross-workspace path comparisons are allowed. Locked offline
 suites passed 19 repository CLI tests, seven browser adapter tests,
 and three RUNE adapter tests. The RUNE browser library compiled for WASM.
+
+The initial hosted RUNE check rejected the changed source tree at
+the release pin. The Pages guard now selects exact candidate tree
+3d0c9c80 for the existing full qualification and replay path. The
+website links to the relocated replay source, and the source preview
+and archive checks verify that file alongside the existing downloads.
