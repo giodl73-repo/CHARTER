@@ -97,6 +97,8 @@ struct DependencyEvidence {
     target_role: Role,
     target_role_declared: bool,
     declarations: BTreeSet<DependencyDeclaration>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    target_internal_normal_dependencies: Vec<String>,
     #[serde(skip_serializing_if = "BTreeSet::is_empty")]
     possible_public_reexports: BTreeSet<String>,
     #[serde(skip_serializing_if = "BTreeSet::is_empty")]
@@ -480,7 +482,7 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
             ))
         })
         .collect::<io::Result<_>>()?;
-    let mut graph = BTreeMap::new();
+    let mut graph = BTreeMap::<&str, Vec<&str>>::new();
     for (package, assignment) in workspace.packages.iter().zip(&mut report.assigned) {
         let mut internal = BTreeMap::<_, BTreeSet<_>>::new();
         let mut external_paths = BTreeSet::new();
@@ -613,6 +615,7 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
                         target_role: role,
                         target_role_declared: declared,
                         declarations,
+                        target_internal_normal_dependencies: Vec::new(),
                         possible_public_reexports: BTreeSet::new(),
                         possible_source_references: BTreeSet::new(),
                         possible_test_only_references: BTreeSet::new(),
@@ -720,6 +723,21 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
                     dependency: None,
                 });
             }
+        }
+    }
+    for dependency in report
+        .findings
+        .iter_mut()
+        .filter_map(|finding| finding.dependency.as_mut())
+    {
+        if dependency.source_role == Role::Implementation
+            && dependency.target_role == Role::Implementation
+        {
+            dependency.target_internal_normal_dependencies = graph
+                [dependency.target_package.as_str()]
+            .iter()
+            .map(|name| (*name).to_owned())
+            .collect();
         }
     }
     for package in &workspace.packages {
@@ -1090,6 +1108,13 @@ fn print_report(report: &Report) {
             }
         }
         if let Some(dependency) = &finding.dependency {
+            if !dependency.target_internal_normal_dependencies.is_empty() {
+                println!(
+                    "  {} depends on {}. A kit cannot have internal production dependencies.",
+                    dependency.target_package,
+                    dependency.target_internal_normal_dependencies.join(", ")
+                );
+            }
             for path in &dependency.possible_source_references {
                 if dependency.possible_test_only_references.contains(path) {
                     println!("      Possible test-only source reference: {path}");
@@ -1170,6 +1195,61 @@ mod tests {
                 .unwrap()
                 .to_string()
                 .contains("workspace.metadata.bick.roles")
+        );
+    }
+
+    #[test]
+    fn reports_target_dependencies_that_preclude_a_kit_role() {
+        let root =
+            std::env::temp_dir().join(format!("bick-kit-prerequisites-{}", std::process::id()));
+        let members = ["consumer", "parser", "records", "harness"];
+        for member in members {
+            fs::create_dir_all(root.join(member)).unwrap();
+        }
+        let package = |name: &str, role: &str, deps: &[(&str, Option<&str>)]| {
+            let dependencies: Vec<_> = deps
+                .iter()
+                .map(|(name, kind)| {
+                    serde_json::json!({
+                        "name": name, "kind": kind, "path": root.join(name)
+                    })
+                })
+                .collect();
+            serde_json::from_value(serde_json::json!({
+                "name": name,
+                "manifest_path": root.join(name).join("Cargo.toml"),
+                "metadata": {"bick": {"role": role}},
+                "targets": [],
+                "dependencies": dependencies
+            }))
+            .unwrap()
+        };
+        let report = analyze(Workspace {
+            workspace_root: root.clone(),
+            packages: vec![
+                package("consumer", "implementation", &[("parser", None)]),
+                package(
+                    "parser",
+                    "implementation",
+                    &[("records", None), ("harness", Some("dev"))],
+                ),
+                package("records", "kit", &[]),
+                package("harness", "kit", &[]),
+            ],
+            metadata: serde_json::Value::Null,
+        })
+        .unwrap();
+        for member in members {
+            fs::remove_dir(root.join(member)).unwrap();
+        }
+        fs::remove_dir(root).unwrap();
+        let finding = &report.findings[0];
+        assert!(finding.blocking);
+        let edge = serde_json::to_value(finding.dependency.as_ref().unwrap()).unwrap();
+        assert_eq!(edge["target_package"], "parser");
+        assert_eq!(
+            edge["target_internal_normal_dependencies"],
+            serde_json::json!(["records"])
         );
     }
 
