@@ -707,3 +707,16 @@ were allowed. Imported project and crate trees match the RULEYARD base.
 All 19 locked offline CLI tests passed. A tracked-workspace fixture
 verified role assignment, exclusions, stale manifest keys and conflicts
 with local declarations.
+
+### CHARTER workspace roles and RUNE replay ownership
+
+The root discovery sidecar supplies nine roles. The repository CLI
+composes project libraries. RUNE adapters now owns bounded descriptor
+and collection replay, which both the browser entry point and CHARTER
+CLI call. The existing browser replay exports, byte limits, and report
+shape are retained. CHARTER no longer calls the browser binary package.
+
+All 12 discovered workspaces pass enforcement without exclusions.
+All nine cross-workspace path comparisons are allowed. Locked offline
+suites passed 19 repository CLI tests, seven browser adapter tests,
+and three RUNE adapter tests. The RUNE browser library compiled for WASM.

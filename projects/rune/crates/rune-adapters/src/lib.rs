@@ -1,5 +1,7 @@
 //! Downstream adapter surfaces for validated RUNE evidence.
 
+pub mod replay;
+
 use rune_core::DescriptorCollectionDocument;
 use serde::Serialize;
 

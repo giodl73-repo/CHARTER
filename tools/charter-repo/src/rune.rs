@@ -30,7 +30,7 @@ pub(super) fn check(
         .unwrap_or("descriptor");
     let result = read_descriptor(path).and_then(|input| {
         let request = json!({"kind": kind, "profile": profile, "input_json": input}).to_string();
-        serde_json::from_str::<Value>(&rune_web::replay(&request))
+        serde_json::from_str::<Value>(&rune_adapters::replay::replay(&request))
             .map_err(|error| error.to_string())
     });
     let compatible = result.as_ref().is_ok_and(|value| value["ok"] == true);

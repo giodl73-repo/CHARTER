@@ -1,0 +1,13 @@
+{
+  "schema": "charter.bick.discovery-roles.v1",
+  "workspaces": {
+    "projects/frames/Cargo.toml": { "frames-core": "kit" },
+    "projects/lexicon/Cargo.toml": { "lexicon": "implementation" },
+    "projects/lexicon/browser/inspector/Cargo.toml": { "lexicon-inspector": "binary" },
+    "projects/pitfall/Cargo.toml": { "pitfall-cli": "binary", "pitfall-core": "implementation" },
+    "projects/pitfall/browser/doctrine-workbench/Cargo.toml": { "pitfall-doctrine-workbench": "binary" },
+    "projects/vtrace/Cargo.toml": { "vtrace": "implementation" },
+    "projects/vtrace/browser/package-inspector/Cargo.toml": { "vtrace-package-inspector": "binary" },
+    "tools/charter-repo/Cargo.toml": { "charter-repo": "binary" }
+  }
+}
