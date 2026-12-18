@@ -31,6 +31,8 @@ impl Role {
 struct Workspace {
     workspace_root: PathBuf,
     packages: Vec<Package>,
+    #[serde(default)]
+    metadata: serde_json::Value,
 }
 
 #[derive(Deserialize)]
@@ -195,6 +197,25 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
     if workspace.packages.is_empty() {
         return Err(io::Error::other("BICK found no Cargo workspace members").into());
     }
+    let workspace_roles: BTreeMap<String, Role> = workspace
+        .metadata
+        .pointer("/bick/roles")
+        .map(|value| serde_json::from_value(value.clone()))
+        .transpose()
+        .map_err(|error| io::Error::other(format!("workspace.metadata.bick.roles: {error}")))?
+        .unwrap_or_default();
+    for name in workspace_roles.keys() {
+        if !workspace
+            .packages
+            .iter()
+            .any(|package| package.name == *name)
+        {
+            return Err(io::Error::other(format!(
+                "workspace.metadata.bick.roles names a package outside the workspace: {name}"
+            ))
+            .into());
+        }
+    }
     let mut report = Report {
         workspace: workspace.workspace_root,
         assigned: Vec::new(),
@@ -205,15 +226,32 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
         findings: Vec::new(),
     };
     for package in &workspace.packages {
-        let configured = package.metadata.pointer("/bick/role");
-        let (role, role_basis) = match configured {
-            Some(value) => (serde_json::from_value(value.clone()).map_err(|_| {
+        let package_role: Option<Role> = package
+            .metadata
+            .pointer("/bick/role")
+            .map(|value| serde_json::from_value(value.clone()))
+            .transpose()
+            .map_err(|_| {
                 io::Error::other(format!(
-                    "{}: package.metadata.bick.role must be binary, implementation, contract, or kit",
+                "{}: package.metadata.bick.role must be binary, implementation, contract, or kit",
+                package.name
+            ))
+            })?;
+        let workspace_role = workspace_roles.get(&package.name).copied();
+        if let (Some(package_role), Some(workspace_role)) = (package_role, workspace_role) {
+            if package_role != workspace_role {
+                return Err(io::Error::other(format!(
+                    "{}: package and workspace BICK role declarations conflict",
                     package.name
                 ))
-            })?, "declared in package.metadata.bick.role"),
-            None => {
+                .into());
+            }
+        }
+        let configured = package_role.or(workspace_role);
+        let (role, role_basis) = match (package_role, workspace_role) {
+            (Some(role), _) => (role, "declared in package.metadata.bick.role"),
+            (None, Some(role)) => (role, "declared in workspace.metadata.bick.roles"),
+            (None, None) => {
                 report.findings.push(Finding {
                     code: "undeclared-role",
                     package: package.name.clone(),
@@ -223,7 +261,8 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
                         .unwrap_or(&package.manifest_path)
                         .to_string_lossy()
                         .into_owned(),
-                    recommendation: "Review the inferred role and declare package.metadata.bick.role.",
+                    recommendation:
+                        "Review the inferred role and declare package.metadata.bick.role.",
                     blocking: true,
                     dependency: None,
                 });
@@ -696,6 +735,50 @@ mod tests {
     use super::*;
 
     #[test]
+    fn validates_workspace_member_role_declarations() {
+        let root = std::env::temp_dir();
+        let workspace = |name: &str, local: serde_json::Value, role: &str| Workspace {
+            workspace_root: root.clone(),
+            packages: vec![serde_json::from_value(serde_json::json!({
+                "name": "frozen",
+                "manifest_path": root.join("Cargo.toml"),
+                "metadata": local,
+                "targets": [],
+                "dependencies": []
+            }))
+            .unwrap()],
+            metadata: serde_json::json!({"bick": {"roles": {(name): role}}}),
+        };
+        let report = analyze(workspace("frozen", serde_json::Value::Null, "kit")).unwrap();
+        assert!(report.assigned[0].declared);
+        assert_eq!(report.assigned[0].role, Role::Kit);
+        assert_eq!(
+            report.assigned[0].role_basis,
+            "declared in workspace.metadata.bick.roles"
+        );
+        assert!(report.findings.is_empty());
+
+        let local = serde_json::json!({"bick": {"role": "implementation"}});
+        assert!(analyze(workspace("frozen", local, "kit"))
+            .err()
+            .unwrap()
+            .to_string()
+            .contains("conflict"));
+        assert!(analyze(workspace("stale", serde_json::Value::Null, "kit"))
+            .err()
+            .unwrap()
+            .to_string()
+            .contains("outside the workspace"));
+        assert!(
+            analyze(workspace("frozen", serde_json::Value::Null, "invalid"))
+                .err()
+                .unwrap()
+                .to_string()
+                .contains("workspace.metadata.bick.roles")
+        );
+    }
+
+    #[test]
     fn recognizes_only_public_reexport_items() {
         let facade =
             syn::parse_file("#![deny(unsafe_code)] pub use core_api::{read, Write};").unwrap();
@@ -731,6 +814,7 @@ mod tests {
         let report = analyze(Workspace {
             workspace_root: root,
             packages: vec![serde_json::from_value(package).unwrap()],
+            metadata: serde_json::Value::Null,
         })
         .unwrap();
 

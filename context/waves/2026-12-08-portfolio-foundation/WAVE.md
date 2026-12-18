@@ -572,3 +572,15 @@ Validation on base 0a8cef1346aad9a7f2f387c99fccc6facf07bf4e with this patch. The
 IceLines retains icelines-data as a library of public re-exports for existing callers. BICK now identifies this source shape and recommends checking caller compatibility before removing it. The underlying dependency findings and enforcement rules retain their existing behavior.
 
 On base ce0f32e8, the locked charter-repo test run passed 13 tests. Auditing the IceLines workspace on c5a89cdf produced the new advisory for icelines-data/src/lib.rs alongside its dependency finding. Hosted validation is pending.
+
+### BICK roles for frozen Cargo manifests
+
+REEL's Pages guard requires the assembly crate manifest to remain byte-identical.
+An owning workspace can now declare a reviewed role for an existing member in
+workspace.metadata.bick.roles. Unknown member names, invalid roles, and
+conflicts with package declarations fail validation. Reported role provenance
+distinguishes workspace metadata from package metadata.
+
+On base 110e2a9d, 14 locked tests passed. An actual Cargo workspace with an
+undeclared member manifest passed enforcement using the workspace role table.
+Hosted validation is pending.
