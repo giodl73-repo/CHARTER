@@ -68,9 +68,12 @@ workspace remain advisory. Review a Git dependency at the revision selected
 by the caller's lockfile. BICK names the package and leaves the source URL
 in Cargo's metadata. The check uses
 declared normal dependencies between workspace members, including
-optional and target-specific declarations. Build and dev edges, external
-packages, macro-generated declarations, and effective public visibility
-require separate review. The scan covers Rust files under src and explicit
+optional and target-specific declarations. Text and JSON reports list the
+workspace packages declared as dev or build dependencies, including when
+the same package is also declared as a normal dependency. The normal graph
+and enforcement exclude dev and build declarations. External packages,
+macro-generated declarations, and effective public visibility require
+separate review. The scan covers Rust files under src and explicit
 runtime target roots. Source findings are recommendations, and tests
 still establish interface and behavior parity.
 
