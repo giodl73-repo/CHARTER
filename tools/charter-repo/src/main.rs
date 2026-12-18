@@ -20,7 +20,7 @@ use std::path::{Component, Path, PathBuf};
 use std::process::ExitCode;
 
 const USAGE: &str =
-    "Usage: charter-repo setup <directory>\n       charter-repo check <directory> [--json]\n       charter-repo bick <workspace-or-manifest> [--json] [--enforce]";
+    "Usage: charter-repo setup <directory>\n       charter-repo check <directory> [--json]\n       charter-repo bick <workspace-or-manifest> [--json] [--enforce] [--discover]";
 const TEMPLATES: &[(&str, &str)] = &[
     (
         "README.md",
@@ -516,9 +516,13 @@ fn run() -> Result<u8, Box<dyn std::error::Error>> {
         if command == "bick" {
             let json = flags.iter().filter(|flag| *flag == "--json").count();
             let enforce = flags.iter().filter(|flag| *flag == "--enforce").count();
-            if json + enforce != flags.len() || json > 1 || enforce > 1 {
+            let discover = flags.iter().filter(|flag| *flag == "--discover").count();
+            if json + enforce + discover != flags.len() || json > 1 || enforce > 1 || discover > 1 {
                 eprintln!("{USAGE}");
                 return Ok(2);
+            }
+            if discover == 1 {
+                return bick::discover(Path::new(path), json == 1, enforce == 1);
             }
             return bick::run(Path::new(path), json == 1, enforce == 1);
         }

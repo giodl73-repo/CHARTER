@@ -644,3 +644,18 @@ uses receives the classification, while direct runtime use, restricted
 visibility, and test-only files do not. A replay on IceLines 700db682
 identified icelines-data/src/lib.rs and retained six blocking findings.
 Hosted checks are pending.
+
+### BICK multi-workspace discovery
+
+On CHARTER base d38228d2, the opt-in discovery mode uses tracked Cargo
+manifests and Cargo workspace resolution to audit each distinct root.
+It reports unresolved manifests while retaining successful workspace
+reports. The existing single-workspace report and enforcement remain
+available.
+
+All 18 locked offline CLI tests passed. A local Git fixture verified
+member deduplication, nested workspaces, untracked exclusion, aggregate
+enforcement, and partial results when a tracked manifest is invalid.
+Discovery passed the six GRAPH and eight MDKIT workspaces. It surfaced
+the pinned DUCHY native manifest, six separate TAXLANE project roots,
+and BISECT's separately tracked vendor workspace. Hosted checks are pending.
