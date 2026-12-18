@@ -63,7 +63,10 @@ Once a workspace has adopted BICK, run:
     charter-repo bick /path/to/workspace --enforce
 
 Enforcement fails for missing declarations and disallowed edges between
-declared roles. Contract candidates and normal path dependencies outside the audited workspace remain advisory. Audit each local dependency in its owning workspace. The check uses
+declared roles. Contract candidates and normal path or Git dependencies outside the audited
+workspace remain advisory. Review a Git dependency at the revision selected
+by the caller's lockfile. BICK names the package and leaves the source URL
+in Cargo's metadata. The check uses
 declared normal dependencies between workspace members, including
 optional and target-specific declarations. Build and dev edges, external
 packages, macro-generated declarations, and effective public visibility

@@ -467,3 +467,16 @@ Locked offline tests and build for tools/charter-repo passed. BISECT
 replay at 32bb7598 named bisect-tui and bisect-web as production dependents
 of bisect-cli. At 325bdc8a neither appears in that list because the terminal
 uses the data crate and the web parser check uses a development dependency.
+
+
+## BICK Git dependency coverage
+
+On CHARTER base f13b70a1, BICK reports declared normal Git dependencies
+as advisories and directs review to the revision selected by Cargo.lock.
+The report names the dependency package and keeps source URLs out of the
+output. Registry dependencies and development Git dependencies do not
+trigger the advisory. Git edges stay outside the internal role graph.
+
+Locked offline charter-repo tests and build passed. GRAPH RCOUNT replay
+showed three Git edges from rcount-district and one from rcount-rhist.
+All four were advisory.
