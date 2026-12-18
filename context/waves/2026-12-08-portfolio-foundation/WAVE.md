@@ -595,3 +595,15 @@ this patch surfaces matching public import paths on the affected edge.
 passed 15 tests. A `bick --json --enforce` replay against BISECT identified
 `crates/bisect-runner/src/bisection_runner/smc.rs` for the bisect-smc dependency
 and still exited 1 with seven blocking findings. Hosted checks are pending.
+
+### BICK role declarations for frozen workspace roots
+
+MISER retained reports hash adapter manifests. BICK now reads optional
+workspace-root role files so these adapters can declare roles without altering
+report inputs. Conflicting declarations, stale members, and invalid schemas
+fail validation.
+
+All 15 locked offline CLI tests passed. A standalone Cargo fixture verified
+agreement with package metadata and rejection of conflicting roles, stale
+members, and invalid schemas. The three MISER adapter roots passed enforcement
+using only role file declarations.

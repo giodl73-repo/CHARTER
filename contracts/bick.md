@@ -35,6 +35,21 @@ same dependency rules. Names must resolve to workspace members. If the
 member also declares a role, both declarations must agree. Separate Cargo
 workspaces need their own declarations.
 
+When the workspace root manifest itself must remain byte-identical, place
+`bick-roles.json` next to its `Cargo.toml`.
+
+```json
+{
+  "schema": "charter.bick.roles.v1",
+  "roles": { "frozen-adapter": "binary" }
+}
+```
+
+Use Cargo package names and the same four crate roles. BICK rejects unknown
+members and conflicting declarations. When roles agree, the report credits
+package metadata first, then workspace metadata, then the role file. The
+usual role checks and dependency rules apply to all three sources.
+
 ## Run the review
 
 Install the CLI from the CHARTER root, then pass a workspace directory or

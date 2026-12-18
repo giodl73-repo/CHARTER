@@ -225,6 +225,33 @@ fn candidates(items: &[syn::Item], names: &mut Vec<String>) {
     }
 }
 
+const ROLE_FILE: &str = "bick-roles.json";
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RoleFile {
+    schema: String,
+    roles: BTreeMap<String, Role>,
+}
+
+fn read_role_file(root: &Path) -> io::Result<BTreeMap<String, Role>> {
+    let path = root.join(ROLE_FILE);
+    let bytes = match fs::read(&path) {
+        Ok(bytes) => bytes,
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(BTreeMap::new()),
+        Err(error) => return Err(io::Error::other(format!("{}: {error}", path.display()))),
+    };
+    let file: RoleFile = serde_json::from_slice(&bytes)
+        .map_err(|error| io::Error::other(format!("{}: {error}", path.display())))?;
+    if file.schema != "charter.bick.roles.v1" {
+        return Err(io::Error::other(format!(
+            "{}: expected schema charter.bick.roles.v1",
+            path.display()
+        )));
+    }
+    Ok(file.roles)
+}
+
 fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
     if workspace.packages.is_empty() {
         return Err(io::Error::other("BICK found no Cargo workspace members").into());
@@ -236,16 +263,22 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
         .transpose()
         .map_err(|error| io::Error::other(format!("workspace.metadata.bick.roles: {error}")))?
         .unwrap_or_default();
-    for name in workspace_roles.keys() {
-        if !workspace
-            .packages
-            .iter()
-            .any(|package| package.name == *name)
-        {
-            return Err(io::Error::other(format!(
-                "workspace.metadata.bick.roles names a package outside the workspace: {name}"
-            ))
-            .into());
+    let file_roles = read_role_file(&workspace.workspace_root)?;
+    for (origin, roles) in [
+        ("workspace.metadata.bick.roles", &workspace_roles),
+        (ROLE_FILE, &file_roles),
+    ] {
+        for name in roles.keys() {
+            if !workspace
+                .packages
+                .iter()
+                .any(|package| package.name == *name)
+            {
+                return Err(io::Error::other(format!(
+                    "{origin} names a package outside the workspace: {name}"
+                ))
+                .into());
+            }
         }
     }
     let mut report = Report {
@@ -279,11 +312,23 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
                 .into());
             }
         }
-        let configured = package_role.or(workspace_role);
-        let (role, role_basis) = match (package_role, workspace_role) {
-            (Some(role), _) => (role, "declared in package.metadata.bick.role"),
-            (None, Some(role)) => (role, "declared in workspace.metadata.bick.roles"),
-            (None, None) => {
+        let manifest_role = package_role.or(workspace_role);
+        let file_role = file_roles.get(&package.name).copied();
+        if let (Some(manifest_role), Some(file_role)) = (manifest_role, file_role) {
+            if manifest_role != file_role {
+                return Err(io::Error::other(format!(
+                    "{}: Cargo BICK role declaration conflicts with {ROLE_FILE}",
+                    package.name
+                ))
+                .into());
+            }
+        }
+        let configured = manifest_role.or(file_role);
+        let (role, role_basis) = match (package_role, workspace_role, file_role) {
+            (Some(role), _, _) => (role, "declared in package.metadata.bick.role"),
+            (None, Some(role), _) => (role, "declared in workspace.metadata.bick.roles"),
+            (None, None, Some(role)) => (role, "declared in bick-roles.json"),
+            (None, None, None) => {
                 report.findings.push(Finding {
                     code: "undeclared-role",
                     package: package.name.clone(),
@@ -294,7 +339,8 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
                         .to_string_lossy()
                         .into_owned(),
                     recommendation:
-                        "Review the inferred role and declare package.metadata.bick.role.",
+                        "Review the inferred role and declare package.metadata.bick.role. \
+                        Use workspace metadata or bick-roles.json for frozen manifests.",
                     blocking: true,
                     dependency: None,
                 });
