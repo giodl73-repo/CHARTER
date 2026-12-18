@@ -844,7 +844,7 @@ fn longest_chain<'a>(graph: &BTreeMap<&'a str, Vec<&'a str>>) -> Option<Vec<&'a 
     Some(std::iter::successors(longest, |name| next_dependency.get(name).copied()).collect())
 }
 
-pub(super) fn run(path: &Path, json: bool, enforce: bool) -> Result<u8, Box<dyn Error>> {
+fn report_for(path: &Path) -> Result<Report, Box<dyn Error>> {
     let path = std::path::absolute(path)?;
     let path = if path.is_dir() {
         path.join("Cargo.toml")
@@ -869,17 +869,132 @@ pub(super) fn run(path: &Path, json: bool, enforce: bool) -> Result<u8, Box<dyn 
         ))
         .into());
     }
-    let report = analyze(serde_json::from_slice(&output.stdout)?)?;
+    analyze(serde_json::from_slice(&output.stdout)?)
+}
+
+pub(super) fn run(path: &Path, json: bool, enforce: bool) -> Result<u8, Box<dyn Error>> {
+    let report = report_for(path)?;
     if json {
         println!("{}", serde_json::to_string_pretty(&report)?);
     } else {
-        println!(
-            "BICK checked {} packages, {} declared internal normal edges, and {} Rust files.",
-            report.assigned.len(),
-            report.internal_normal_edges,
-            report.rust_files_scanned
+        print_report(&report);
+    }
+    Ok(u8::from(enforce && has_blockers(&report)))
+}
+
+fn has_blockers(report: &Report) -> bool {
+    report.findings.iter().any(|finding| finding.blocking)
+}
+
+#[derive(Serialize)]
+struct DiscoveryIssue {
+    manifest: PathBuf,
+    error: String,
+}
+
+#[derive(Serialize)]
+struct DiscoveryReport {
+    workspaces: Vec<Report>,
+    errors: Vec<DiscoveryIssue>,
+}
+
+fn locate_workspace(manifest: &Path) -> Result<PathBuf, Box<dyn Error>> {
+    #[derive(Deserialize)]
+    struct LocatedManifest {
+        root: PathBuf,
+    }
+    let output = Command::new("cargo")
+        .args(["locate-project", "--workspace", "--manifest-path"])
+        .arg(manifest)
+        .output()?;
+    if !output.status.success() {
+        return Err(io::Error::other(String::from_utf8_lossy(&output.stderr).trim()).into());
+    }
+    let located: LocatedManifest = serde_json::from_slice(&output.stdout)?;
+    Ok(located.root.canonicalize()?)
+}
+
+pub(super) fn discover(root: &Path, json: bool, enforce: bool) -> Result<u8, Box<dyn Error>> {
+    let root = root.canonicalize()?;
+    let files = Command::new("git")
+        .arg("-C")
+        .arg(&root)
+        .args([
+            "ls-files",
+            "-z",
+            "--cached",
+            "--",
+            "Cargo.toml",
+            ":(glob)**/Cargo.toml",
+        ])
+        .output()?;
+    if !files.status.success() {
+        return Err(io::Error::other(format!(
+            "workspace discovery requires a Git checkout: {}",
+            String::from_utf8_lossy(&files.stderr).trim()
+        ))
+        .into());
+    }
+    let manifests = std::str::from_utf8(&files.stdout)?;
+    if manifests.is_empty() {
+        return Err(
+            io::Error::other("no tracked Cargo.toml files under the discovery directory").into(),
         );
-        match report.longest_internal_normal_chain {
+    }
+
+    let mut result = DiscoveryReport {
+        workspaces: Vec::new(),
+        errors: Vec::new(),
+    };
+    let mut roots = BTreeSet::new();
+    for relative in manifests.split_terminator('\0').collect::<BTreeSet<_>>() {
+        let manifest = root.join(relative);
+        match locate_workspace(&manifest) {
+            Ok(workspace) => {
+                roots.insert(workspace);
+            }
+            Err(error) => result.errors.push(DiscoveryIssue {
+                manifest,
+                error: error.to_string(),
+            }),
+        }
+    }
+    for manifest in roots {
+        match report_for(&manifest) {
+            Ok(report) => result.workspaces.push(report),
+            Err(error) => result.errors.push(DiscoveryIssue {
+                manifest,
+                error: error.to_string(),
+            }),
+        }
+    }
+    if json {
+        println!("{}", serde_json::to_string_pretty(&result)?);
+    } else {
+        for report in &result.workspaces {
+            println!("Workspace: {}", report.workspace.display());
+            print_report(report);
+        }
+        for issue in &result.errors {
+            eprintln!("{}: {}", issue.manifest.display(), issue.error);
+        }
+    }
+    if !result.errors.is_empty() {
+        return Ok(2);
+    }
+    Ok(u8::from(
+        enforce && result.workspaces.iter().any(has_blockers),
+    ))
+}
+
+fn print_report(report: &Report) {
+    println!(
+        "BICK checked {} packages, {} declared internal normal edges, and {} Rust files.",
+        report.assigned.len(),
+        report.internal_normal_edges,
+        report.rust_files_scanned
+    );
+    match report.longest_internal_normal_chain {
             Some(length) => {
                 println!("Longest internal normal dependency chain: {length} packages.");
                 if let Some(chain) = &report.longest_internal_normal_chain_packages {
@@ -890,66 +1005,62 @@ pub(super) fn run(path: &Path, json: bool, enforce: bool) -> Result<u8, Box<dyn 
                 "Longest internal normal dependency chain is undefined: the combined graph contains a cycle."
             ),
         }
-        for assignment in &report.assigned {
-            println!(
-                "{}: {:?} ({}), {} internal normal dependencies",
-                assignment.package,
-                assignment.role,
-                assignment.role_basis,
-                assignment.internal_normal_dependencies
-            );
-            for (kind, dependencies) in [
-                ("dev", &assignment.internal_dev_dependencies),
-                ("build", &assignment.internal_build_dependencies),
-            ] {
-                if !dependencies.is_empty() {
-                    let names: Vec<_> = dependencies.iter().map(String::as_str).collect();
-                    println!("  Internal {kind} dependencies: {}", names.join(", "));
-                }
+    for assignment in &report.assigned {
+        println!(
+            "{}: {:?} ({}), {} internal normal dependencies",
+            assignment.package,
+            assignment.role,
+            assignment.role_basis,
+            assignment.internal_normal_dependencies
+        );
+        for (kind, dependencies) in [
+            ("dev", &assignment.internal_dev_dependencies),
+            ("build", &assignment.internal_build_dependencies),
+        ] {
+            if !dependencies.is_empty() {
+                let names: Vec<_> = dependencies.iter().map(String::as_str).collect();
+                println!("  Internal {kind} dependencies: {}", names.join(", "));
             }
-        }
-        for finding in &report.findings {
-            println!(
-                "[{}] {}: {}",
-                finding.code, finding.package, finding.subject
-            );
-            if let Some(dependency) = &finding.dependency {
-                for declaration in &dependency.declarations {
-                    println!(
-                        "  Declaration: {} ({}, {})",
-                        declaration.manifest_key,
-                        declaration.target.as_deref().unwrap_or("all targets"),
-                        if declaration.optional {
-                            "optional"
-                        } else {
-                            "required"
-                        },
-                    );
-                }
-            }
-            if let Some(dependency) = &finding.dependency {
-                for path in &dependency.possible_source_references {
-                    if dependency.possible_test_only_references.contains(path) {
-                        println!("      Possible test-only source reference: {path}");
-                    } else if dependency.possible_reexport_only_references.contains(path) {
-                        println!("      Possible re-export-only production reference: {path}");
-                    } else {
-                        println!("      Possible source reference: {path}");
-                    }
-                }
-                if !dependency.possible_public_reexports.is_empty() {
-                    for path in &dependency.possible_public_reexports {
-                        println!("  Possible public re-export: {path}");
-                    }
-                    println!("  Check whether downstream callers rely on the old import path. Move callers to the owning crate before removing a supported re-export.");
-                }
-            }
-            println!("  {}", finding.recommendation);
         }
     }
-    Ok(u8::from(
-        enforce && report.findings.iter().any(|finding| finding.blocking),
-    ))
+    for finding in &report.findings {
+        println!(
+            "[{}] {}: {}",
+            finding.code, finding.package, finding.subject
+        );
+        if let Some(dependency) = &finding.dependency {
+            for declaration in &dependency.declarations {
+                println!(
+                    "  Declaration: {} ({}, {})",
+                    declaration.manifest_key,
+                    declaration.target.as_deref().unwrap_or("all targets"),
+                    if declaration.optional {
+                        "optional"
+                    } else {
+                        "required"
+                    },
+                );
+            }
+        }
+        if let Some(dependency) = &finding.dependency {
+            for path in &dependency.possible_source_references {
+                if dependency.possible_test_only_references.contains(path) {
+                    println!("      Possible test-only source reference: {path}");
+                } else if dependency.possible_reexport_only_references.contains(path) {
+                    println!("      Possible re-export-only production reference: {path}");
+                } else {
+                    println!("      Possible source reference: {path}");
+                }
+            }
+            if !dependency.possible_public_reexports.is_empty() {
+                for path in &dependency.possible_public_reexports {
+                    println!("  Possible public re-export: {path}");
+                }
+                println!("  Check whether downstream callers rely on the old import path. Move callers to the owning crate before removing a supported re-export.");
+            }
+        }
+        println!("  {}", finding.recommendation);
+    }
 }
 
 #[cfg(test)]

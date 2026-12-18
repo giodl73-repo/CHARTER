@@ -59,6 +59,23 @@ a Cargo manifest. Run separately for each independent workspace.
     charter-repo bick /path/to/workspace
     charter-repo bick /path/to/Cargo.toml --json
 
+For a Git checkout with multiple workspaces, use discovery:
+
+    charter-repo bick /path/to/checkout --discover --json --enforce
+
+Discovery examines tracked Cargo manifests under the supplied directory.
+Cargo resolves member manifests to their workspace root, and BICK audits
+each distinct root once. Separate browser, adapter, vendor, and replay
+workspaces are included if their manifests are tracked. Use a narrower
+directory or the single-workspace form when reviewing only one delivery
+surface. Untracked build artifacts and uninitialized submodule contents
+are outside this scan.
+
+Discovery JSON contains `workspaces` and `errors`. An unresolved manifest or
+failed workspace audit returns exit code 2 while retaining reports from the
+other workspaces. Completed discovery returns exit code 1 with
+`--enforce` when any workspace has a blocking finding.
+
 The report explains each role assignment in text and in the JSON
 `role_basis` field. Treat an implementation fallback as a starting point.
 For example, a reusable verifier with no internal dependencies can be a kit
