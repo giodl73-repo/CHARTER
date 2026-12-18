@@ -160,6 +160,13 @@ fn source_files(directory: &Path, paths: &mut BTreeSet<PathBuf>) -> io::Result<(
     Ok(())
 }
 
+fn is_reexport_only(items: &[syn::Item]) -> bool {
+    !items.is_empty()
+        && items.iter().all(|item| {
+            matches!(item, syn::Item::Use(item) if matches!(item.vis, syn::Visibility::Public(_)))
+        })
+}
+
 fn candidates(items: &[syn::Item], names: &mut Vec<String>) {
     for item in items {
         match item {
@@ -437,6 +444,23 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
                 continue;
             };
             report.rust_files_scanned += 1;
+            if package.targets.iter().any(|target| {
+                target.src_path == path
+                    && target
+                        .kind
+                        .iter()
+                        .any(|kind| matches!(kind.as_str(), "lib" | "rlib"))
+            }) && is_reexport_only(&file.items)
+            {
+                report.findings.push(Finding {
+                    code: "reexport-only-library",
+                    package: package.name.clone(),
+                    subject: relative.to_string(),
+                    recommendation: "Check whether the library preserves an existing import path. Point new callers at the owning crate. Keep the re-exports while that path is supported, and plan a caller migration before removing it.",
+                    blocking: false,
+                    dependency: None,
+                });
+            }
             if assignment.role == Role::Contract {
                 continue;
             }
@@ -670,6 +694,24 @@ pub(super) fn run(path: &Path, json: bool, enforce: bool) -> Result<u8, Box<dyn 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn recognizes_only_public_reexport_items() {
+        let facade =
+            syn::parse_file("#![deny(unsafe_code)] pub use core_api::{read, Write};").unwrap();
+        assert!(is_reexport_only(&facade.items));
+
+        for source in [
+            "",
+            "use core_api::read;",
+            "pub(crate) use core_api::read;",
+            "pub use core_api::read; pub fn version() {}",
+            "pub use core_api::read; mod adapter;",
+        ] {
+            let file = syn::parse_file(source).unwrap();
+            assert!(!is_reexport_only(&file.items), "{source}");
+        }
+    }
 
     #[test]
     fn reports_normal_git_dependencies_without_exposing_source_urls() {

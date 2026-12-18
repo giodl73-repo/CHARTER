@@ -85,7 +85,10 @@ the same package is also declared as a normal dependency. The normal graph
 and enforcement exclude dev and build declarations. External packages,
 macro-generated declarations, and effective public visibility require
 separate review. The scan covers Rust files under src and explicit
-runtime target roots. Source findings are recommendations, and tests
+runtime target roots. When a library root contains only public re-exports, BICK
+asks reviewers to check which import paths callers still rely on before removing
+the library. This observation does not change dependency enforcement. Source
+findings are recommendations, and tests
 still establish interface and behavior parity.
 
 ## Bakeoff
