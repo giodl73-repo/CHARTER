@@ -97,6 +97,8 @@ struct DependencyEvidence {
     target_role: Role,
     target_role_declared: bool,
     declarations: BTreeSet<DependencyDeclaration>,
+    #[serde(skip_serializing_if = "BTreeSet::is_empty")]
+    possible_public_reexports: BTreeSet<String>,
 }
 
 #[derive(Serialize, PartialEq, Eq, PartialOrd, Ord)]
@@ -167,6 +169,36 @@ fn is_reexport_only(items: &[syn::Item]) -> bool {
         && items.iter().all(|item| {
             matches!(item, syn::Item::Use(item) if matches!(item.vis, syn::Visibility::Public(_)))
         })
+}
+
+fn public_use_roots(items: &[syn::Item], roots: &mut BTreeSet<String>) {
+    fn collect(tree: &syn::UseTree, roots: &mut BTreeSet<String>) {
+        match tree {
+            syn::UseTree::Path(path) => {
+                roots.insert(path.ident.to_string());
+            }
+            syn::UseTree::Group(group) => {
+                for item in &group.items {
+                    collect(item, roots);
+                }
+            }
+            _ => {}
+        }
+    }
+
+    for item in items {
+        match item {
+            syn::Item::Use(item) if matches!(item.vis, syn::Visibility::Public(_)) => {
+                collect(&item.tree, roots);
+            }
+            syn::Item::Mod(module) => {
+                if let Some((_, items)) = &module.content {
+                    public_use_roots(items, roots);
+                }
+            }
+            _ => {}
+        }
+    }
 }
 
 fn candidates(items: &[syn::Item], names: &mut Vec<String>) {
@@ -398,6 +430,7 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
             .strip_prefix(&report.workspace)
             .unwrap_or(&package.manifest_path)
             .to_string_lossy();
+        let edge_findings_start = report.findings.len();
         for ((name, role, declared), declarations) in internal {
             if !assignment.role.allows(role) {
                 let recommendation = match (assignment.role, role) {
@@ -444,10 +477,12 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
                         target_role: role,
                         target_role_declared: declared,
                         declarations,
+                        possible_public_reexports: BTreeSet::new(),
                     }),
                 });
             }
         }
+        let edge_findings_end = report.findings.len();
         let mut paths = BTreeSet::new();
         let src = package.manifest_path.parent().unwrap().join("src");
         if src.is_dir() && !fs::symlink_metadata(&src)?.file_type().is_symlink() {
@@ -483,6 +518,20 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
                 continue;
             };
             report.rust_files_scanned += 1;
+            if edge_findings_start != edge_findings_end {
+                let mut roots = BTreeSet::new();
+                public_use_roots(&file.items, &mut roots);
+                for finding in &mut report.findings[edge_findings_start..edge_findings_end] {
+                    let Some(edge) = &mut finding.dependency else {
+                        continue;
+                    };
+                    if edge.declarations.iter().any(|declaration| {
+                        roots.contains(&declaration.manifest_key.replace('-', "_"))
+                    }) {
+                        edge.possible_public_reexports.insert(relative.to_string());
+                    }
+                }
+            }
             if package.targets.iter().any(|target| {
                 target.src_path == path
                     && target
@@ -722,6 +771,14 @@ pub(super) fn run(path: &Path, json: bool, enforce: bool) -> Result<u8, Box<dyn 
                     );
                 }
             }
+            if let Some(dependency) = &finding.dependency {
+                if !dependency.possible_public_reexports.is_empty() {
+                    for path in &dependency.possible_public_reexports {
+                        println!("  Possible public re-export: {path}");
+                    }
+                    println!("  Check whether downstream callers rely on the old import path. Move callers to the owning crate before removing a supported re-export.");
+                }
+            }
             println!("  {}", finding.recommendation);
         }
     }
@@ -732,6 +789,21 @@ pub(super) fn run(path: &Path, json: bool, enforce: bool) -> Result<u8, Box<dyn 
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn collects_public_import_roots_in_groups_and_inline_modules() {
+        let file = syn::parse_file(
+            "pub use {renamed::Thing, other::{Thing, Item}};              mod nested { pub use ::third::Kind as Alias; }              pub(crate) use restricted::Type; use private::Type;",
+        )
+        .unwrap();
+        let mut roots = BTreeSet::new();
+        public_use_roots(&file.items, &mut roots);
+        assert_eq!(
+            roots,
+            BTreeSet::from(["other".into(), "renamed".into(), "third".into()])
+        );
+    }
+
     use super::*;
 
     #[test]
