@@ -208,7 +208,12 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
                 report.findings.push(Finding {
                     code: "undeclared-role",
                     package: package.name.clone(),
-                    subject: "Cargo.toml".into(),
+                    subject: package
+                        .manifest_path
+                        .strip_prefix(&report.workspace)
+                        .unwrap_or(&package.manifest_path)
+                        .to_string_lossy()
+                        .into_owned(),
                     recommendation: "Review the inferred role and declare package.metadata.bick.role.",
                     blocking: true,
                     dependency: None,
