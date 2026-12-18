@@ -63,6 +63,8 @@ struct Assignment {
     declared: bool,
     role_basis: &'static str,
     internal_normal_dependencies: usize,
+    internal_dev_dependencies: BTreeSet<String>,
+    internal_build_dependencies: BTreeSet<String>,
 }
 
 #[derive(Serialize)]
@@ -204,6 +206,8 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
             declared: configured.is_some(),
             role_basis,
             internal_normal_dependencies: 0,
+            internal_dev_dependencies: BTreeSet::new(),
+            internal_build_dependencies: BTreeSet::new(),
         });
     }
     let by_dir: BTreeMap<_, _> = workspace
@@ -222,12 +226,14 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
         let mut internal = BTreeSet::new();
         let mut external_paths = BTreeSet::new();
         let mut external_git = BTreeSet::new();
-        for dependency in package.dependencies.iter().filter(|dep| dep.kind.is_none()) {
+        for dependency in &package.dependencies {
+            let kind = dependency.kind.as_deref();
             let Some(path) = &dependency.path else {
-                if dependency
-                    .source
-                    .as_deref()
-                    .is_some_and(|source| source.starts_with("git+"))
+                if kind.is_none()
+                    && dependency
+                        .source
+                        .as_deref()
+                        .is_some_and(|source| source.starts_with("git+"))
                 {
                     external_git.insert(&dependency.name);
                 }
@@ -235,8 +241,23 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
             };
             let path = path.canonicalize().unwrap_or_else(|_| path.clone());
             if let Some(member) = by_dir.get(&path) {
-                internal.insert(*member);
-            } else {
+                match kind {
+                    None => {
+                        internal.insert(*member);
+                    }
+                    Some("dev") => {
+                        assignment
+                            .internal_dev_dependencies
+                            .insert(member.0.to_owned());
+                    }
+                    Some("build") => {
+                        assignment
+                            .internal_build_dependencies
+                            .insert(member.0.to_owned());
+                    }
+                    _ => {}
+                }
+            } else if kind.is_none() {
                 external_paths.insert((&dependency.name, path));
             }
         }
@@ -507,6 +528,15 @@ pub(super) fn run(path: &Path, json: bool, enforce: bool) -> Result<u8, Box<dyn 
                 assignment.role_basis,
                 assignment.internal_normal_dependencies
             );
+            for (kind, dependencies) in [
+                ("dev", &assignment.internal_dev_dependencies),
+                ("build", &assignment.internal_build_dependencies),
+            ] {
+                if !dependencies.is_empty() {
+                    let names: Vec<_> = dependencies.iter().map(String::as_str).collect();
+                    println!("  Internal {kind} dependencies: {}", names.join(", "));
+                }
+            }
         }
         for finding in &report.findings {
             println!(

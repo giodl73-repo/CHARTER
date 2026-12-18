@@ -480,3 +480,16 @@ trigger the advisory. Git edges stay outside the internal role graph.
 Locked offline charter-repo tests and build passed. GRAPH RCOUNT replay
 showed three Git edges from rcount-district and one from rcount-rhist.
 All four were advisory.
+
+## BICK evidence for internal dev and build declarations
+
+On CHARTER base 2d291597, BICK lists the workspace members declared as dev
+and build dependencies for each crate. The normal dependency graph and
+enforcement retain their existing scope.
+
+Locked offline charter-repo tests and build passed. BISECT replay at
+0d290dc2 showed two normal dependencies and no internal dev dependencies
+for rcount-io. At de7e5cd2 it showed one normal dependency and rcount-core
+as a dev dependency. A two-crate Cargo control reported dev and build
+declarations without a blocking finding. Adding the same edge as a
+normal dependency failed enforcement.
