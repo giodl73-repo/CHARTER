@@ -35,7 +35,9 @@ even if its existing package name ends in `-core`. Review its responsibility
 before declaring the role. The per-crate internal normal dependency count makes
 that part of the kit review visible. The report also counts the packages,
 internal normal dependency edges, and parsed Rust files. It measures the
-longest chain in packages across the combined normal dependency graph.
+longest chain in packages across the combined normal dependency graph. It shows
+one longest path in dependency order, also available in JSON as
+`longest_internal_normal_chain_packages`. Ties yield one reproducible path.
 A cycle in combined declarations can span incompatible targets or features.
 In that case the chain is undefined (JSON null). The metric is advisory,
 and a Cargo build trace provides evidence for a particular target and features. It identifies

@@ -528,3 +528,13 @@ manifest relative to the workspace, matching dependency findings.
 
 The locked offline charter-repo build and five BICK tests passed. The
 ICELINES JSON replay resolved all seven findings to their member manifests.
+
+## BICK dependency chain members
+
+On CHARTER base f8039e96, the longest-chain metric also identifies one
+ordered path. The existing JSON length remains numeric for acyclic graphs.
+Both depth and path remain undefined when the combined graph has a cycle.
+
+The locked offline build and all five BICK tests passed. On ICELINES
+617ea522 the report showed six packages from CLI through the source
+contract. Cargo metadata confirmed all five adjacent normal dependencies.
