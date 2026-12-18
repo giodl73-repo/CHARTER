@@ -119,12 +119,22 @@ struct DependencyDeclaration {
 #[derive(Serialize)]
 struct Report {
     workspace: PathBuf,
+    #[serde(skip)]
+    member_manifests: BTreeMap<PathBuf, usize>,
+    #[serde(skip)]
+    external_path_edges: Vec<ExternalPathEdge>,
     assigned: Vec<Assignment>,
     internal_normal_edges: usize,
     longest_internal_normal_chain: Option<usize>,
     longest_internal_normal_chain_packages: Option<Vec<String>>,
     rust_files_scanned: usize,
     findings: Vec<Finding>,
+}
+
+struct ExternalPathEdge {
+    source_index: usize,
+    target_manifest: PathBuf,
+    target_package: String,
 }
 
 fn inferred_role(package: &Package) -> (Role, &'static str) {
@@ -375,6 +385,8 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
     }
     let mut report = Report {
         workspace: workspace.workspace_root,
+        member_manifests: BTreeMap::new(),
+        external_path_edges: Vec::new(),
         assigned: Vec::new(),
         internal_normal_edges: 0,
         longest_internal_normal_chain: None,
@@ -483,7 +495,15 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
         })
         .collect::<io::Result<_>>()?;
     let mut graph = BTreeMap::<&str, Vec<&str>>::new();
-    for (package, assignment) in workspace.packages.iter().zip(&mut report.assigned) {
+    for (source_index, (package, assignment)) in workspace
+        .packages
+        .iter()
+        .zip(&mut report.assigned)
+        .enumerate()
+    {
+        if let Ok(manifest) = package.manifest_path.canonicalize() {
+            report.member_manifests.insert(manifest, source_index);
+        }
         let mut internal = BTreeMap::<_, BTreeSet<_>>::new();
         let mut external_paths = BTreeSet::new();
         let mut external_git = BTreeSet::new();
@@ -535,6 +555,13 @@ fn analyze(workspace: Workspace) -> Result<Report, Box<dyn Error>> {
         }
         for (name, path) in external_paths {
             let manifest = path.join("Cargo.toml");
+            if let Ok(target_manifest) = manifest.canonicalize() {
+                report.external_path_edges.push(ExternalPathEdge {
+                    source_index,
+                    target_manifest,
+                    target_package: name.clone(),
+                });
+            }
             let manifest = manifest
                 .strip_prefix(&report.workspace)
                 .unwrap_or(&manifest);
@@ -913,9 +940,58 @@ struct DiscoveryIssue {
 #[derive(Serialize)]
 struct DiscoveryReport {
     workspaces: Vec<Report>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    cross_workspace_edges: Vec<CrossWorkspaceEdge>,
     errors: Vec<DiscoveryIssue>,
     #[serde(skip_serializing_if = "BTreeSet::is_empty")]
     excluded_manifests: BTreeSet<PathBuf>,
+}
+
+#[derive(Serialize)]
+struct CrossWorkspaceEdge {
+    source_workspace: PathBuf,
+    source_package: String,
+    source_role: Role,
+    source_role_declared: bool,
+    target_workspace: PathBuf,
+    target_package: String,
+    target_role: Role,
+    target_role_declared: bool,
+    allowed_by_role: bool,
+}
+
+fn cross_workspace_edges(reports: &[Report]) -> Vec<CrossWorkspaceEdge> {
+    let mut targets = BTreeMap::new();
+    for report in reports {
+        for (manifest, &index) in &report.member_manifests {
+            targets.insert(manifest, (report, &report.assigned[index]));
+        }
+    }
+    let mut edges = Vec::new();
+    for report in reports {
+        for edge in &report.external_path_edges {
+            let Some((target_report, target)) = targets.get(&edge.target_manifest) else {
+                continue;
+            };
+            if report.workspace == target_report.workspace || edge.target_package != target.package
+            {
+                continue;
+            }
+            let source = &report.assigned[edge.source_index];
+            edges.push(CrossWorkspaceEdge {
+                source_workspace: report.workspace.clone(),
+                source_package: source.package.clone(),
+                source_role: source.role,
+                source_role_declared: source.declared,
+                target_workspace: target_report.workspace.clone(),
+                target_package: target.package.clone(),
+                target_role: target.role,
+                target_role_declared: target.declared,
+                allowed_by_role: source.role.allows(target.role),
+            });
+        }
+    }
+    edges
 }
 
 fn locate_workspace(manifest: &Path) -> Result<PathBuf, Box<dyn Error>> {
@@ -1018,6 +1094,7 @@ pub(super) fn discover(
     }
     let mut result = DiscoveryReport {
         workspaces: Vec::new(),
+        cross_workspace_edges: Vec::new(),
         errors,
         excluded_manifests,
     };
@@ -1030,12 +1107,39 @@ pub(super) fn discover(
             }),
         }
     }
+    result.cross_workspace_edges = cross_workspace_edges(&result.workspaces);
     if json {
         println!("{}", serde_json::to_string_pretty(&result)?);
     } else {
         for report in &result.workspaces {
             println!("Workspace: {}", report.workspace.display());
             print_report(report);
+        }
+        for edge in &result.cross_workspace_edges {
+            println!(
+                "[cross-workspace-path] {} ({:?}, {}) -> {} ({:?}, {}): {}",
+                edge.source_package,
+                edge.source_role,
+                if edge.source_role_declared {
+                    "declared"
+                } else {
+                    "inferred"
+                },
+                edge.target_package,
+                edge.target_role,
+                if edge.target_role_declared {
+                    "declared"
+                } else {
+                    "inferred"
+                },
+                if edge.allowed_by_role {
+                    "allowed by roles"
+                } else {
+                    "review role boundary"
+                }
+            );
+            println!("  Source workspace: {}", edge.source_workspace.display());
+            println!("  Target workspace: {}", edge.target_workspace.display());
         }
         for path in &result.excluded_manifests {
             println!("Excluded manifest: {}", path.display());

@@ -683,3 +683,16 @@ matrix and four existing IceLines blockers stayed the same.
 The locked offline CLI test command passed all 19 tests. The locked
 offline CLI build passed. The IceLines JSON enforcement run reported
 the four expected parser dependencies and returned exit code 1.
+
+### BICK cross-workspace role evidence
+
+At CHARTER 28f4db97, discovery compares normal path edges whose target
+manifest and package are also in the scanned set. Text and JSON report
+both roles and the role-rule result. Internal enforcement and chain
+depth keep their existing workspace scope.
+
+All 19 CLI tests passed. A tracked-manifest fixture checked aliasing,
+duplicate package names, allowed and disallowed roles, and exclusions.
+STEWARD's review desk to core edge is allowed. REEL's scoped scan
+found 12 cross-workspace edges, of which six need role-boundary review.
+Its two existing internal blockers still control enforcement.

@@ -87,6 +87,16 @@ failed workspace audit returns exit code 2 while retaining reports from the
 other workspaces. Completed discovery returns exit code 1 with
 `--enforce` when any workspace has a blocking finding.
 
+When both ends of a normal path dependency are in the discovered
+workspaces, the report also compares their roles. It matches the target's
+canonical Cargo manifest and package name. Text reports label these
+edges `cross-workspace-path`; JSON lists them in `cross_workspace_edges`
+with both workspace paths, the declared or inferred roles, and
+`allowed_by_role`. These comparisons are advisory. Enforcement and
+dependency-chain depth still use each workspace's internal graph.
+Dependencies outside the discovered workspaces remain external-path
+advisories.
+
 The report explains each role assignment in text and in the JSON
 `role_basis` field. Treat an implementation fallback as a starting point.
 For example, a reusable verifier with no internal dependencies can be a kit
