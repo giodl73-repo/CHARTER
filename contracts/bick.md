@@ -80,6 +80,12 @@ with imports, extern crate declarations, or qualified paths that start with a
 matching manifest key. These syntactic matches can include local names or
 feature-gated code. Macro expansion and Rust name resolution are outside this
 scan. Use the paths to find call sites and validate the affected targets.
+The optional `possible_test_only_references` field identifies files whose
+detected matches all sit behind explicit `#[cfg(test)]` scopes. The check
+recognizes a scanned file's inner attribute and attributes on inline modules,
+free functions, imports, and extern crate declarations. Treat compound
+conditions and out-of-line module declarations as manual review cases.
+This evidence leaves enforcement tied to Cargo's declared dependency graph.
 Check whether any supported target or feature uses the dependency. Remove
 unused declarations and move test- or example-only dependencies to
 dev-dependencies. If an implementation only reads fields that the entry point already
