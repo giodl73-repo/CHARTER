@@ -244,7 +244,9 @@ before moving the re-export or removing the dependency.
 
 The `dependency.possible_other_production_references` list identifies files
 with a detected production use beyond the public re-exports. This includes
-files with both a compatibility import and a runtime call.
+files with both a public re-export and a runtime call through the re-exported
+name. Explicit names and aliases are matched within the file. This is a syntax
+match and can overcount shadowed names or miss glob imports and uses elsewhere.
 
 Test-only evidence includes references inside ordinary `#[test]` functions
 and items with a `cfg` predicate that requires `test` in every enabled

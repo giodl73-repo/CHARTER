@@ -262,6 +262,39 @@ fn use_tree_roots(tree: &syn::UseTree, roots: &mut BTreeSet<String>) {
     }
 }
 
+fn public_use_bindings(
+    tree: &syn::UseTree,
+    root: Option<&str>,
+    bindings: &mut BTreeMap<String, BTreeSet<String>>,
+) {
+    match tree {
+        syn::UseTree::Path(path) => {
+            let name = path.ident.to_string();
+            public_use_bindings(&path.tree, root.or(Some(&name)), bindings);
+        }
+        syn::UseTree::Group(group) => {
+            for item in &group.items {
+                public_use_bindings(item, root, bindings);
+            }
+        }
+        syn::UseTree::Name(name) if name.ident != "self" => {
+            let name = name.ident.to_string();
+            bindings
+                .entry(name.clone())
+                .or_default()
+                .insert(root.unwrap_or(&name).to_owned());
+        }
+        syn::UseTree::Rename(rename) if rename.rename != "_" => {
+            let root = root.map_or_else(|| rename.ident.to_string(), str::to_owned);
+            bindings
+                .entry(rename.rename.to_string())
+                .or_default()
+                .insert(root);
+        }
+        _ => {}
+    }
+}
+
 // Only classify a predicate when every enabled configuration requires tests.
 fn cfg_requires_test(meta: &syn::Meta) -> bool {
     match meta {
@@ -288,6 +321,8 @@ struct SourceReferences {
     production_candidates: BTreeSet<String>,
     other_production_candidates: BTreeSet<String>,
     production_reexports: BTreeSet<String>,
+    public_use_bindings: BTreeMap<String, BTreeSet<String>>,
+    production_path_names: BTreeSet<String>,
     in_test: bool,
 }
 
@@ -297,7 +332,9 @@ impl SourceReferences {
         self.in_test |= attrs.iter().any(|attr| {
             attr.path().is_ident("test")
                 || (attr.path().is_ident("cfg")
-                    && attr.parse_args::<syn::Meta>().is_ok_and(|meta| cfg_requires_test(&meta)))
+                    && attr
+                        .parse_args::<syn::Meta>()
+                        .is_ok_and(|meta| cfg_requires_test(&meta)))
         });
         visit(self);
         self.in_test = previous;
@@ -321,6 +358,12 @@ impl<'ast> syn::visit::Visit<'ast> for SourceReferences {
         self.with_test_scope(&file.attrs, |references| {
             syn::visit::visit_file(references, file)
         });
+        for name in &self.production_path_names {
+            if let Some(roots) = self.public_use_bindings.get(name) {
+                self.other_production_candidates
+                    .extend(roots.iter().cloned());
+            }
+        }
     }
 
     fn visit_item(&mut self, item: &'ast syn::Item) {
@@ -348,8 +391,12 @@ impl<'ast> syn::visit::Visit<'ast> for SourceReferences {
     fn visit_item_use(&mut self, item: &'ast syn::ItemUse) {
         let mut names = BTreeSet::new();
         use_tree_roots(&item.tree, &mut names);
+        let public = matches!(item.vis, syn::Visibility::Public(_));
+        if public && !self.in_test {
+            public_use_bindings(&item.tree, None, &mut self.public_use_bindings);
+        }
         for name in names {
-            self.record(name, matches!(item.vis, syn::Visibility::Public(_)));
+            self.record(name, public);
         }
     }
 
@@ -361,8 +408,20 @@ impl<'ast> syn::visit::Visit<'ast> for SourceReferences {
     }
 
     fn visit_path(&mut self, path: &'ast syn::Path) {
-        if path.segments.len() > 1 {
-            self.record(path.segments[0].ident.to_string(), false);
+        if let Some(first) = path.segments.first() {
+            if !self.in_test && path.leading_colon.is_none() {
+                let binding = if first.ident == "self" {
+                    path.segments.iter().nth(1)
+                } else {
+                    Some(first)
+                };
+                if let Some(binding) = binding {
+                    self.production_path_names.insert(binding.ident.to_string());
+                }
+            }
+            if path.segments.len() > 1 {
+                self.record(first.ident.to_string(), false);
+            }
         }
         syn::visit::visit_path(self, path);
     }
@@ -1459,7 +1518,12 @@ mod tests {
         syn::visit::Visit::visit_file(&mut references, &file);
         assert_eq!(
             references.production_reexports,
-            BTreeSet::from(["exposed".into(), "other".into(), "renamed".into(), "third".into()])
+            BTreeSet::from([
+                "exposed".into(),
+                "other".into(),
+                "renamed".into(),
+                "third".into()
+            ])
         );
         assert!(references.all.contains("fixture"));
         assert!(references.all.contains("nested_fixture"));
@@ -1615,25 +1679,29 @@ mod tests {
         let file = syn::parse_file(
             r#"
             pub use {compat::Record, mixed::Record as Mixed};
+            pub use wire::{decode as parse, Packet};
+            pub use storage::Reader;
+            pub use models::Unused;
             pub(crate) use internal::Record as Internal;
             pub extern crate legacy as old;
             #[cfg(test)]
-            fn fixture() { let _ = compat::Record; }
-            fn runtime() { let _ = mixed::Record; }
+            fn fixture() { let _ = compat::Record; let _: Unused; }
+            fn runtime(packet: Packet) { let _ = mixed::Record; parse(packet); }
+            fn load() { self::Reader::open(); }
             "#,
         )
         .unwrap();
         let mut references = SourceReferences::default();
         syn::visit::Visit::visit_file(&mut references, &file);
 
-        for name in ["compat", "legacy"] {
+        for name in ["compat", "legacy", "models"] {
             assert!(references.production_candidates.contains(name), "{name}");
             assert!(
                 !references.other_production_candidates.contains(name),
                 "{name}"
             );
         }
-        for name in ["mixed", "internal"] {
+        for name in ["mixed", "internal", "wire", "storage"] {
             assert!(
                 references.other_production_candidates.contains(name),
                 "{name}"
@@ -1660,7 +1728,13 @@ mod tests {
         let mut references = SourceReferences::default();
         syn::visit::Visit::visit_file(&mut references, &file);
         for name in [
-            "test_import", "test_call", "isolated", "test_alias", "harness", "test_type", "test_field",
+            "test_import",
+            "test_call",
+            "isolated",
+            "test_alias",
+            "harness",
+            "test_type",
+            "test_field",
         ] {
             assert!(references.all.contains(name), "{name}");
             assert!(!references.production_candidates.contains(name), "{name}");
@@ -1817,6 +1891,9 @@ mod tests {
         .unwrap();
         let mut names = Vec::new();
         candidates(&file.items, &mut names);
-        assert_eq!(names, ["trait Store", "struct ReadRequest", "enum QuietEvent"]);
+        assert_eq!(
+            names,
+            ["trait Store", "struct ReadRequest", "enum QuietEvent"]
+        );
     }
 }

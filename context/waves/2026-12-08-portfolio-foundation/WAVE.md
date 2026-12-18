@@ -771,3 +771,17 @@ offline CLI tests passed. The fixture checks compound test predicates,
 conditional type definitions, and a feature branch that also allows a
 production build. IceLines 2234cb38 and REEL 4439337 retained their
 existing dependency findings and per-edge evidence counts.
+
+### BICK local use of public re-exports
+
+The IceLines scan at ae5b51d7 showed that the AHL transaction and NHL career
+adapters call parser functions under their public re-export names. BICK
+now reports these as possible production uses, including named aliases
+and self-qualified references. The match uses syntax within a source
+file and remains advisory. It does not resolve shadows or glob imports.
+
+The locked offline charter-repo test suite passed all 20 tests.
+Discovery enforcement checked 12 CHARTER workspaces and 9 cross-workspace
+edges with zero errors. The IceLines fetch-to-sources edge now shows
+17 possible other production files and 4 re-export-only files, compared
+with 12 and 9 under the previous diagnostic. Edge enforcement is unchanged.
