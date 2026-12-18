@@ -519,3 +519,12 @@ validate-baseline separately from its WASM library, ICELINES identifies its
 native command and same-package Rust library, and METIS identifies its
 parity command alongside the browser library. The advisory remains
 non-blocking in all three replays.
+
+## BICK manifest paths for missing roles
+
+ICELINES 7b508f06 exposed seven missing-role findings that all pointed to
+the workspace Cargo.toml on CHARTER ee80a2b8. BICK now reports the member
+manifest relative to the workspace, matching dependency findings.
+
+The locked offline charter-repo build and five BICK tests passed. The
+ICELINES JSON replay resolved all seven findings to their member manifests.
