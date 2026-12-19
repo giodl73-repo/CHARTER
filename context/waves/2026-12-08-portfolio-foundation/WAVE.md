@@ -875,3 +875,18 @@ workspaces. At TIG 1d77b43e the model finding showed one binary helper and
 19 library files, and the store finding showed 17 binary helpers and 35
 library files. Both TIG manifest findings remain. Confirm target and feature
 reachability with Cargo before using the advisory to split a package.
+
+### BICK consumer feature requests
+
+At CHARTER base 62d6a1d3, optional dependency findings now identify the
+direct workspace consumers of the declaring package, including their
+manifest aliases, targets, optionality, defaults, and explicit features.
+The evidence describes manifest requests. Enforcement still checks every
+declared normal edge.
+
+All 25 locked offline charter-repo tests and discovery enforcement across
+12 workspaces passed. Clippy passed with the existing library test-module
+ordering lint allowed. At ICELINES c54de7a3, both optional fetch findings
+show the CLI requesting no default or explicit features. Cargo tree agrees
+for the CLI build and shows both implementation crates in the standalone
+fetch build. All three ICELINES findings remain visible.
