@@ -860,3 +860,18 @@ build and discovery enforcement passed across 12 CHARTER workspaces. The
 new CLI reported 62 Rinkcraft handler locations on IceLines 8ca3f354 and 49
 on 088b151c, with two web-to-core files and three manifest blockers on both
 revisions. The temporary baseline checkout was removed after the comparison.
+
+### BICK binary and library module reachability
+
+At CHARTER base b308adf2, BICK now follows production module declarations
+from Cargo binary and library roots. The advisory lists binary helpers and
+library-reachable files, including files shared between those targets.
+Existing reference fields and manifest enforcement retain their meaning.
+
+All 24 locked offline charter-repo tests passed, including a fixture for
+nested modules, explicit path mounts, shared modules, and test-only mounts.
+The locked offline build and discovery enforcement passed on 12 CHARTER
+workspaces. At TIG 1d77b43e the model finding showed one binary helper and
+19 library files, and the store finding showed 17 binary helpers and 35
+library files. Both TIG manifest findings remain. Confirm target and feature
+reachability with Cargo before using the advisory to split a package.

@@ -108,6 +108,10 @@ struct DependencyEvidence {
     #[serde(skip_serializing_if = "BTreeSet::is_empty")]
     possible_binary_root_references: BTreeSet<String>,
     #[serde(skip_serializing_if = "BTreeSet::is_empty")]
+    possible_binary_module_references: BTreeSet<String>,
+    #[serde(skip_serializing_if = "BTreeSet::is_empty")]
+    possible_library_references: BTreeSet<String>,
+    #[serde(skip_serializing_if = "BTreeSet::is_empty")]
     possible_test_only_references: BTreeSet<String>,
     #[serde(skip_serializing_if = "BTreeSet::is_empty")]
     possible_reexport_only_references: BTreeSet<String>,
@@ -386,6 +390,7 @@ fn test_scope(attrs: &[syn::Attribute]) -> bool {
 struct ModuleSites {
     test: BTreeSet<PathBuf>,
     production: BTreeSet<PathBuf>,
+    explicit: BTreeSet<PathBuf>,
 }
 
 impl ModuleSites {
@@ -398,7 +403,7 @@ impl ModuleSites {
     }
 
     fn test_only(&self, path: &Path) -> bool {
-        self.test.contains(path) && !self.production.contains(path)
+        self.test.contains(path) && !self.production.contains(path) && !self.explicit.contains(path)
     }
 
     fn scan(&mut self, path: &Path, file: &syn::File, target_root: bool) {
@@ -438,7 +443,12 @@ impl ModuleSites {
             }
 
             for path in paths {
-                self.record(path_dir.join(path), in_test);
+                let path = path_dir.join(path);
+                if in_test {
+                    self.test.insert(path);
+                } else {
+                    self.explicit.insert(path);
+                }
             }
             if !module.attrs.iter().any(|attr| attr.path().is_ident("path")) {
                 self.record(module_dir.join(format!("{name}.rs")), in_test);
@@ -446,6 +456,82 @@ impl ModuleSites {
             }
         }
     }
+}
+
+fn module_key(path: &Path) -> PathBuf {
+    use std::path::Component;
+    let mut key = PathBuf::new();
+    for part in path.components() {
+        match part {
+            Component::CurDir => {}
+            Component::ParentDir
+                if matches!(key.components().next_back(), Some(Component::Normal(_))) =>
+            {
+                key.pop();
+            }
+            _ => key.push(part),
+        }
+    }
+    key
+}
+
+struct ModuleFile {
+    regular: ModuleSites,
+    owned_directory: ModuleSites,
+}
+
+impl ModuleFile {
+    fn scan(path: &Path, file: &syn::File) -> Self {
+        let mut regular = ModuleSites::default();
+        regular.scan(path, file, false);
+        let mut owned_directory = ModuleSites::default();
+        owned_directory.scan(path, file, true);
+        Self {
+            regular,
+            owned_directory,
+        }
+    }
+}
+
+fn reachable_modules<'a>(
+    roots: impl IntoIterator<Item = &'a Path>,
+    modules: &BTreeMap<PathBuf, ModuleFile>,
+) -> BTreeSet<PathBuf> {
+    let mut seen = BTreeSet::new();
+    // An explicit #[path] mount resolves nested modules from the file's directory.
+    let mut pending: Vec<_> = roots
+        .into_iter()
+        .map(|path| (module_key(path), true))
+        .collect();
+    while let Some((path, owns_directory)) = pending.pop() {
+        if !seen.insert((path.clone(), owns_directory)) {
+            continue;
+        }
+        if let Some(module) = modules.get(&path) {
+            let sites = if owns_directory {
+                &module.owned_directory
+            } else {
+                &module.regular
+            };
+            pending.extend(
+                sites
+                    .production
+                    .iter()
+                    .map(|path| (module_key(path), false)),
+            );
+            pending.extend(sites.explicit.iter().map(|path| (module_key(path), true)));
+        }
+    }
+    seen.into_iter().map(|(path, _)| path).collect()
+}
+
+fn is_library_target(target: &Target) -> bool {
+    target.kind.iter().any(|kind| {
+        matches!(
+            kind.as_str(),
+            "lib" | "rlib" | "dylib" | "staticlib" | "cdylib" | "proc-macro"
+        )
+    })
 }
 
 fn module_path_literals(attr: &syn::Attribute) -> Vec<String> {
@@ -1015,6 +1101,8 @@ fn analyze(
                         possible_public_reexports: BTreeSet::new(),
                         possible_source_references: BTreeSet::new(),
                         possible_binary_root_references: BTreeSet::new(),
+                        possible_binary_module_references: BTreeSet::new(),
+                        possible_library_references: BTreeSet::new(),
                         possible_test_only_references: BTreeSet::new(),
                         possible_reexport_only_references: BTreeSet::new(),
                         possible_other_production_references: BTreeSet::new(),
@@ -1035,10 +1123,7 @@ fn analyze(
                 .targets
                 .iter()
                 .filter(|target| {
-                    target
-                        .kind
-                        .iter()
-                        .any(|kind| matches!(kind.as_str(), "lib" | "rlib" | "cdylib" | "bin"))
+                    is_library_target(target) || target.kind.iter().any(|kind| kind == "bin")
                 })
                 .map(|target| target.src_path.clone()),
         );
@@ -1048,18 +1133,42 @@ fn analyze(
             .map(|target| target.src_path.as_path())
             .collect();
         let mut module_sites = ModuleSites::default();
+        let mut modules = BTreeMap::new();
         let sources = paths
             .into_iter()
             .map(|path| {
                 let file = syn::parse_file(&fs::read_to_string(&path)?);
                 if edge_findings_start != edge_findings_end {
                     if let Ok(file) = &file {
-                        module_sites.scan(&path, file, target_roots.contains(path.as_path()));
+                        let module = ModuleFile::scan(&path, file);
+                        let sites = if target_roots.contains(path.as_path()) {
+                            &module.owned_directory
+                        } else {
+                            &module.regular
+                        };
+                        module_sites.test.extend(sites.test.iter().cloned());
+                        module_sites
+                            .production
+                            .extend(sites.production.iter().cloned());
+                        module_sites.explicit.extend(sites.explicit.iter().cloned());
+                        modules.insert(module_key(&path), module);
                     }
                 }
                 Ok((path, file))
             })
             .collect::<io::Result<Vec<_>>>()?;
+        let binary_roots = package
+            .targets
+            .iter()
+            .filter(|target| target.kind.iter().any(|kind| kind == "bin"))
+            .map(|target| target.src_path.as_path());
+        let library_roots = package
+            .targets
+            .iter()
+            .filter(|target| is_library_target(target))
+            .map(|target| target.src_path.as_path());
+        let binary_modules = reachable_modules(binary_roots, &modules);
+        let library_modules = reachable_modules(library_roots, &modules);
         for (path, file) in sources {
             let relative = path
                 .strip_prefix(&report.workspace)
@@ -1087,6 +1196,9 @@ fn analyze(
                 let is_binary_root = package.targets.iter().any(|target| {
                     target.src_path == path && target.kind.iter().any(|kind| kind == "bin")
                 });
+                let key = module_key(&path);
+                let in_binary = binary_modules.contains(&key);
+                let in_library = library_modules.contains(&key);
                 for finding in &mut report.findings[edge_findings_start..edge_findings_end] {
                     let Some(edge) = &mut finding.dependency else {
                         continue;
@@ -1117,12 +1229,18 @@ fn analyze(
                             edge.possible_reexport_only_references
                                 .insert(relative.to_string());
                         }
-                        if is_binary_root
-                            && aliases()
-                                .any(|name| references.production_candidates.contains(&name))
-                        {
-                            edge.possible_binary_root_references
-                                .insert(relative.to_string());
+                        if aliases().any(|name| references.production_candidates.contains(&name)) {
+                            if is_binary_root {
+                                edge.possible_binary_root_references
+                                    .insert(relative.to_string());
+                            } else if in_binary {
+                                edge.possible_binary_module_references
+                                    .insert(relative.to_string());
+                            }
+                            if in_library {
+                                edge.possible_library_references
+                                    .insert(relative.to_string());
+                            }
                         }
                         edge.possible_source_references.insert(relative.to_string());
                     }
@@ -1175,8 +1293,14 @@ fn analyze(
             .iter()
             .map(|name| (*name).to_owned())
             .collect();
+            let binary_only = dependency
+                .possible_binary_root_references
+                .union(&dependency.possible_binary_module_references)
+                .filter(|path| !dependency.possible_library_references.contains(*path))
+                .cloned()
+                .collect();
             dependency.composition_boundary_hint = composition_boundary_hint(
-                &dependency.possible_binary_root_references,
+                &binary_only,
                 dependency
                     .possible_other_production_references
                     .union(&dependency.possible_reexport_only_references),
@@ -1204,16 +1328,16 @@ fn analyze(
 }
 
 fn composition_boundary_hint<'a>(
-    binary_roots: &BTreeSet<String>,
+    binary_only: &BTreeSet<String>,
     mut production_paths: impl Iterator<Item = &'a String>,
 ) -> Option<&'static str> {
-    if binary_roots.is_empty() {
+    if binary_only.is_empty() {
         return None;
     }
-    if production_paths.any(|path| !binary_roots.contains(path)) {
-        Some("Check the source references outside binary roots before moving the dependency. Pass shared values or operations through a contract, and account for public compatibility imports.")
+    if production_paths.any(|path| !binary_only.contains(path)) {
+        Some("Check the source references outside binary-only modules before moving the dependency. Pass shared values or operations through a contract, and account for public compatibility imports.")
     } else {
-        Some("The scan found production references only in Cargo binary roots. Verify target and feature reachability, then consider moving the dependency into a dedicated binary package.")
+        Some("The scan found production references only in Cargo binaries and their modules. Verify target and feature reachability, then consider moving the dependency into a dedicated binary package.")
     }
 }
 
@@ -1235,12 +1359,7 @@ fn mixed_target_evidence(
                 )
             };
             binaries.insert(label);
-        } else if target.kind.iter().any(|kind| {
-            matches!(
-                kind.as_str(),
-                "lib" | "rlib" | "dylib" | "staticlib" | "cdylib" | "proc-macro"
-            )
-        }) {
+        } else if is_library_target(target) {
             libraries.insert(format!(
                 "{} ({})",
                 target.name,
@@ -1743,9 +1862,17 @@ fn print_report(report: &Report) {
             for path in &dependency.possible_source_references {
                 let target_note = if dependency.possible_binary_root_references.contains(path) {
                     " (Cargo binary entry point)"
+                } else if dependency.possible_binary_module_references.contains(path) {
+                    " (reachable from a Cargo binary)"
                 } else {
                     ""
                 };
+                let library_note = if dependency.possible_library_references.contains(path) {
+                    " (reachable from a Cargo library)"
+                } else {
+                    ""
+                };
+                let target_note = format!("{target_note}{library_note}");
                 if dependency.possible_test_only_references.contains(path) {
                     println!("      Possible test-only source reference: {path}");
                 } else if dependency.possible_reexport_only_references.contains(path) {
@@ -1907,6 +2034,41 @@ mod tests {
     }
 
     #[test]
+    fn follows_binary_helpers_and_preserves_shared_and_test_mounts() {
+        let fixtures = [
+            (
+                "src/bin/tool.rs",
+                r#"#[path = "tool/runner.rs"] mod runner; #[cfg(test)] mod fixture;"#,
+            ),
+            (
+                "src/bin/tool/runner.rs",
+                r#"mod nested; #[path = "../../shared.rs"] mod shared;"#,
+            ),
+            ("src/lib.rs", "mod shared; mod regular;"),
+            ("src/shared.rs", ""),
+            ("src/regular.rs", "mod child;"),
+        ];
+        let modules = fixtures
+            .into_iter()
+            .map(|(path, source)| {
+                let path = PathBuf::from(path);
+                let file = syn::parse_file(source).unwrap();
+                let module = ModuleFile::scan(&path, &file);
+                (path, module)
+            })
+            .collect();
+        let binary = reachable_modules([Path::new("src/bin/tool.rs")], &modules);
+        let library = reachable_modules([Path::new("src/lib.rs")], &modules);
+        assert!(binary.contains(Path::new("src/bin/tool/nested.rs")));
+        assert!(!binary.contains(Path::new("src/bin/tool/runner/nested.rs")));
+        assert!(!library.contains(Path::new("src/bin/tool/nested.rs")));
+        assert!(library.contains(Path::new("src/regular/child.rs")));
+        assert!(binary.contains(Path::new("src/shared.rs")));
+        assert!(library.contains(Path::new("src/shared.rs")));
+        assert!(!binary.contains(Path::new("src/bin/fixture.rs")));
+    }
+
+    #[test]
     fn distinguishes_binary_composition_from_other_production_sites() {
         let roots = BTreeSet::from(["src/main.rs".to_owned()]);
         let no_sources = BTreeSet::new();
@@ -1917,7 +2079,7 @@ mod tests {
 
         let outside_root = BTreeSet::from(["src/compat.rs".to_owned()]);
         let mixed_hint = composition_boundary_hint(&roots, roots.union(&outside_root)).unwrap();
-        assert!(mixed_hint.contains("outside binary roots"));
+        assert!(mixed_hint.contains("outside binary-only modules"));
         assert!(mixed_hint.contains("public compatibility imports"));
     }
 
