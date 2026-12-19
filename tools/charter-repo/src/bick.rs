@@ -113,8 +113,26 @@ struct DependencyEvidence {
     possible_reexport_only_references: BTreeSet<String>,
     #[serde(skip_serializing_if = "BTreeSet::is_empty")]
     possible_other_production_references: BTreeSet<String>,
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    possible_other_production_locations: BTreeMap<String, BTreeSet<SourceLocation>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     composition_boundary_hint: Option<&'static str>,
+}
+
+#[derive(Clone, Copy, Debug, Serialize, PartialEq, Eq, PartialOrd, Ord)]
+struct SourceLocation {
+    line: usize,
+    column: usize,
+}
+
+impl From<&syn::Ident> for SourceLocation {
+    fn from(ident: &syn::Ident) -> Self {
+        let start = ident.span().start();
+        Self {
+            line: start.line,
+            column: start.column + 1,
+        }
+    }
 }
 
 #[derive(Serialize, PartialEq, Eq, PartialOrd, Ord)]
@@ -281,16 +299,16 @@ fn is_reexport_only(items: &[syn::Item]) -> bool {
         })
 }
 
-fn use_tree_roots(tree: &syn::UseTree, roots: &mut BTreeSet<String>) {
+fn use_tree_roots<'a>(tree: &'a syn::UseTree, roots: &mut Vec<&'a syn::Ident>) {
     match tree {
         syn::UseTree::Path(path) => {
-            roots.insert(path.ident.to_string());
+            roots.push(&path.ident);
         }
         syn::UseTree::Rename(rename) => {
-            roots.insert(rename.ident.to_string());
+            roots.push(&rename.ident);
         }
         syn::UseTree::Name(name) => {
-            roots.insert(name.ident.to_string());
+            roots.push(&name.ident);
         }
         syn::UseTree::Group(group) => {
             for item in &group.items {
@@ -464,10 +482,10 @@ fn module_path_literals(attr: &syn::Attribute) -> Vec<String> {
 struct SourceReferences {
     all: BTreeSet<String>,
     production_candidates: BTreeSet<String>,
-    other_production_candidates: BTreeSet<String>,
+    other_production_candidates: BTreeMap<String, BTreeSet<SourceLocation>>,
     production_reexports: BTreeSet<String>,
     public_use_bindings: BTreeMap<String, BTreeSet<String>>,
-    production_path_names: BTreeSet<String>,
+    production_paths: BTreeMap<String, BTreeSet<SourceLocation>>,
     in_test: bool,
 }
 
@@ -479,12 +497,16 @@ impl SourceReferences {
         self.in_test = previous;
     }
 
-    fn record(&mut self, name: String, public_reexport: bool) {
+    fn record(&mut self, ident: &syn::Ident, public_reexport: bool) {
+        let name = ident.to_string();
         if !self.in_test {
             if public_reexport {
                 self.production_reexports.insert(name.clone());
             } else {
-                self.other_production_candidates.insert(name.clone());
+                self.other_production_candidates
+                    .entry(name.clone())
+                    .or_default()
+                    .insert(ident.into());
             }
             self.production_candidates.insert(name.clone());
         }
@@ -497,10 +519,14 @@ impl<'ast> syn::visit::Visit<'ast> for SourceReferences {
         self.with_test_scope(&file.attrs, |references| {
             syn::visit::visit_file(references, file)
         });
-        for name in &self.production_path_names {
+        for (name, locations) in &self.production_paths {
             if let Some(roots) = self.public_use_bindings.get(name) {
-                self.other_production_candidates
-                    .extend(roots.iter().cloned());
+                for root in roots {
+                    self.other_production_candidates
+                        .entry(root.clone())
+                        .or_default()
+                        .extend(locations);
+                }
             }
         }
     }
@@ -528,22 +554,19 @@ impl<'ast> syn::visit::Visit<'ast> for SourceReferences {
     }
 
     fn visit_item_use(&mut self, item: &'ast syn::ItemUse) {
-        let mut names = BTreeSet::new();
-        use_tree_roots(&item.tree, &mut names);
+        let mut roots = Vec::new();
+        use_tree_roots(&item.tree, &mut roots);
         let public = matches!(item.vis, syn::Visibility::Public(_));
         if public && !self.in_test {
             public_use_bindings(&item.tree, None, &mut self.public_use_bindings);
         }
-        for name in names {
-            self.record(name, public);
+        for root in roots {
+            self.record(root, public);
         }
     }
 
     fn visit_item_extern_crate(&mut self, item: &'ast syn::ItemExternCrate) {
-        self.record(
-            item.ident.to_string(),
-            matches!(item.vis, syn::Visibility::Public(_)),
-        );
+        self.record(&item.ident, matches!(item.vis, syn::Visibility::Public(_)));
     }
 
     fn visit_path(&mut self, path: &'ast syn::Path) {
@@ -555,11 +578,14 @@ impl<'ast> syn::visit::Visit<'ast> for SourceReferences {
                     Some(first)
                 };
                 if let Some(binding) = binding {
-                    self.production_path_names.insert(binding.ident.to_string());
+                    self.production_paths
+                        .entry(binding.ident.to_string())
+                        .or_default()
+                        .insert((&binding.ident).into());
                 }
             }
             if path.segments.len() > 1 {
-                self.record(first.ident.to_string(), false);
+                self.record(&first.ident, false);
             }
         }
         syn::visit::visit_path(self, path);
@@ -992,6 +1018,7 @@ fn analyze(
                         possible_test_only_references: BTreeSet::new(),
                         possible_reexport_only_references: BTreeSet::new(),
                         possible_other_production_references: BTreeSet::new(),
+                        possible_other_production_locations: BTreeMap::new(),
                         composition_boundary_hint: None,
                     }),
                 });
@@ -1073,14 +1100,19 @@ fn analyze(
                         edge.possible_public_reexports.insert(relative.to_string());
                     }
                     if aliases().any(|name| references.all.contains(&name)) {
+                        let locations = aliases()
+                            .filter_map(|name| references.other_production_candidates.get(&name))
+                            .flatten()
+                            .copied()
+                            .collect::<BTreeSet<_>>();
                         if !aliases().any(|name| references.production_candidates.contains(&name)) {
                             edge.possible_test_only_references
                                 .insert(relative.to_string());
-                        } else if aliases()
-                            .any(|name| references.other_production_candidates.contains(&name))
-                        {
+                        } else if !locations.is_empty() {
                             edge.possible_other_production_references
                                 .insert(relative.to_string());
+                            edge.possible_other_production_locations
+                                .insert(relative.to_string(), locations);
                         } else {
                             edge.possible_reexport_only_references
                                 .insert(relative.to_string());
@@ -1722,6 +1754,19 @@ fn print_report(report: &Report) {
                     );
                 } else {
                     println!("      Possible production reference beyond re-exports: {path}{target_note}");
+                    if let Some(locations) =
+                        dependency.possible_other_production_locations.get(path)
+                    {
+                        let positions = locations
+                            .iter()
+                            .map(|location| format!("{}:{}", location.line, location.column))
+                            .collect::<Vec<_>>()
+                            .join(", ");
+                        println!(
+                            "        {} locations (line:column): {positions}",
+                            locations.len()
+                        );
+                    }
                 }
             }
             if let Some(hint) = dependency.composition_boundary_hint {
@@ -1979,16 +2024,48 @@ mod tests {
         for name in ["compat", "legacy", "models"] {
             assert!(references.production_candidates.contains(name), "{name}");
             assert!(
-                !references.other_production_candidates.contains(name),
+                !references.other_production_candidates.contains_key(name),
                 "{name}"
             );
         }
         for name in ["mixed", "internal", "wire", "storage"] {
             assert!(
-                references.other_production_candidates.contains(name),
+                references.other_production_candidates.contains_key(name),
                 "{name}"
             );
         }
+    }
+
+    #[test]
+    fn records_distinct_production_locations_for_paths_and_reexport_uses() {
+        let file = syn::parse_file(concat!(
+            "pub use peer::Value as Local;\n",
+            "use {peer::Other, peer::Third};\n",
+            "#[test] fn fixture() { peer::test(); }\n",
+            "fn runtime() { peer::one(); self::Local::two(); }\n",
+        ))
+        .unwrap();
+        let mut references = SourceReferences::default();
+        syn::visit::Visit::visit_file(&mut references, &file);
+
+        assert_eq!(
+            references.other_production_candidates["peer"],
+            BTreeSet::from([
+                SourceLocation { line: 2, column: 6 },
+                SourceLocation {
+                    line: 2,
+                    column: 19
+                },
+                SourceLocation {
+                    line: 4,
+                    column: 16
+                },
+                SourceLocation {
+                    line: 4,
+                    column: 35
+                },
+            ])
+        );
     }
 
     #[test]

@@ -847,3 +847,16 @@ The locked offline charter-repo suite passed all 22 tests. CHARTER discovery
 enforcement passed across 12 workspaces. BICK and locked normal Cargo trees
 agree that IceLines 3da71df9 activates sources through canonical-source-compat
 and that REEL 1008434 leaves reel-assets inactive under local defaults.
+
+### BICK production reference locations
+
+At CHARTER base 789598e0, BICK adds sorted line and column positions for
+possible references beyond public re-exports. The text report shows the
+count and positions per file, and JSON preserves its existing file lists.
+Syntax evidence retains its advisory role and manifest enforcement is unchanged.
+
+The locked offline charter-repo suite passed 23 tests. The locked offline
+build and discovery enforcement passed across 12 CHARTER workspaces. The
+new CLI reported 62 Rinkcraft handler locations on IceLines 8ca3f354 and 49
+on 088b151c, with two web-to-core files and three manifest blockers on both
+revisions. The temporary baseline checkout was removed after the comparison.
