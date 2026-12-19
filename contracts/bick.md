@@ -141,9 +141,12 @@ under `direct_activation_features` in JSON and in the text report. This uses
 the manifest key, including aliases, and counts `dep:key` and `key/feature`
 entries. The optional `indirect_activation_features` field lists local
 features that activate the dependency by enabling another local feature.
-The text report displays the same set, including `default` when it reaches
-a direct activator. Weak `key?/feature` entries alone cannot activate the
-dependency. Enforcement still includes all declared normal edges.
+The report also sets `activated_by_local_default` on optional declarations
+and displays the result in text. It follows the declaring package's
+`default` feature through local aliases. Target conditions, feature
+unification, and the selected entry point still require a Cargo graph
+check. Weak `key?/feature` entries alone cannot activate the dependency.
+Enforcement includes all declared normal edges.
 For an implementation-to-implementation violation, the report lists the
 target's internal production dependencies when it has any. JSON records
 them in `target_internal_normal_dependencies`. Each of those edges would
