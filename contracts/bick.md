@@ -142,8 +142,10 @@ the manifest key, including aliases, and counts `dep:key` and `key/feature`
 entries. The optional `indirect_activation_features` field lists local
 features that activate the dependency by enabling another local feature.
 The report also sets `activated_by_local_default` on optional declarations
-and displays the result in text. It follows the declaring package's
-`default` feature through local aliases. Target conditions, feature
+and displays the result in text. When the dependency is active, the
+`local_default_activation_path` field and the text report show one shortest
+path from `default` through local feature aliases to the activating Cargo
+feature entry. Ties are resolved lexically. Target conditions, feature
 unification, and the selected entry point still require a Cargo graph
 check. Weak `key?/feature` entries alone cannot activate the dependency.
 Enforcement includes all declared normal edges.

@@ -835,3 +835,15 @@ to include every declared normal edge. At IceLines 0f40c117 the fetch
 default activates sources. At REEL d95efb2 the default leaves assets
 inactive, and tig-history activates it. The BICK results matched the
 locked Cargo trees. All 22 locked offline charter-repo tests passed.
+
+### Local default-feature activation paths
+
+At CHARTER base 96a1acf9, BICK reports one deterministic shortest path from
+the declaring package default to the activation entry. Optional declarations
+that are inactive under local defaults omit the path. Enforcement still checks
+every normal declaration.
+
+The locked offline charter-repo suite passed all 22 tests. CHARTER discovery
+enforcement passed across 12 workspaces. BICK and locked normal Cargo trees
+agree that IceLines 3da71df9 activates sources through canonical-source-compat
+and that REEL 1008434 leaves reel-assets inactive under local defaults.
