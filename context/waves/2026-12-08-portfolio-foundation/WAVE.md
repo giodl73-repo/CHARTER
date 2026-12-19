@@ -800,3 +800,17 @@ guidance and that a public library re-export selects the outside-root
 guidance. REEL 0ed608c shows the outside-root guidance for music and no
 binary-root hint for assets. Discovery enforcement covered 12 CHARTER
 workspaces and 9 cross-workspace edges with zero errors.
+
+### BICK out-of-line test modules
+
+At CHARTER base 08a658fb, dependency evidence now follows explicit Rust
+module declarations into separate files when the declaration requires a test
+build. Files with a possible production declaration or a Cargo target root
+retain their production classification. This is syntax evidence. Macro
+expansion and full target or feature reachability still require Cargo checks.
+
+The 22 locked offline charter-repo tests passed. Discovery enforcement
+checked 12 workspaces and 9 cross-workspace edges with zero errors. On TIG
+c0c87488, the annex publication test module moves to test-only evidence.
+The store edge falls from 61 possible production files to 60. Both TIG
+manifest findings still block, and REEL 0ed608c has the same edge counts.
