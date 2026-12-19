@@ -785,3 +785,18 @@ Discovery enforcement checked 12 CHARTER workspaces and 9 cross-workspace
 edges with zero errors. The IceLines fetch-to-sources edge now shows
 17 possible other production files and 4 re-export-only files, compared
 with 12 and 9 under the previous diagnostic. Edge enforcement is unchanged.
+
+### BICK composition guidance
+
+At CHARTER base 4991b73b, binary-root evidence now produces targeted
+guidance for implementation dependencies. Binary-root-only observations
+suggest checking the target graph before moving composition into a
+dedicated binary package. References elsewhere prompt a contract and
+compatibility review. Existing enforcement still blocks the same edges.
+
+The locked offline charter-repo test suite passed 21 tests. A mixed-target
+fixture confirmed that a test-only library import preserves the binary-root
+guidance and that a public library re-export selects the outside-root
+guidance. REEL 0ed608c shows the outside-root guidance for music and no
+binary-root hint for assets. Discovery enforcement covered 12 CHARTER
+workspaces and 9 cross-workspace edges with zero errors.

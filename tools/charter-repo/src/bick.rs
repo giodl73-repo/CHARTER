@@ -113,6 +113,8 @@ struct DependencyEvidence {
     possible_reexport_only_references: BTreeSet<String>,
     #[serde(skip_serializing_if = "BTreeSet::is_empty")]
     possible_other_production_references: BTreeSet<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    composition_boundary_hint: Option<&'static str>,
 }
 
 #[derive(Serialize, PartialEq, Eq, PartialOrd, Ord)]
@@ -845,6 +847,7 @@ fn analyze(
                         possible_test_only_references: BTreeSet::new(),
                         possible_reexport_only_references: BTreeSet::new(),
                         possible_other_production_references: BTreeSet::new(),
+                        composition_boundary_hint: None,
                     }),
                 });
             }
@@ -974,6 +977,12 @@ fn analyze(
             .iter()
             .map(|name| (*name).to_owned())
             .collect();
+            dependency.composition_boundary_hint = composition_boundary_hint(
+                &dependency.possible_binary_root_references,
+                dependency
+                    .possible_other_production_references
+                    .union(&dependency.possible_reexport_only_references),
+            );
         }
     }
     for package in &workspace.packages {
@@ -994,6 +1003,20 @@ fn analyze(
             Some(chain.into_iter().map(str::to_owned).collect());
     }
     Ok(report)
+}
+
+fn composition_boundary_hint<'a>(
+    binary_roots: &BTreeSet<String>,
+    mut production_paths: impl Iterator<Item = &'a String>,
+) -> Option<&'static str> {
+    if binary_roots.is_empty() {
+        return None;
+    }
+    if production_paths.any(|path| !binary_roots.contains(path)) {
+        Some("Check the source references outside binary roots before moving the dependency. Pass shared values or operations through a contract, and account for public compatibility imports.")
+    } else {
+        Some("The scan found production references only in Cargo binary roots. Verify target and feature reachability, then consider moving the dependency into a dedicated binary package.")
+    }
 }
 
 fn mixed_target_evidence(
@@ -1486,6 +1509,9 @@ fn print_report(report: &Report) {
                     println!("      Possible production reference beyond re-exports: {path}{target_note}");
                 }
             }
+            if let Some(hint) = dependency.composition_boundary_hint {
+                println!("  {hint}");
+            }
             if !dependency.possible_public_reexports.is_empty() {
                 for path in &dependency.possible_public_reexports {
                     println!("  Possible public re-export: {path}");
@@ -1592,6 +1618,21 @@ mod tests {
                 .to_string()
                 .contains("workspace.metadata.bick.roles")
         );
+    }
+
+    #[test]
+    fn distinguishes_binary_composition_from_other_production_sites() {
+        let roots = BTreeSet::from(["src/main.rs".to_owned()]);
+        let no_sources = BTreeSet::new();
+        assert_eq!(composition_boundary_hint(&no_sources, roots.iter()), None);
+
+        let root_hint = composition_boundary_hint(&roots, roots.iter()).unwrap();
+        assert!(root_hint.contains("dedicated binary package"));
+
+        let outside_root = BTreeSet::from(["src/compat.rs".to_owned()]);
+        let mixed_hint = composition_boundary_hint(&roots, roots.union(&outside_root)).unwrap();
+        assert!(mixed_hint.contains("outside binary roots"));
+        assert!(mixed_hint.contains("public compatibility imports"));
     }
 
     #[test]
