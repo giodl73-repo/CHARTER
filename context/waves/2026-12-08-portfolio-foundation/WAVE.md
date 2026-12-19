@@ -826,3 +826,12 @@ The 22 locked offline charter-repo tests passed. The discovery CLI returned
 and 2 for a malformed tracked manifest. REEL a42b10f returned 1 with
 14 blocking findings across four of ten audited workspaces, zero discovery
 errors, and 15 cross-workspace edges to review.
+
+### Local default-feature activation
+
+The BICK report identifies whether the declaring package default reaches
+each optional dependency. The field is advisory and enforcement continues
+to include every declared normal edge. At IceLines 0f40c117 the fetch
+default activates sources. At REEL d95efb2 the default leaves assets
+inactive, and tig-history activates it. The BICK results matched the
+locked Cargo trees. All 22 locked offline charter-repo tests passed.

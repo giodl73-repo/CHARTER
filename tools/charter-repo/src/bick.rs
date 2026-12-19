@@ -122,6 +122,8 @@ struct DependencyDeclaration {
     manifest_key: String,
     target: Option<String>,
     optional: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    activated_by_local_default: Option<bool>,
     #[serde(skip_serializing_if = "BTreeSet::is_empty")]
     direct_activation_features: BTreeSet<String>,
     #[serde(skip_serializing_if = "BTreeSet::is_empty")]
@@ -822,6 +824,10 @@ fn analyze(
                         } else {
                             BTreeSet::new()
                         };
+                        let indirect = indirect_activation_features(package, &direct);
+                        let activated_by_local_default = dependency
+                            .optional
+                            .then(|| direct.contains("default") || indirect.contains("default"));
                         internal
                             .entry(*member)
                             .or_default()
@@ -829,9 +835,8 @@ fn analyze(
                                 manifest_key: key.clone(),
                                 target: dependency.target.clone(),
                                 optional: dependency.optional,
-                                indirect_activation_features: indirect_activation_features(
-                                    package, &direct,
-                                ),
+                                activated_by_local_default,
+                                indirect_activation_features: indirect,
                                 direct_activation_features: direct,
                             });
                     }
@@ -1622,6 +1627,12 @@ fn print_report(report: &Report) {
                         "required"
                     },
                 );
+                if let Some(active) = declaration.activated_by_local_default {
+                    println!(
+                        "    Activated by the declaring package's default feature: {}",
+                        if active { "yes" } else { "no" },
+                    );
+                }
                 if !declaration.direct_activation_features.is_empty() {
                     println!(
                         "    Direct activation features: {}",
