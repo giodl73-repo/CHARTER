@@ -148,6 +148,11 @@ path from `default` through local feature aliases to the activating Cargo
 feature entry. Ties are resolved lexically. Target conditions, feature
 unification, and the selected entry point still require a Cargo graph
 check. Weak `key?/feature` entries alone cannot activate the dependency.
+For a finding with an optional declaration, `source_consumer_feature_requests`
+and the text report list direct workspace normal consumers of the declaring
+package. Each request shows its alias, target condition, optionality, default
+feature setting, and explicit features. These are manifest requests. Use Cargo
+to confirm which requests unify for a selected build.
 Enforcement includes all declared normal edges.
 For an implementation-to-implementation violation, the report lists the
 target's internal production dependencies when it has any. JSON records

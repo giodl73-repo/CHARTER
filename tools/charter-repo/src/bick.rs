@@ -66,6 +66,9 @@ struct Dependency {
     target: Option<String>,
     #[serde(default)]
     optional: bool,
+    uses_default_features: Option<bool>,
+    #[serde(default)]
+    features: BTreeSet<String>,
 }
 
 #[derive(Serialize)]
@@ -99,6 +102,8 @@ struct DependencyEvidence {
     target_role: Role,
     target_role_declared: bool,
     declarations: BTreeSet<DependencyDeclaration>,
+    #[serde(skip_serializing_if = "BTreeSet::is_empty")]
+    source_consumer_feature_requests: BTreeSet<ConsumerFeatureRequest>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     target_internal_normal_dependencies: Vec<String>,
     #[serde(skip_serializing_if = "BTreeSet::is_empty")]
@@ -152,6 +157,16 @@ struct DependencyDeclaration {
     direct_activation_features: BTreeSet<String>,
     #[serde(skip_serializing_if = "BTreeSet::is_empty")]
     indirect_activation_features: BTreeSet<String>,
+}
+
+#[derive(Clone, Serialize, PartialEq, Eq, PartialOrd, Ord)]
+struct ConsumerFeatureRequest {
+    package: String,
+    manifest_key: String,
+    target: Option<String>,
+    optional: bool,
+    uses_default_features: bool,
+    features: BTreeSet<String>,
 }
 
 fn activates_dependency(entry: &str, key: &str) -> bool {
@@ -936,6 +951,7 @@ fn analyze(
         })
         .collect::<io::Result<_>>()?;
     let mut graph = BTreeMap::<&str, Vec<&str>>::new();
+    let mut consumer_requests = BTreeMap::<&str, BTreeSet<ConsumerFeatureRequest>>::new();
     for (source_index, (package, assignment)) in workspace
         .packages
         .iter()
@@ -966,6 +982,18 @@ fn analyze(
                 match kind {
                     None => {
                         let key = dependency.rename.as_ref().unwrap_or(&dependency.name);
+                        consumer_requests.entry(member.0).or_default().insert(
+                            ConsumerFeatureRequest {
+                                package: package.name.clone(),
+                                manifest_key: key.clone(),
+                                target: dependency.target.clone(),
+                                optional: dependency.optional,
+                                uses_default_features: dependency
+                                    .uses_default_features
+                                    .unwrap_or(true),
+                                features: dependency.features.clone(),
+                            },
+                        );
                         let direct = if dependency.optional {
                             direct_activation_features(package, key)
                         } else {
@@ -1097,6 +1125,7 @@ fn analyze(
                         target_role: role,
                         target_role_declared: declared,
                         declarations,
+                        source_consumer_feature_requests: BTreeSet::new(),
                         target_internal_normal_dependencies: Vec::new(),
                         possible_public_reexports: BTreeSet::new(),
                         possible_source_references: BTreeSet::new(),
@@ -1280,11 +1309,21 @@ fn analyze(
             }
         }
     }
-    for dependency in report
-        .findings
-        .iter_mut()
-        .filter_map(|finding| finding.dependency.as_mut())
-    {
+    for finding in &mut report.findings {
+        let Some(dependency) = &mut finding.dependency else {
+            continue;
+        };
+        if dependency
+            .declarations
+            .iter()
+            .any(|declaration| declaration.optional)
+        {
+            if let Some(requests) = consumer_requests.get(finding.package.as_str()) {
+                dependency
+                    .source_consumer_feature_requests
+                    .clone_from(requests);
+            }
+        }
         if dependency.source_role == Role::Implementation
             && dependency.target_role == Role::Implementation
         {
@@ -1852,6 +1891,35 @@ fn print_report(report: &Report) {
             }
         }
         if let Some(dependency) = &finding.dependency {
+            for request in &dependency.source_consumer_feature_requests {
+                let default = if request.uses_default_features {
+                    "enabled"
+                } else {
+                    "disabled"
+                };
+                let optionality = if request.optional {
+                    "optional"
+                } else {
+                    "required"
+                };
+                let features = if request.features.is_empty() {
+                    "none".to_owned()
+                } else {
+                    request
+                        .features
+                        .iter()
+                        .cloned()
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                };
+                println!(
+                    "  Workspace consumer {} via {} ({}, {}): default features {default}; explicit features {features}",
+                    request.package,
+                    request.manifest_key,
+                    request.target.as_deref().unwrap_or("all targets"),
+                    optionality,
+                );
+            }
             if !dependency.target_internal_normal_dependencies.is_empty() {
                 println!(
                     "  {} depends on {}. A kit cannot have internal production dependencies.",
@@ -2135,6 +2203,59 @@ mod tests {
         assert_eq!(
             edge["target_internal_normal_dependencies"],
             serde_json::json!(["records"])
+        );
+    }
+
+    #[test]
+    fn reports_declared_consumer_features_without_suppressing_optional_violations() {
+        let root =
+            std::env::temp_dir().join(format!("bick-consumer-features-{}", std::process::id()));
+        let package = |name: &str, role: &str, dependencies: serde_json::Value| {
+            fs::create_dir_all(root.join(name)).unwrap();
+            serde_json::from_value(serde_json::json!({
+                "name": name,
+                "manifest_path": root.join(name).join("Cargo.toml"),
+                "metadata": {"bick": {"role": role}},
+                "targets": [],
+                "dependencies": dependencies
+            }))
+            .unwrap()
+        };
+        let report = analyze(Workspace {
+            workspace_root: root.clone(),
+            packages: vec![
+                package("engine", "implementation", serde_json::json!([
+                    {"name": "compat", "path": root.join("compat"), "optional": true}
+                ])),
+                package("compat", "implementation", serde_json::json!([])),
+                package("cli", "binary", serde_json::json!([
+                    {"name": "engine", "path": root.join("engine"), "rename": "runtime",
+                     "uses_default_features": false, "features": ["network", "cache"],
+                     "target": "cfg(unix)", "optional": true},
+                    {"name": "engine", "path": root.join("engine"), "kind": "dev"}
+                ])),
+                package("embed", "binary", serde_json::json!([
+                    {"name": "engine", "path": root.join("engine"), "uses_default_features": true}
+                ])),
+            ],
+            metadata: serde_json::Value::Null,
+        })
+        .unwrap();
+        for name in ["engine", "compat", "cli", "embed"] {
+            fs::remove_dir(root.join(name)).unwrap();
+        }
+        fs::remove_dir(root).unwrap();
+        let finding = report.findings.iter().find(|f| f.blocking).unwrap();
+        assert_eq!(finding.package, "engine");
+        let edge = serde_json::to_value(finding.dependency.as_ref().unwrap()).unwrap();
+        assert_eq!(
+            edge["source_consumer_feature_requests"],
+            serde_json::json!([
+                {"package": "cli", "manifest_key": "runtime", "target": "cfg(unix)",
+                 "optional": true, "uses_default_features": false, "features": ["cache", "network"]},
+                {"package": "embed", "manifest_key": "engine", "target": null,
+                 "optional": false, "uses_default_features": true, "features": []}
+            ])
         );
     }
 
