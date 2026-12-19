@@ -317,6 +317,112 @@ fn cfg_requires_test(meta: &syn::Meta) -> bool {
     }
 }
 
+fn test_scope(attrs: &[syn::Attribute]) -> bool {
+    attrs.iter().any(|attr| {
+        attr.path().is_ident("test")
+            || (attr.path().is_ident("cfg")
+                && attr
+                    .parse_args::<syn::Meta>()
+                    .is_ok_and(|meta| cfg_requires_test(&meta)))
+    })
+}
+
+#[derive(Default)]
+struct ModuleSites {
+    test: BTreeSet<PathBuf>,
+    production: BTreeSet<PathBuf>,
+}
+
+impl ModuleSites {
+    fn record(&mut self, path: PathBuf, in_test: bool) {
+        if in_test {
+            self.test.insert(path);
+        } else {
+            self.production.insert(path);
+        }
+    }
+
+    fn test_only(&self, path: &Path) -> bool {
+        self.test.contains(path) && !self.production.contains(path)
+    }
+
+    fn scan(&mut self, path: &Path, file: &syn::File, target_root: bool) {
+        let Some(directory) = path.parent() else {
+            return;
+        };
+        let module_dir = if target_root || path.file_name().is_some_and(|name| name == "mod.rs") {
+            directory.to_owned()
+        } else {
+            directory.join(path.file_stem().unwrap_or_default())
+        };
+
+        self.scan_items(&file.items, directory, &module_dir, test_scope(&file.attrs));
+    }
+
+    fn scan_items(
+        &mut self,
+        items: &[syn::Item],
+        path_dir: &Path,
+        module_dir: &Path,
+        in_test: bool,
+    ) {
+        for item in items {
+            let syn::Item::Mod(module) = item else {
+                continue;
+            };
+            let in_test = in_test || test_scope(&module.attrs);
+            let ident = module.ident.to_string();
+            let name = ident.strip_prefix("r#").unwrap_or(&ident);
+            let paths: Vec<_> = module.attrs.iter().flat_map(module_path_literals).collect();
+            if let Some((_, items)) = &module.content {
+                if paths.is_empty() {
+                    let child_dir = module_dir.join(name);
+                    self.scan_items(items, &child_dir, &child_dir, in_test);
+                }
+                continue;
+            }
+
+            for path in paths {
+                self.record(path_dir.join(path), in_test);
+            }
+            if !module.attrs.iter().any(|attr| attr.path().is_ident("path")) {
+                self.record(module_dir.join(format!("{name}.rs")), in_test);
+                self.record(module_dir.join(name).join("mod.rs"), in_test);
+            }
+        }
+    }
+}
+
+fn module_path_literals(attr: &syn::Attribute) -> Vec<String> {
+    fn collect(meta: &syn::Meta, paths: &mut Vec<String>) {
+        match meta {
+            syn::Meta::NameValue(entry) if entry.path.is_ident("path") => {
+                if let syn::Expr::Lit(syn::ExprLit {
+                    lit: syn::Lit::Str(path),
+                    ..
+                }) = &entry.value
+                {
+                    paths.push(path.value());
+                }
+            }
+            syn::Meta::List(entry) if entry.path.is_ident("cfg_attr") => {
+                if let Ok(parts) = entry.parse_args_with(
+                    syn::punctuated::Punctuated::<syn::Meta, syn::Token![,]>::parse_terminated,
+                ) {
+                    for attr in parts.iter().skip(1) {
+                        collect(attr, paths);
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+
+    let mut paths = Vec::new();
+    collect(&attr.meta, &mut paths);
+    paths
+}
+
 #[derive(Default)]
 struct SourceReferences {
     all: BTreeSet<String>,
@@ -331,13 +437,7 @@ struct SourceReferences {
 impl SourceReferences {
     fn with_test_scope(&mut self, attrs: &[syn::Attribute], visit: impl FnOnce(&mut Self)) {
         let previous = self.in_test;
-        self.in_test |= attrs.iter().any(|attr| {
-            attr.path().is_ident("test")
-                || (attr.path().is_ident("cfg")
-                    && attr
-                        .parse_args::<syn::Meta>()
-                        .is_ok_and(|meta| cfg_requires_test(&meta)))
-        });
+        self.in_test |= test_scope(attrs);
         visit(self);
         self.in_test = previous;
     }
@@ -870,13 +970,30 @@ fn analyze(
                 })
                 .map(|target| target.src_path.clone()),
         );
-        for path in paths {
+        let target_roots: BTreeSet<_> = package
+            .targets
+            .iter()
+            .map(|target| target.src_path.as_path())
+            .collect();
+        let mut module_sites = ModuleSites::default();
+        let sources = paths
+            .into_iter()
+            .map(|path| {
+                let file = syn::parse_file(&fs::read_to_string(&path)?);
+                if edge_findings_start != edge_findings_end {
+                    if let Ok(file) = &file {
+                        module_sites.scan(&path, file, target_roots.contains(path.as_path()));
+                    }
+                }
+                Ok((path, file))
+            })
+            .collect::<io::Result<Vec<_>>>()?;
+        for (path, file) in sources {
             let relative = path
                 .strip_prefix(&report.workspace)
                 .unwrap_or(&path)
                 .display();
-            let source = fs::read_to_string(&path)?;
-            let Ok(file) = syn::parse_file(&source) else {
+            let Ok(file) = file else {
                 report.findings.push(Finding {
                     code: "source-not-parsed",
                     package: package.name.clone(),
@@ -889,7 +1006,11 @@ fn analyze(
             };
             report.rust_files_scanned += 1;
             if edge_findings_start != edge_findings_end {
-                let mut references = SourceReferences::default();
+                let mut references = SourceReferences {
+                    in_test: !target_roots.contains(path.as_path())
+                        && module_sites.test_only(&path),
+                    ..Default::default()
+                };
                 syn::visit::Visit::visit_file(&mut references, &file);
                 let is_binary_root = package.targets.iter().any(|target| {
                     target.src_path == path && target.kind.iter().any(|kind| kind == "bin")
@@ -1618,6 +1739,32 @@ mod tests {
                 .to_string()
                 .contains("workspace.metadata.bick.roles")
         );
+    }
+
+    #[test]
+    fn recognizes_test_module_files_and_preserves_possible_production_mounts() {
+        let mut sites = ModuleSites::default();
+        let parent = syn::parse_file(
+            r#"
+            #[cfg(test)] mod tests;
+            #[cfg(all(test, feature = "fixture"))] mod helpers;
+            #[cfg(test)] #[path = "fixture.rs"] mod fixture;
+            #[cfg_attr(feature = "alternate", path = "fixture.rs")] mod production;
+            mod nested { #[cfg(test)] mod tests; }
+            "#,
+        )
+        .unwrap();
+        sites.scan(Path::new("src/annex/publication.rs"), &parent, false);
+        assert!(sites.test_only(Path::new("src/annex/publication/tests.rs")));
+        assert!(sites.test_only(Path::new("src/annex/publication/helpers/mod.rs")));
+        assert!(sites.test_only(Path::new("src/annex/publication/nested/tests.rs")));
+        assert!(!sites.test_only(Path::new("src/annex/fixture.rs")));
+        assert!(!sites.test_only(Path::new("src/annex/publication/production.rs")));
+
+        let root = syn::parse_file("#[cfg(test)] mod tests;").unwrap();
+        sites.scan(Path::new("cmd/runner.rs"), &root, true);
+        assert!(sites.test_only(Path::new("cmd/tests.rs")));
+        assert!(!sites.test_only(Path::new("cmd/runner/tests.rs")));
     }
 
     #[test]
