@@ -256,6 +256,15 @@ files with both a public re-export and a runtime call through the re-exported
 name. Explicit names and aliases are matched within the file. This is a syntax
 match and can overcount shadowed names or miss glob imports and uses elsewhere.
 
+The optional `dependency.possible_other_production_locations` object lists the
+same evidence by workspace-relative file path. Each entry contains sorted,
+unique positions with one-based `line` and `column` values. Private imports
+are located at the matched dependency token. Uses through a detected public
+re-export are located at the binding use. The text report shows the count and
+positions for each file. These are possible source matches, so inspect the
+surrounding syntax before changing a dependency. The existing file lists and
+manifest enforcement rules retain their behavior.
+
 Test-only evidence includes references inside ordinary `#[test]` functions
 and items with a `cfg` predicate that requires `test` in every enabled
 configuration. For example, `all(test, windows)` qualifies, while

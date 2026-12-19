@@ -22,6 +22,7 @@ name = "charter-repo"
 version = "0.1.0"
 dependencies = [
  "pitfall-core",
+ "proc-macro2",
  "pulldown-cmark",
  "rune-adapters",
  "scenarium",
