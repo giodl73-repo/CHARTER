@@ -1295,12 +1295,22 @@ struct DiscoveryIssue {
 
 #[derive(Serialize)]
 struct DiscoveryReport {
+    summary: DiscoverySummary,
     workspaces: Vec<Report>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     cross_workspace_edges: Vec<CrossWorkspaceEdge>,
     errors: Vec<DiscoveryIssue>,
     #[serde(skip_serializing_if = "BTreeSet::is_empty")]
     excluded_manifests: BTreeSet<PathBuf>,
+}
+
+#[derive(Default, Serialize)]
+struct DiscoverySummary {
+    audited_workspaces: usize,
+    blocked_workspaces: usize,
+    blocking_findings: usize,
+    discovery_errors: usize,
+    cross_workspace_edges_to_review: usize,
 }
 
 #[derive(Serialize)]
@@ -1449,6 +1459,7 @@ pub(super) fn discover(
         return Ok(2);
     }
     let mut result = DiscoveryReport {
+        summary: DiscoverySummary::default(),
         workspaces: Vec::new(),
         cross_workspace_edges: Vec::new(),
         errors,
@@ -1481,6 +1492,26 @@ pub(super) fn discover(
         });
     }
     result.cross_workspace_edges = cross_workspace_edges(&result.workspaces);
+    result.summary = DiscoverySummary {
+        audited_workspaces: result.workspaces.len(),
+        blocked_workspaces: result
+            .workspaces
+            .iter()
+            .filter(|report| has_blockers(report))
+            .count(),
+        blocking_findings: result
+            .workspaces
+            .iter()
+            .flat_map(|report| &report.findings)
+            .filter(|finding| finding.blocking)
+            .count(),
+        discovery_errors: result.errors.len(),
+        cross_workspace_edges_to_review: result
+            .cross_workspace_edges
+            .iter()
+            .filter(|edge| !edge.allowed_by_role)
+            .count(),
+    };
     if json {
         println!("{}", serde_json::to_string_pretty(&result)?);
     } else {
@@ -1521,12 +1552,21 @@ pub(super) fn discover(
             eprintln!("{}: {}", issue.manifest.display(), issue.error);
         }
     }
-    if !result.errors.is_empty() {
+    if !json {
+        let summary = &result.summary;
+        println!(
+            "BICK discovery audited {} workspaces. {} blocking findings across {} workspaces, {} discovery errors, and {} cross-workspace edges to review.",
+            summary.audited_workspaces,
+            summary.blocking_findings,
+            summary.blocked_workspaces,
+            summary.discovery_errors,
+            summary.cross_workspace_edges_to_review,
+        );
+    }
+    if result.summary.discovery_errors > 0 {
         return Ok(2);
     }
-    Ok(u8::from(
-        enforce && result.workspaces.iter().any(has_blockers),
-    ))
+    Ok(u8::from(enforce && result.summary.blocked_workspaces > 0))
 }
 
 fn print_report(report: &Report) {

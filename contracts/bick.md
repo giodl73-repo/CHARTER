@@ -82,7 +82,10 @@ output and in the JSON `excluded_manifests` field. Invalid or unmatched
 paths, and exclusions that remove every manifest, return exit code 2.
 Record the excluded paths when publishing an enforcement result.
 
-Discovery JSON contains `workspaces` and `errors`. An unresolved manifest or
+Discovery JSON contains `workspaces`, `errors`, and a `summary` with
+the number of audited and blocked workspaces, blocking findings,
+discovery errors, and cross-workspace edges to review. Text output includes
+the same counts. An unresolved manifest or
 failed workspace audit returns exit code 2 while retaining reports from the
 other workspaces. Completed discovery returns exit code 1 with
 `--enforce` when any workspace has a blocking finding.

@@ -814,3 +814,15 @@ checked 12 workspaces and 9 cross-workspace edges with zero errors. On TIG
 c0c87488, the annex publication test module moves to test-only evidence.
 The store edge falls from 61 possible production files to 60. Both TIG
 manifest findings still block, and REEL 0ed608c has the same edge counts.
+
+### BICK discovery outcomes
+
+At CHARTER base 737cbfd9, discovery reports counts for audited and blocked
+workspaces, blocking findings, discovery errors, and cross-workspace edges
+to review. Exit codes and enforcement rules retain their existing behavior.
+
+The 22 locked offline charter-repo tests passed. The discovery CLI returned
+0 for 12 CHARTER workspaces, 1 for three findings on IceLines 297a6f51,
+and 2 for a malformed tracked manifest. REEL a42b10f returned 1 with
+14 blocking findings across four of ten audited workspaces, zero discovery
+errors, and 15 cross-workspace edges to review.
