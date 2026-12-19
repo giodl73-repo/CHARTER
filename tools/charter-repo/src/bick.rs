@@ -1,5 +1,5 @@
 use serde::{Deserialize, Serialize};
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::error::Error;
 use std::fs;
 use std::io;
@@ -124,24 +124,59 @@ struct DependencyDeclaration {
     optional: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     activated_by_local_default: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    local_default_activation_path: Option<Vec<String>>,
     #[serde(skip_serializing_if = "BTreeSet::is_empty")]
     direct_activation_features: BTreeSet<String>,
     #[serde(skip_serializing_if = "BTreeSet::is_empty")]
     indirect_activation_features: BTreeSet<String>,
 }
 
+fn activates_dependency(entry: &str, key: &str) -> bool {
+    entry.strip_prefix("dep:") == Some(key)
+        || entry.split_once('/').is_some_and(|(name, _)| name == key)
+}
+
 fn direct_activation_features(package: &Package, key: &str) -> BTreeSet<String> {
-    let explicit = format!("dep:{key}");
     package
         .features
         .iter()
-        .filter(|(_, values)| {
-            values.iter().any(|value| {
-                value == &explicit || value.split_once('/').is_some_and(|(name, _)| name == key)
-            })
-        })
+        .filter(|(_, values)| values.iter().any(|value| activates_dependency(value, key)))
         .map(|(name, _)| name.clone())
         .collect()
+}
+
+fn local_default_activation_path(package: &Package, key: &str) -> Option<Vec<String>> {
+    let mut seen = BTreeSet::from(["default"]);
+    let mut pending = VecDeque::from([vec!["default"]]);
+    while let Some(path) = pending.pop_front() {
+        let Some(entries) = package
+            .features
+            .get(*path.last().expect("path starts at default"))
+        else {
+            continue;
+        };
+        let ordered: BTreeSet<_> = entries.iter().map(String::as_str).collect();
+        if let Some(entry) = ordered
+            .iter()
+            .find(|entry| activates_dependency(entry, key))
+        {
+            return Some(
+                path.into_iter()
+                    .chain([*entry])
+                    .map(str::to_owned)
+                    .collect(),
+            );
+        }
+        for entry in ordered {
+            if package.features.contains_key(entry) && seen.insert(entry) {
+                let mut next = path.clone();
+                next.push(entry);
+                pending.push_back(next);
+            }
+        }
+    }
+    None
 }
 
 fn indirect_activation_features(package: &Package, direct: &BTreeSet<String>) -> BTreeSet<String> {
@@ -825,9 +860,13 @@ fn analyze(
                             BTreeSet::new()
                         };
                         let indirect = indirect_activation_features(package, &direct);
+                        let local_default_activation_path = dependency
+                            .optional
+                            .then(|| local_default_activation_path(package, key))
+                            .flatten();
                         let activated_by_local_default = dependency
                             .optional
-                            .then(|| direct.contains("default") || indirect.contains("default"));
+                            .then_some(local_default_activation_path.is_some());
                         internal
                             .entry(*member)
                             .or_default()
@@ -836,6 +875,7 @@ fn analyze(
                                 target: dependency.target.clone(),
                                 optional: dependency.optional,
                                 activated_by_local_default,
+                                local_default_activation_path,
                                 indirect_activation_features: indirect,
                                 direct_activation_features: direct,
                             });
@@ -1633,6 +1673,9 @@ fn print_report(report: &Report) {
                         if active { "yes" } else { "no" },
                     );
                 }
+                if let Some(path) = &declaration.local_default_activation_path {
+                    println!("    Local default activation path: {}", path.join(" -> "));
+                }
                 if !declaration.direct_activation_features.is_empty() {
                     println!(
                         "    Direct activation features: {}",
@@ -2055,6 +2098,27 @@ mod tests {
         assert_eq!(
             indirect_activation_features(&package, &direct),
             BTreeSet::from(["alias_chain".into(), "default".into()])
+        );
+        let expected = ["default", "alias_chain", "explicit", "dep:alias"].map(str::to_owned);
+        assert_eq!(
+            local_default_activation_path(&package, "alias").as_deref(),
+            Some(expected.as_slice())
+        );
+        assert_eq!(local_default_activation_path(&package, "original"), None);
+
+        let mut package = package;
+        package
+            .features
+            .insert("default".into(), vec!["weak".into()]);
+        assert_eq!(local_default_activation_path(&package, "alias"), None);
+        package.features.insert(
+            "default".into(),
+            vec!["alias_chain".into(), "strong".into()],
+        );
+        let expected = ["default", "strong", "alias/serde"].map(str::to_owned);
+        assert_eq!(
+            local_default_activation_path(&package, "alias").as_deref(),
+            Some(expected.as_slice())
         );
     }
 
