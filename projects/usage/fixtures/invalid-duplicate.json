@@ -1,0 +1,40 @@
+{
+  "schema": "charter.usage.v1",
+  "seed": 29,
+  "tasks": {
+    "export": {
+      "question": "How can I export the rows I selected?",
+      "success": "The download contains every selected row."
+    }
+  },
+  "plan": [
+    {
+      "id": "regression",
+      "profile": "profile-0",
+      "cohort": "returning",
+      "task": "export",
+      "variant": "fixed fixture entry point"
+    }
+  ],
+  "baseline": {
+    "revision": "fixture-before",
+    "command": "fixture runner before",
+    "environment": "Deterministic test harness",
+    "rows": [
+      {
+        "id": "regression",
+        "outcome": "pass",
+        "evidence": "Fixture before observation regression",
+        "friction": null,
+        "rating": null
+      },
+      {
+        "id": "regression",
+        "outcome": "pass",
+        "evidence": "Fixture before observation regression",
+        "friction": null,
+        "rating": null
+      }
+    ]
+  }
+}

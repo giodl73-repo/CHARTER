@@ -1,0 +1,49 @@
+[
+  {
+    "study": "paired-mixed.json",
+    "expect": {
+      "/baseline/overall/passed": 2,
+      "/baseline/overall/failed": 2,
+      "/baseline/overall/blocked": 1,
+      "/baseline/overall/model_only": 1,
+      "/baseline/overall/unrated": 1,
+      "/baseline/overall/ratings_without_comment": 4,
+      "/baseline/overall/synthetic_nps": 0,
+      "/baseline/overall/synthetic_nps_minus_one": -20,
+      "/baseline/overall/synthetic_nps_plus_one": 40,
+      "/retest/overall/passed": 3,
+      "/retest/overall/synthetic_nps": 20,
+      "/retest/overall/synthetic_nps_minus_one": -20,
+      "/retest/overall/synthetic_nps_plus_one": 60,
+      "/retest/by_task/recommend/model_only": 1,
+      "/retest/by_cohort/newcomer/passed": 2,
+      "/retest/modeled_rating_feedback/0/profile": "profile-0",
+      "/profiles_by_cohort/returning": 2,
+      "/recovered": [
+        "late-recovery",
+        "recovery"
+      ],
+      "/regressed": [
+        "regression"
+      ],
+      "/unresolved": [
+        "blocked",
+        "regression"
+      ]
+    }
+  },
+  {
+    "study": "baseline-unrated.json",
+    "expect": {
+      "/baseline/overall/passed": 1,
+      "/baseline/overall/unrated": 1,
+      "/baseline/overall/synthetic_nps": null,
+      "/retest": null,
+      "/recovered": []
+    }
+  },
+  {
+    "study": "invalid-duplicate.json",
+    "error": "unexpected or duplicate row"
+  }
+]

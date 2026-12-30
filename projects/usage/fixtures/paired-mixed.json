@@ -1,0 +1,173 @@
+{
+  "schema": "charter.usage.v1",
+  "seed": 29,
+  "tasks": {
+    "export": {
+      "question": "How can I export the rows I selected?",
+      "success": "The download contains every selected row."
+    },
+    "recommend": {
+      "question": "Would I recommend the report format?",
+      "success": "Record a modeled preference for the report format."
+    }
+  },
+  "rating_model": "Fixture values chosen to exercise category boundaries, missing scores, and a modeled preference.",
+  "recommendation": {
+    "target": "fixture product",
+    "question": "How likely are you to recommend the fixture product?"
+  },
+  "plan": [
+    {
+      "id": "regression",
+      "profile": "profile-0",
+      "cohort": "returning",
+      "task": "export",
+      "variant": "fixed fixture entry point"
+    },
+    {
+      "id": "recovery",
+      "profile": "profile-1",
+      "cohort": "newcomer",
+      "task": "export",
+      "variant": "fixed fixture entry point"
+    },
+    {
+      "id": "blocked",
+      "profile": "profile-2",
+      "cohort": "newcomer",
+      "task": "export",
+      "variant": "fixed fixture entry point"
+    },
+    {
+      "id": "modeled",
+      "profile": "profile-0",
+      "cohort": "returning",
+      "task": "recommend",
+      "variant": "fixed fixture entry point"
+    },
+    {
+      "id": "steady",
+      "profile": "profile-4",
+      "cohort": "returning",
+      "task": "export",
+      "variant": "fixed fixture entry point"
+    },
+    {
+      "id": "late-recovery",
+      "profile": "profile-5",
+      "cohort": "newcomer",
+      "task": "export",
+      "variant": "fixed fixture entry point"
+    }
+  ],
+  "baseline": {
+    "revision": "fixture-before",
+    "command": "fixture runner before",
+    "environment": "Deterministic test harness",
+    "rows": [
+      {
+        "id": "regression",
+        "outcome": "pass",
+        "evidence": "Fixture before observation regression",
+        "friction": null,
+        "rating": 10
+      },
+      {
+        "id": "recovery",
+        "outcome": "fail",
+        "evidence": "Fixture before observation recovery",
+        "friction": "The result was unavailable during this fixture session.",
+        "rating": 6
+      },
+      {
+        "id": "blocked",
+        "outcome": "blocked",
+        "evidence": "Fixture before observation blocked",
+        "friction": "The result was unavailable during this fixture session.",
+        "rating": null
+      },
+      {
+        "id": "modeled",
+        "outcome": "model_only",
+        "evidence": "Fixture before observation modeled",
+        "friction": null,
+        "rating": 8,
+        "rating_comment": {
+          "reason": "The model favors shorter reports for this profile.",
+          "drivers": [
+            "report_length"
+          ]
+        }
+      },
+      {
+        "id": "steady",
+        "outcome": "pass",
+        "evidence": "Fixture before observation steady",
+        "friction": null,
+        "rating": 9
+      },
+      {
+        "id": "late-recovery",
+        "outcome": "fail",
+        "evidence": "Fixture before observation late-recovery",
+        "friction": "The result was unavailable during this fixture session.",
+        "rating": 0
+      }
+    ]
+  },
+  "retest": {
+    "revision": "fixture-after",
+    "command": "fixture runner after",
+    "environment": "Deterministic test harness",
+    "rows": [
+      {
+        "id": "regression",
+        "outcome": "fail",
+        "evidence": "Fixture after observation regression",
+        "friction": "The result was unavailable during this fixture session.",
+        "rating": 6
+      },
+      {
+        "id": "recovery",
+        "outcome": "pass",
+        "evidence": "Fixture after observation recovery",
+        "friction": null,
+        "rating": 9
+      },
+      {
+        "id": "blocked",
+        "outcome": "blocked",
+        "evidence": "Fixture after observation blocked",
+        "friction": "The result was unavailable during this fixture session.",
+        "rating": null
+      },
+      {
+        "id": "modeled",
+        "outcome": "model_only",
+        "evidence": "Fixture after observation modeled",
+        "friction": null,
+        "rating": 7,
+        "rating_comment": {
+          "reason": "The model favors shorter reports for this profile.",
+          "drivers": [
+            "report_length"
+          ]
+        }
+      },
+      {
+        "id": "steady",
+        "outcome": "pass",
+        "evidence": "Fixture after observation steady",
+        "friction": null,
+        "rating": 10
+      },
+      {
+        "id": "late-recovery",
+        "outcome": "pass",
+        "evidence": "Fixture after observation late-recovery",
+        "friction": null,
+        "rating": 8
+      }
+    ]
+  }
+}

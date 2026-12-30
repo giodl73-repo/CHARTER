@@ -890,3 +890,17 @@ ordering lint allowed. At ICELINES c54de7a3, both optional fetch findings
 show the CLI requesting no default or explicit features. Cargo tree agrees
 for the CLI build and shows both implementation crates in the standalone
 fetch build. All three ICELINES findings remain visible.
+
+## USAGE intake
+
+[USAGE acceptance](../../../projects/usage/ACCEPTANCE.md) records the base
+revision, local checks, retained CADENCE replay, and outstanding evidence.
+
+The handoff on base `eda11bea` passed all six locked USAGE tests,
+formatting, Clippy with warnings denied, the library check for
+`wasm32-unknown-unknown`, and host project membership. The seeded
+example exercised 24 modeled profiles across six cohorts. The new
+CLI verified all five retained ICELINES packets at merged revision
+`50be967b`. The [adoption guide](../../../projects/usage/adoption/README.md)
+records the fresh-checkout procedure and MAXIM's next pilot. The
+ICELINES public retest and a USAGE browser workbench remain open.

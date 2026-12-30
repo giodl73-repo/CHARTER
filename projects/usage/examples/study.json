@@ -1,0 +1,47 @@
+{
+  "schema": "charter.usage.v1",
+  "seed": 42,
+  "rating_model": "Illustrative fixture with fixed ratings attached to the retained outcomes.",
+  "tasks": {
+    "export": {
+      "question": "How do I export my results on a narrow screen?",
+      "success": "Export opens and includes the selected results."
+    }
+  },
+  "plan": [
+    {
+      "id": "mobile-1",
+      "profile": "reader-1",
+      "cohort": "newcomer",
+      "task": "export",
+      "variant": "390px, entry from home"
+    }
+  ],
+  "baseline": {
+    "revision": "fixture-before",
+    "command": "example export runner",
+    "environment": "fixture, 390px",
+    "rows": [
+      {
+        "id": "mobile-1",
+        "outcome": "fail",
+        "evidence": "Fixture observation: export button clipped",
+        "friction": "Cannot reach the export button",
+        "rating": 6
+      }
+    ]
+  },
+  "retest": {
+    "revision": "fixture-after",
+    "command": "example export runner",
+    "environment": "fixture, 390px",
+    "rows": [
+      {
+        "id": "mobile-1",
+        "outcome": "pass",
+        "evidence": "Fixture observation: selected results downloaded",
+        "rating": 9
+      }
+    ]
+  }
+}
