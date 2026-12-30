@@ -4,6 +4,14 @@
   "membership_contract": { "schema": "charter.project-membership.v1" },
   "projects": [
     {
+      "id": "USAGE",
+      "review_panel": "host",
+      "label": "Public questions and synthetic usability studies",
+      "path": "projects/usage",
+      "source": "https://github.com/giodl73-repo/CHARTER/tree/main/projects/usage",
+      "workbench": null
+    },
+    {
       "id": "PACT",
       "label": "Work agreements",
       "path": "projects/pact",
