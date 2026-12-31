@@ -47,6 +47,7 @@ STACK-AND-TRACK passed its proof and portable-model checks. SIGNALS is available
 | [SIGNALS](../projects/signals/) | Feature decisions and status-quo comparisons | Source |
 | [STACK-AND-TRACK](../projects/stack-and-track/) | Impact planning and realized-gain review | Source |
 | [GUIDE](guide/) | Task guide design and review | [Design a guide](guide/README.md) |
+| [SEARCH](search/) | Search behavior and ranked-result validation | [Rust checker](search/README.md) |
 | [USAGE](usage/) | Public questions and synthetic usability studies | [Evidence checker](usage/README.md) |
 | [FRAMES](frames/) | Analogy selection, evidence boundaries, and failure modes | [Source quickstart](frames/README.md) |
 

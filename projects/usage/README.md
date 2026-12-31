@@ -21,6 +21,10 @@ results from its raw rows.
 
 See the [roadmap](ROADMAP.md) for fresh-question testing and downstream adoption.
 
+For search tasks, use [SEARCH](../search/README.md) to verify ranks, filters,
+visible labels, and empty results from the same replay. Keep task success
+and friction in the USAGE packet.
+
 ## Run the checker
 
 From this directory:
