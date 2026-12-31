@@ -8,7 +8,6 @@
 | [VTRACE](../projects/vtrace/) | [c2917169cf14](https://github.com/giodl73-repo/VTRACE/commit/c2917169cf14c231324735485122e41bdadd49ac) |
 | [SCENARIUM](../projects/scenarium/) | [998fd0fcac31](https://github.com/giodl73-repo/SCENARIUM/commit/998fd0fcac316f5759ea5e2976a7a5fc68198a4d) |
 | [RUNE](rune/) | [`b5dfd95bceb0`](https://github.com/giodl73-repo/RUNE/commit/b5dfd95bceb0380bb0f9dc84ffdb10deb49df98a) |
-| [LEXICON](lexicon/) | [59e62748c3fd](https://github.com/giodl73-repo/LEXICON/commit/59e62748c3fdb15d1e5acc82609b9e3124dce1c7) |
 
 Each workspace preserves its own entry points, license, and evidence. Verify the project's original build, deployment, and downstream consumers before retiring the original repository.
 
@@ -18,9 +17,7 @@ Each workspace preserves its own entry points, license, and evidence. Verify the
 
 [Open the RUNE workbench](https://giodl73-repo.github.io/CHARTER/rune/)
 
-[Read Lexicon](https://giodl73-repo.github.io/CHARTER/lexicon/) · [Open the Lexicon inspector](https://giodl73-repo.github.io/CHARTER/lexicon/inspector/)
-
-Lexicon retains its own reference publication and inspector. For release checks requiring Lexicon as the Git root, create a detached worktree from the pinned Lexicon revision and follow its [inspector build guide](lexicon/browser/inspector/BUILD.md).
+Lexicon is a standalone reference project. [Source](https://github.com/giodl73-repo/LEXICON) · [Books](https://giodl73-repo.github.io/LEXICON/) · [Inspector](https://giodl73-repo.github.io/LEXICON/inspector/) · [CHARTER acceptance record](acceptance/lexicon.md)
 
 ## Additional project imports
 
@@ -43,7 +40,6 @@ STACK-AND-TRACK passed its proof and portable-model checks. SIGNALS is available
 | [VTRACE](../projects/vtrace/) | Verification traceability | [Workbench](https://giodl73-repo.github.io/CHARTER/vtrace/) |
 | [SCENARIUM](../projects/scenarium/) | Scenario evidence | [Workbench](https://giodl73-repo.github.io/CHARTER/scenarium/) |
 | [RUNE](../projects/rune/) | Rust contract derivation and inspection | [Workbench](https://giodl73-repo.github.io/CHARTER/rune/) |
-| [LEXICON](../projects/lexicon/) | Structured reference and factor tables | [Workbench](https://giodl73-repo.github.io/CHARTER/lexicon/inspector/) |
 | [SIGNALS](../projects/signals/) | Feature decisions and status-quo comparisons | Source |
 | [STACK-AND-TRACK](../projects/stack-and-track/) | Impact planning and realized-gain review | Source |
 | [GUIDE](guide/) | Task guide design and review | [Design a guide](guide/README.md) |

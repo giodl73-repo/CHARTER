@@ -7,7 +7,6 @@ case "$name" in
     vtrace) revision=c2917169cf14c231324735485122e41bdadd49ac ;;
     scenarium) revision=998fd0fcac316f5759ea5e2976a7a5fc68198a4d ;;
     rune) revision=b5dfd95bceb0380bb0f9dc84ffdb10deb49df98a ;;
-    lexicon) revision=59e62748c3fdb15d1e5acc82609b9e3124dce1c7 ;;
     *) echo "Unknown CHARTER workbench: $name" >&2; exit 1 ;;
 esac
 
@@ -15,7 +14,6 @@ tree="$(git rev-parse "HEAD:projects/$name")"
 owner="$(git rev-parse HEAD)"
 release_tree="$(git rev-parse "$revision^{tree}")"
 qualify_owned_vtrace=false
-qualify_owned_lexicon=false
 # Exact RUNE source tree with the shared replay implementation and source preview.
 reviewed_rune_replay_tree=3d0c9c80e06b41262478183a23fdab2b1d504dcd
 if [[ "$name" == vtrace && "$tree" != "$release_tree" ]]; then
@@ -44,9 +42,6 @@ elif [[ "$name" == scenarium && "$tree" != "$release_tree" ]] ||
         GIT_AUTHOR_DATE="$date" GIT_COMMITTER_DATE="$date" \
         git commit-tree "$tree" -p "$revision")"
     test "$(git rev-parse "$revision^{tree}")" = "$tree"
-elif [[ "$name" == lexicon && "$tree" == 45b9509fe883c05a445a274a9e6248286176968d ]]; then
-    # Qualify CHARTER's sim-75 renderer and reviewed Environment link.
-    qualify_owned_lexicon=true
 elif [[ "$tree" != "$release_tree" ]]; then
     echo "$name source tree $tree differs from release pin $release_tree" >&2
     exit 1
@@ -138,46 +133,6 @@ case "$name" in
         python "$root/tools/qualify-pages-receipt.py" dist/RUNE "$name" "$tree" "$revision" "$owner"
         npm run test:pages
         site=dist/RUNE
-        ;;
-    lexicon)
-        install_bindings
-        git cat-file -e 4c7b174035d04e2c085eb24e6be7add3502a81b0 || git fetch --no-tags https://github.com/giodl73-repo/LEXICON.git 4c7b174035d04e2c085eb24e6be7add3502a81b0
-        git diff --exit-code 4c7b174035d04e2c085eb24e6be7add3502a81b0 HEAD -- src Cargo.toml Cargo.lock reference tables specs artifacts fixtures
-        pwsh -NoProfile -File ./tests/check-identity-boundary.ps1
-        cargo +1.95.0 test --locked --lib
-        cargo +1.95.0 test --locked --test review_custody
-        cargo +1.95.0 clippy --locked --all-targets -- -D warnings
-        cargo +1.95.0 test --locked --manifest-path browser/inspector/Cargo.toml
-        cargo +1.95.0 clippy --locked --manifest-path browser/inspector/Cargo.toml --all-features --all-targets -- -D warnings
-        cargo +1.95.0 clippy --locked --manifest-path browser/inspector/Cargo.toml --lib --features wasm --target wasm32-unknown-unknown -- -D warnings
-        npm --prefix browser/inspector ci
-        npm --prefix browser/inspector exec -- playwright install --with-deps chromium
-        python -B browser/inspector/build-check.py
-        python -B browser/inspector/stage.py
-        npm --prefix browser/inspector run test:pages
-        python -B browser/inspector/verify-source.py
-        book_revision=0526d86ff5629abbda26affb9bf8666e7bee7088
-        git cat-file -e "$book_revision" || git fetch --no-tags https://github.com/giodl73-repo/LEXICON.git "$book_revision"
-        git worktree add --detach target/published-source "$book_revision"
-        archive="pandoc-3.9-linux-amd64.tar.gz"
-        install_dir="${RUNNER_TEMP}/pandoc-3.9"
-        gh release download 3.9 --repo jgm/pandoc --pattern "${archive}" --dir "${RUNNER_TEMP}"
-        echo "872a10c7ec29d5278831d855b11bd4ade0df4d5ec9a089a3197bc63a37eb4003  ${RUNNER_TEMP}/${archive}" | sha256sum --check
-        mkdir -p "${install_dir}"
-        tar --extract --gzip --file "${RUNNER_TEMP}/${archive}" --directory "${install_dir}" --strip-components=1
-        export PATH="$install_dir/bin:$PATH"
-        if [[ "$qualify_owned_lexicon" == true ]]; then
-            (
-                cd "$root/projects/lexicon"
-                pwsh -NoProfile -File ./tools/render_proof_set.ps1 -Edition sim-75
-                node tools/check_lexicon_canonical.js
-            )
-        fi
-        pwsh -NoProfile -File ./target/published-source/tools/render_proof_set.ps1 -Edition sim-67
-        node target/published-source/tools/check_lexicon_canonical.js
-        python -B browser/inspector/stage-book.py
-        python -B browser/inspector/verify-site.py --expected-commit "$(git rev-parse HEAD)"
-        site=target/pages/LEXICON
         ;;
 esac
 
