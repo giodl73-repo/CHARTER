@@ -904,3 +904,23 @@ CLI verified all five retained ICELINES packets at merged revision
 `50be967b`. The [adoption guide](../../../projects/usage/adoption/README.md)
 records the fresh-checkout procedure and MAXIM's next pilot. The
 ICELINES public retest and a USAGE browser workbench remain open.
+
+## SEARCH intake
+
+At CHARTER base `f0974caacddee98c9f35494026e7e8b839930552`, SEARCH defines
+ranked search, filters, source distinctions, and empty-result behavior for
+repositories that provide search. The CHARTER host panel owns review. The
+SEARCH project catalog membership passed with no gaps or missing files.
+
+`cargo test --locked --offline --manifest-path projects/search/Cargo.toml`
+passed three integration checks. Locked Clippy, the
+`wasm32-unknown-unknown` library check, and diff checks passed. The
+`charter-search PLAN.json RESULTS.json` fixture run verified exit statuses
+0 for a pass, 1 for a failed assertion, and 2 for an invalid capture.
+
+Folio `74d60cfe62d0a173b5f78b2d2143db5f9bd5ddd0` and the Octavo catalog
+`b79879096045616e075d56881c7d63c8179114c3` passed all 14 reviewed OCEANIA
+cases through Folio's connected browse adapter. Eleven destinations ranked
+first, 12 appeared in the top three, and both empty-result controls passed.
+The queries came from the earlier OCEANIA replay. Downstream CI adoption
+and fresh-query validation remain open. [SEARCH acceptance](../../../projects/search/ACCEPTANCE.md)

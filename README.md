@@ -41,7 +41,9 @@ records recurring failure patterns. The [project catalog](projects/README.md)
 covers the other methods and workbenches, including RUNE and LEXICON.
 
 Use [USAGE](projects/usage/) to turn public questions into repeatable tasks,
-check synthetic study evidence, and track what improved on retest.
+check synthetic study evidence, and track what improved on retest. Use
+[SEARCH](projects/search/) to check how a search surface ranks expected
+destinations, respects filters, distinguishes records, and handles empty results.
 
 [Project integration](PROJECT_INTEGRATION.md) · [Review roles](.roles/ROLE.md) · [License and source rights](LICENSE.md)
 

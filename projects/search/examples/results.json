@@ -1,0 +1,13 @@
+{
+  "schema": "charter.search-results.v1",
+  "revision": "synthetic-example",
+  "command": "Illustrative capture for the SEARCH fixture",
+  "cases": [
+    {"id":"name","query":"Beacon Current","total":1,"hits":[{"id":"current:beacon"}]},
+    {"id":"question","query":"Where can I find the Beacon Current?","total":1,"hits":[{"id":"current:beacon"}]},
+    {"id":"same-name","query":"Beacon","total":2,"hits":[{"id":"current:beacon","disambiguator":"Named current"},{"id":"note:beacon","disambiguator":"Source description"}]},
+    {"id":"scoped","query":"Beacon Current","filters":{"basin":"North Basin"},"total":1,"hits":[{"id":"current:beacon","facets":{"basin":"North Basin"}}]},
+    {"id":"excluded","query":"Beacon Current","filters":{"basin":"South Basin"},"total":0,"hits":[]},
+    {"id":"unknown","query":"Imaginary Lantern Gyre","total":0,"hits":[]}
+  ]
+}

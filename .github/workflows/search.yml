@@ -1,0 +1,21 @@
+name: SEARCH contract
+
+on:
+  push:
+    paths:
+      - projects/search/**
+      - .github/workflows/search.yml
+  pull_request:
+    paths:
+      - projects/search/**
+      - .github/workflows/search.yml
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo fmt --manifest-path projects/search/Cargo.toml -- --check
+      - run: cargo test --locked --manifest-path projects/search/Cargo.toml
+      - run: cargo clippy --locked --manifest-path projects/search/Cargo.toml --all-targets -- -D warnings
+      - run: cargo run --locked --manifest-path projects/search/Cargo.toml -- projects/search/examples/plan.json projects/search/examples/results.json

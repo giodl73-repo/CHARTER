@@ -89,6 +89,14 @@
       "path": "projects/frames",
       "source": "https://github.com/giodl73-repo/CHARTER/tree/main/projects/frames",
       "workbench": null
+    },
+    {
+      "id": "SEARCH",
+      "review_panel": "host",
+      "label": "Search behavior and ranked-result validation",
+      "path": "projects/search",
+      "source": "https://github.com/giodl73-repo/CHARTER/tree/main/projects/search",
+      "workbench": null
     }
   ]
 }
