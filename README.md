@@ -38,7 +38,8 @@ Need to define the work? Start with [PACT](projects/pact/) and
 [VTRACE](projects/vtrace/) to connect the requirement to the check and result.
 [SCENARIUM](projects/scenarium/) compares runs and [PITFALL](projects/pitfall/)
 records recurring failure patterns. The [project catalog](projects/README.md)
-covers the other methods and workbenches, including RUNE and LEXICON.
+covers the other methods and workbenches, including RUNE.
+[LEXICON](https://github.com/giodl73-repo/LEXICON) is a standalone reference project.
 
 Use [USAGE](projects/usage/) to turn public questions into repeatable tasks,
 check synthetic study evidence, and track what improved on retest. Use

@@ -11,7 +11,6 @@ on:
       - projects/vtrace/**
       - projects/scenarium/**
       - projects/rune/**
-      - projects/lexicon/**
   workflow_dispatch:
 
 permissions:
@@ -26,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project: [vtrace, scenarium, rune, lexicon]
+        project: [vtrace, scenarium, rune]
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -81,12 +80,26 @@ jobs:
               <li><a href="vtrace/">VTRACE package inspection</a></li>
               <li><a href="scenarium/">SCENARIUM run comparison</a></li>
               <li><a href="rune/">RUNE contract workbench</a></li>
-              <li><a href="lexicon/">LEXICON books and inspector</a></li>
+              <li><a href="https://giodl73-repo.github.io/LEXICON/">LEXICON books and inspector</a></li>
             </ul>
             <p><a href="https://github.com/giodl73-repo/CHARTER">Project source and guides</a></p>
           </main>
           </html>
           HTML
+          mkdir -p site/lexicon/inspector
+          for route in lexicon lexicon/inspector; do
+            destination="https://giodl73-repo.github.io/LEXICON${route#lexicon}/"
+            cat > "site/$route/index.html" <<HTML
+          <!doctype html>
+          <html lang="en">
+          <meta charset="utf-8">
+          <meta http-equiv="refresh" content="0; url=$destination">
+          <link rel="canonical" href="$destination">
+          <title>LEXICON has moved</title>
+          <p><a href="$destination">Open LEXICON</a></p>
+          </html>
+          HTML
+          done
       - uses: actions/upload-pages-artifact@v4
         with:
           name: github-pages-${{ github.run_attempt }}

@@ -12,7 +12,7 @@ The [review panel](../../../.roles/ROLE.md) owns release and contract decisions.
 
 ## Active browser releases
 
-VTRACE, SCENARIUM, RUNE, LEXICON build from the exact imported trees under CHARTER Pages.
+VTRACE, SCENARIUM, and RUNE build from the exact imported trees under CHARTER Pages.
 The original and active URLs passed live browser checks with matching sample downloads.
 Use the [project index](../../../projects/README.md) for the active workbenches.
 
@@ -924,3 +924,17 @@ cases through Folio's connected browse adapter. Eleven destinations ranked
 first, 12 appeared in the top three, and both empty-result controls passed.
 The queries came from the earlier OCEANIA replay. Downstream CI adoption
 and fresh-query validation remain open. [SEARCH acceptance](../../../projects/search/ACCEPTANCE.md)
+
+## LEXICON returns to its standalone repository
+
+Workspace maintainer and evidence review (AI), 2026-12-31. Public repository
+LEXICON and active product Lexicon return to standalone ownership at merge
+`1ef48a6e69458ad925ae0a4774c0a2ff302fa2c3`. TRACKER keeps its historical
+checkout at `repos/knowledge-systems/factorium`. The Factorium and Formarium
+imports remain frozen in LEXICON.
+
+CHARTER removes its vendored workspace, catalog membership, and Pages build
+for Lexicon. The former books and inspector entry pages redirect to their
+standalone equivalents. The [historical acceptance record](../../../projects/acceptance/lexicon.md)
+links to the original CHARTER evidence at `76fc416ac8d5abf34047f195d4d3b8c2fbe7276d`.
+Both standalone destinations returned HTTP 200 before the cutover.
